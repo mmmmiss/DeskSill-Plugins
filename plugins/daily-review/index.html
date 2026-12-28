@@ -6,13 +6,19 @@
   <title>每日三问与复盘</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+    html, body {
+      min-height: 100%;
       background: var(--bg-app, #f7f8fa);
       color: var(--text-primary, #171a23);
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
       padding: 20px;
       line-height: 1.5;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
     .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -37,7 +43,7 @@
       background: var(--bg-elevated, #f2f4f7);
       color: var(--text-secondary, #4b5563);
       border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s ease;
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .mood-btn:hover { background: var(--bg-hover, #e6e8ee); }
     .mood-btn.active {
@@ -50,7 +56,7 @@
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       padding: 7px 13px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { background: var(--bg-hover, #eef1f6); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
@@ -68,13 +74,14 @@
       color: var(--text-primary, #171a23);
       border-radius: 10px; padding: 9px 11px;
       font-size: 13px; font-family: inherit; outline: none; resize: vertical;
+      color-scheme: inherit;
     }
     textarea:focus, input:focus { border-color: var(--accent, #0284c7); }
     .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
     .h-item {
       border: 1px solid var(--border-subtle, #e6e8ee);
       background: var(--bg-elevated, #f2f4f7);
-      border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;
+      border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
       text-align: left;
     }
     .h-item:hover { border-color: var(--accent, #0284c7); }
@@ -84,20 +91,29 @@
     .save-status { font-size: 11px; color: var(--success, #10b981); }
 
     /* Bento Widget Mode (~148px inner height) */
-    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
-    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] ::-webkit-scrollbar-track { background: transparent; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100%; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
       height: 100%; padding: 2px 0;
     }
-    .w-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .w-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+    .w-meta { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
     .w-badge {
-      font-size: 11px; font-weight: 700; color: var(--accent, #0284c7);
+      flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--accent, #0284c7);
       background: var(--accent-soft, #f0f9ff); padding: 2px 8px; border-radius: 999px;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-    .w-moods { display: flex; align-items: center; gap: 4px; }
+    .w-moods { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
     .w-mood {
       border: 1px solid transparent; background: var(--bg-elevated, #f2f4f7);
       border-radius: 8px; padding: 2px 6px; font-size: 13px; cursor: pointer;
@@ -145,9 +161,12 @@
       <input id="qTitle0" />
       <input id="qTitle1" />
       <input id="qTitle2" />
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn" id="btnCancelQ">取消</button>
-        <button class="btn btn-primary" id="btnSaveQ">保存问题</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button class="btn" id="btnResetQ">恢复默认</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btnCancelQ">取消</button>
+          <button class="btn btn-primary" id="btnSaveQ">保存问题</button>
+        </div>
       </div>
     </div>
 
@@ -166,9 +185,9 @@
     <!-- Widget Mode -->
     <div class="widget-only">
       <div class="w-top">
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div class="w-meta">
           <span class="w-badge" id="wProgress">0 / 3</span>
-          <span class="muted" id="wFocusMeta" style="font-size:11px;"></span>
+          <span class="muted" id="wFocusMeta" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
         </div>
         <div class="w-moods" id="wMoods"></div>
       </div>
@@ -236,6 +255,7 @@
       let activeQTab = 0;
       let liveStats = { todayMinutes: 0, todayCount: 0, streak: 0, checked: false };
       let saveTimer = null;
+      let dirty = false;
 
       const $ = (id) => document.getElementById(id);
 
@@ -248,12 +268,26 @@
       }
 
       function scheduleSave() {
+        dirty = true;
         $('saveStatus').textContent = '保存中…';
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
+          dirty = false;
           await api.storage.set('state', state);
           $('saveStatus').textContent = '已自动保存';
+          renderHistory();
         }, 220);
+      }
+
+      async function saveNow() {
+        clearTimeout(saveTimer);
+        dirty = false;
+        await api.storage.set('state', state);
+        $('saveStatus').textContent = '已自动保存';
+      }
+
+      async function flushSave() {
+        if (dirty) await saveNow();
       }
 
       async function load() {
@@ -286,7 +320,7 @@
           '<span class="stat-pill">⏱ 今日专注 <b>' + liveStats.todayMinutes + '</b> 分钟</span>' +
           '<span class="stat-pill">🍅 完成 <b>' + liveStats.todayCount + '</b> 个番茄</span>' +
           '<span class="stat-pill">🔥 连续签到 <b>' + liveStats.streak + '</b> 天</span>' +
-          '<span class="stat-pill">📝 复盘进度 <b>' + doneCount + ' / 3</b></span>';
+          '<span class="stat-pill">📝 复盘进度 <b id="statDoneCount">' + doneCount + ' / 3</b></span>';
 
         $('moodRow').innerHTML = MOODS.map((m) =>
           '<button class="mood-btn' + (entry.mood === m.id ? ' active' : '') + '" data-mood="' + m.id + '">' + m.emoji + ' ' + m.label + '</button>'
@@ -323,8 +357,14 @@
             const len = el.value.trim().length;
             const cEl = $('qCount' + idx);
             if (cEl) cEl.textContent = len ? len + ' 字' : '未填写';
+            const doneCount = cur.answers.filter((a) => a.trim().length > 0).length;
+            const statEl = $('statDoneCount');
+            if (statEl) statEl.textContent = doneCount + ' / 3';
             scheduleSave();
             renderWidget();
+          });
+          el.addEventListener('blur', () => {
+            flushSave().then(renderHistory);
           });
         });
       }
@@ -355,7 +395,8 @@
           '</button>';
         }).join('');
         $('historyGrid').querySelectorAll('[data-date]').forEach((b) => {
-          b.addEventListener('click', () => {
+          b.addEventListener('click', async () => {
+            await flushSave();
             activeDate = b.getAttribute('data-date');
             $('datePicker').value = activeDate;
             render();
@@ -406,17 +447,23 @@
       }
 
       async function archiveToNote() {
-        const key = document.documentElement.getAttribute('data-desksill-mode') === 'widget' ? fmtDate(new Date()) : activeDate;
+        await flushSave();
+        const isWidget = document.documentElement.getAttribute('data-desksill-mode') === 'widget';
+        const todayKey = fmtDate(new Date());
+        const key = isWidget ? todayKey : activeDate;
         const entry = getEntry(key);
         if (!entry.answers.some((a) => a.trim())) {
           api.toast('请先填写至少一条复盘内容再归档', 'error');
           return;
         }
         const m = MOODS.find((x) => x.id === entry.mood) || MOODS[2];
+        const metaLine = key === todayKey
+          ? `> 心情：${m.emoji} ${m.label} ｜ 今日专注：${liveStats.todayMinutes} 分钟（${liveStats.todayCount} 个番茄）｜ 连续签到：${liveStats.streak} 天`
+          : `> 心情：${m.emoji} ${m.label} ｜ 复盘日期：${key}`;
         const md = [
           `# 每日复盘 · ${key}`,
           '',
-          `> 心情：${m.emoji} ${m.label} ｜ 今日专注：${liveStats.todayMinutes} 分钟（${liveStats.todayCount} 个番茄）｜ 连续签到：${liveStats.streak} 天`,
+          metaLine,
           '',
           ...state.questions.flatMap((q, i) => [
             `## ${i + 1}. ${q}`,
@@ -445,8 +492,15 @@
         renderWidget();
       }
 
-      $('datePicker').addEventListener('change', () => {
-        if ($('datePicker').value) { activeDate = $('datePicker').value; render(); }
+      $('datePicker').addEventListener('change', async () => {
+        const val = $('datePicker').value;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          await flushSave();
+          activeDate = val;
+          render();
+        } else {
+          $('datePicker').value = activeDate;
+        }
       });
       $('btnArchiveNote').addEventListener('click', archiveToNote);
       $('wSaveBtn').addEventListener('click', archiveToNote);
@@ -459,19 +513,30 @@
         scheduleSave();
         const doneCount = cur.answers.filter((a) => a.trim()).length;
         $('wProgress').textContent = '今日 ' + doneCount + ' / 3';
+        const shortLabels = ['Q1 成就', 'Q2 卡点', 'Q3 明天'];
+        const activeTabEl = $('wTabs').querySelector('[data-wtab="' + activeQTab + '"]');
+        if (activeTabEl) {
+          const isDone = cur.answers[activeQTab].trim().length > 0;
+          activeTabEl.classList.toggle('done', isDone);
+          activeTabEl.textContent = (isDone ? '✓ ' : '') + shortLabels[activeQTab];
+        }
       });
-      $('wInput').addEventListener('keydown', (e) => {
+      $('wInput').addEventListener('keydown', async (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           const tk = fmtDate(new Date());
           const cur = getEntry(tk);
           cur.answers[activeQTab] = $('wInput').value;
           state.entries[tk] = cur;
-          api.storage.set('state', state);
-          api.toast('已保存第 ' + (activeQTab + 1) + ' 问', 'success');
+          await saveNow();
+          const savedIdx = activeQTab;
+          api.toast('已保存第 ' + (savedIdx + 1) + ' 问', 'success');
           if (activeQTab < 2) activeQTab++;
-          $('wInput').blur();
-          render();
+          renderWidget();
+          $('wInput').value = cur.answers[activeQTab] || '';
+          $('wInput').focus();
+          renderStatsAndMood();
+          renderHistory();
         }
       });
 
@@ -482,14 +547,20 @@
         $('qTitle1').value = state.questions[1];
         $('qTitle2').value = state.questions[2];
       });
+      $('btnResetQ').addEventListener('click', () => {
+        $('qTitle0').value = DEFAULT_STATE.questions[0];
+        $('qTitle1').value = DEFAULT_STATE.questions[1];
+        $('qTitle2').value = DEFAULT_STATE.questions[2];
+      });
       $('btnCancelQ').addEventListener('click', () => { $('qEditPanel').style.display = 'none'; });
-      $('btnSaveQ').addEventListener('click', () => {
+      $('btnSaveQ').addEventListener('click', async () => {
         const qs = [$('qTitle0').value.trim(), $('qTitle1').value.trim(), $('qTitle2').value.trim()];
         if (qs.some((q) => !q)) { api.toast('三问标题都不能为空', 'error'); return; }
+        await flushSave();
         state.questions = qs;
         $('qEditPanel').style.display = 'none';
         api.toast('已更新复盘问题', 'success');
-        api.storage.set('state', state);
+        await saveNow();
         render();
       });
 

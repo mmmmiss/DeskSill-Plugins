@@ -6,12 +6,18 @@
   <title>极简课表与日程</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+    html, body {
+      min-height: 100%;
       background: var(--bg-app, #f7f8fa);
       color: var(--text-primary, #171a23);
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
       padding: 20px; line-height: 1.45;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
     .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -26,7 +32,7 @@
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       padding: 6px 12px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { background: var(--bg-hover, #eef1f6); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
@@ -61,7 +67,7 @@
     .slot:hover { transform: translateY(-1px); border-color: var(--border-strong, #d0d5dd); }
     .slot.now { box-shadow: 0 0 0 2px var(--accent, #0284c7); }
     .slot-time { font-size: 11px; color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
-    .slot-title { font-size: 12px; font-weight: 700; }
+    .slot-title { font-size: 12px; font-weight: 700; text-wrap: balance; }
     .slot-loc { font-size: 11px; color: var(--text-secondary, #4b5563); }
     .form-panel { display: none; flex-direction: column; gap: 10px; }
     .form-panel.open { display: flex; }
@@ -74,7 +80,9 @@
       background: var(--bg-elevated, #f2f4f7);
       color: var(--text-primary, #171a23);
       font-size: 12px; font-family: inherit; outline: none;
+      color-scheme: inherit;
     }
+    select option { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); }
     input:focus, select:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
     .colors { display: flex; align-items: center; gap: 6px; padding-top: 4px; }
     .c-dot { width: 20px; height: 20px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
@@ -94,6 +102,8 @@
       background: var(--bg-elevated, #f2f4f7);
       border-left: 3px solid var(--slot-color, var(--accent, #0284c7));
     }
+    .t-row[data-edit] { cursor: pointer; transition: background 0.14s ease, transform 0.14s ease; }
+    .t-row[data-edit]:hover { background: var(--bg-hover, #eef1f6); transform: translateY(-1px); }
     .t-row.now { background: var(--accent-soft, #f0f9ff); box-shadow: inset 0 0 0 1px var(--accent, #0284c7); }
     .t-time { font-size: 11px; font-weight: 600; color: var(--text-secondary, #4b5563); width: 78px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .t-main { flex: 1; min-width: 0; }
@@ -103,8 +113,15 @@
     @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr 1fr; } }
 
     /* Bento Widget Mode (2 rows -> ~388px inner height) */
-    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; }
-    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100%; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
       display: flex; flex-direction: column; gap: 10px; height: 100%; overflow: hidden;
@@ -212,6 +229,12 @@
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
+      function uid(prefix) {
+        return prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      function isValidTime(hhmm) {
+        return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(hhmm || ''));
+      }
 
       const PRESET_KAOYAN = [
         { id: 'k1', day: 1, start: '08:00', end: '09:00', title: '英语词汇与长难句', loc: '自习室', color: '#0284c7' },
@@ -248,6 +271,8 @@
       let widgetDay = todayDow();
       let editingId = null;
       let chosenColor = COLORS[0];
+      let syncing = false;
+      const presetConfirmTimers = {};
 
       const $ = (id) => document.getElementById(id);
 
@@ -256,7 +281,10 @@
         slots = Array.isArray(saved) ? saved : JSON.parse(JSON.stringify(PRESET_KAOYAN));
         renderColorPicker();
         render();
-        setInterval(renderWidget, 60000);
+        setInterval(() => {
+          renderWidget();
+          if (!$('formPanel').classList.contains('open')) renderFull();
+        }, 60000);
       }
 
       async function save() {
@@ -429,8 +457,12 @@
       }
 
       async function syncDayToTodos(day) {
+        if (syncing) return;
         const list = daySlots(day);
         if (!list.length) { api.toast(DAY_NAMES[day] + ' 没有可同步的时段', 'info'); return; }
+        syncing = true;
+        $('btnSyncToday').disabled = true;
+        $('wSyncBtn').disabled = true;
         try {
           const tk = fmtDate(new Date());
           for (const s of list) {
@@ -445,7 +477,39 @@
           api.toast(`已将 ${DAY_NAMES[day]} 的 ${list.length} 个时段同步到待办`, 'success');
         } catch (err) {
           api.toast('同步失败：' + (err.message || err), 'error');
+        } finally {
+          syncing = false;
+          $('btnSyncToday').disabled = false;
+          $('wSyncBtn').disabled = false;
         }
+      }
+
+      function bindPresetButton(btnId, presetData, label, successMsg) {
+        const btn = $(btnId);
+        btn.addEventListener('click', () => {
+          if (slots.length > 0 && btn.dataset.armed !== '1') {
+            btn.dataset.armed = '1';
+            btn.textContent = '确认覆盖课表？';
+            btn.style.borderColor = 'var(--warning, #f59e0b)';
+            btn.style.color = 'var(--warning, #f59e0b)';
+            clearTimeout(presetConfirmTimers[btnId]);
+            presetConfirmTimers[btnId] = setTimeout(() => {
+              btn.dataset.armed = '0';
+              btn.textContent = label;
+              btn.style.borderColor = '';
+              btn.style.color = '';
+            }, 3000);
+            return;
+          }
+          clearTimeout(presetConfirmTimers[btnId]);
+          btn.dataset.armed = '0';
+          btn.textContent = label;
+          btn.style.borderColor = '';
+          btn.style.color = '';
+          slots = JSON.parse(JSON.stringify(presetData));
+          api.toast(successMsg, 'success');
+          save();
+        });
       }
 
       $('btnNewSlot').addEventListener('click', () => openForm(null));
@@ -455,9 +519,10 @@
         const start = $('inpStart').value;
         const end = $('inpEnd').value;
         if (!title || !start || !end) { api.toast('请填写名称与起止时间', 'error'); return; }
+        if (!isValidTime(start) || !isValidTime(end)) { api.toast('时间格式无效', 'error'); return; }
         if (toMins(end) <= toMins(start)) { api.toast('结束时间需要晚于开始时间', 'error'); return; }
         const entry = {
-          id: editingId || ('s_' + Date.now()),
+          id: editingId || uid('s_'),
           day: Number($('inpDay').value),
           start, end, title,
           loc: $('inpLoc').value.trim(),
@@ -476,16 +541,8 @@
         save();
       });
 
-      $('btnPresetKaoyan').addEventListener('click', () => {
-        slots = JSON.parse(JSON.stringify(PRESET_KAOYAN));
-        api.toast('已载入考研自习作息模板', 'success');
-        save();
-      });
-      $('btnPresetUni').addEventListener('click', () => {
-        slots = JSON.parse(JSON.stringify(PRESET_UNI));
-        api.toast('已载入高校课表模板', 'success');
-        save();
-      });
+      bindPresetButton('btnPresetKaoyan', PRESET_KAOYAN, '考研作息模板', '已载入考研自习作息模板');
+      bindPresetButton('btnPresetUni', PRESET_UNI, '高校课表模板', '已载入高校课表模板');
       $('btnSyncToday').addEventListener('click', () => syncDayToTodos(todayDow()));
       $('wSyncBtn').addEventListener('click', () => syncDayToTodos(widgetDay));
 

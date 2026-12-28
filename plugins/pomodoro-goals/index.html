@@ -6,12 +6,18 @@
   <title>周目标与专注进度条</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+    html, body {
+      min-height: 100%;
       background: var(--bg-app, #f7f8fa);
       color: var(--text-primary, #171a23);
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
       padding: 20px; line-height: 1.45;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
     .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -42,7 +48,7 @@
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       padding: 7px 12px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { background: var(--bg-hover, #eef1f6); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
@@ -69,18 +75,26 @@
     @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } .form-inline { grid-template-columns: 1fr 1fr; } }
 
     /* Bento Widget Mode (~148px inner height) */
-    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
-    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100%; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
-      display: flex; flex-direction: column; justify-content: space-between; gap: 9px;
-      height: 100%; padding: 2px 0;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      height: 100%; padding: 4px 0 2px;
     }
-    .w-bar { display: flex; flex-direction: column; gap: 4px; }
-    .w-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }
-    .w-bar-val { font-size: 11px; color: var(--text-secondary, #4b5563); font-variant-numeric: tabular-nums; }
-    .w-track { width: 100%; height: 7px; border-radius: 999px; background: var(--bg-elevated, #eef1f6); overflow: hidden; }
+    .w-bar { display: flex; flex-direction: column; gap: 3px; }
+    .w-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; line-height: 1.25; font-weight: 600; }
+    .w-bar-val { font-size: 11px; color: var(--text-secondary, #4b5563); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .w-track { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-elevated, #eef1f6); overflow: hidden; }
     .w-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .w-foot .btn-sm { padding: 3px 8px; }
   </style>
 </head>
 <body>
@@ -127,9 +141,9 @@
 
     <!-- Widget Mode -->
     <div class="widget-only">
-      <div id="wBars" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="wBars" style="display:flex;flex-direction:column;gap:6px;"></div>
       <div class="w-foot">
-        <span class="muted" id="wTodoHint" style="font-size:11px;"></span>
+        <span id="wTodoHint" style="font-size:11px;color:var(--text-secondary,#4b5563);"></span>
         <div style="display:flex;gap:5px;">
           <button class="btn btn-sm" id="wStepBtn">+1</button>
           <button class="btn btn-sm btn-primary" id="wFocusBtn">去专注 ↗</button>
@@ -172,6 +186,9 @@
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
+      function uid(prefix) {
+        return prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
       function fmtDate(d) {
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
@@ -191,10 +208,10 @@
             api.todosList().catch(() => []),
           ]);
           const wkStart = startOfWeekKey();
-          const heatmap = Array.isArray(cs.heatmap) ? cs.heatmap : [];
-          const weekCheckins = heatmap.filter((h) => h && h.checked && h.date >= wkStart).length;
-          const todosArr = Array.isArray(ts) ? ts : [];
           const tk = fmtDate(new Date());
+          const heatmap = Array.isArray(cs.heatmap) ? cs.heatmap : [];
+          const weekCheckins = heatmap.filter((h) => h && h.checked && h.date >= wkStart && h.date <= tk).length;
+          const todosArr = Array.isArray(ts) ? ts : [];
           const todayTodos = todosArr.filter((t) => t.due_date === tk || t.status === 'todo');
           const doneToday = todayTodos.filter((t) => t.status === 'done').length;
 
@@ -261,10 +278,7 @@
           : '<div class="muted" style="padding:12px 0;">还没有自定义里程碑，在下方添加一个吧。</div>';
 
         $('msList').querySelectorAll('[data-delta]').forEach((b) => b.addEventListener('click', () => {
-          const id = b.getAttribute('data-id');
-          const d = Number(b.getAttribute('data-delta'));
-          state.milestones = state.milestones.map((m) => (m.id === id ? { ...m, current: Math.max(0, Math.min(m.target * 2, m.current + d)) } : m));
-          save();
+          adjustMilestone(b.getAttribute('data-id'), Number(b.getAttribute('data-delta')));
         }));
         $('msList').querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => {
           state.pinnedMsId = b.getAttribute('data-pin');
@@ -300,24 +314,42 @@
         $('wTodoHint').textContent = `今日已专注 ${live.todayMinutes} 分钟 · 待办 ${live.todosDone}/${live.todosTotal}`;
       }
 
-      $('btnSaveTargets').addEventListener('click', () => {
-        state.weekHoursTarget = Math.max(1, Number($('inpWeekHours').value) || 15);
-        state.weekDaysTarget = Math.max(1, Math.min(7, Number($('inpWeekDays').value) || 6));
-        api.toast('已更新周目标', 'success');
+      function adjustMilestone(id, delta) {
+        const before = state.milestones.find((m) => m.id === id);
+        if (!before) return;
+        const nextVal = Math.max(0, Math.min(999999, before.current + delta));
+        state.milestones = state.milestones.map((m) => (m.id === id ? { ...m, current: nextVal } : m));
+        if (before.current < before.target && nextVal >= before.target) {
+          api.toast(`🎉 达成目标「${before.title}」！`, 'success');
+        }
         save();
-      });
-      $('btnAddMs').addEventListener('click', () => {
+      }
+
+      function addMilestone() {
         const title = $('msTitle').value.trim();
         const target = Math.max(1, Number($('msTarget').value) || 100);
         const step = Math.max(1, Number($('msStep').value) || 1);
         const unit = $('msUnit').value.trim() || '项';
         if (!title) { api.toast('请输入里程碑名称', 'error'); return; }
-        const id = 'm_' + Date.now();
+        const id = uid('m_');
         state.milestones.push({ id, title, current: 0, target, step, unit });
         if (!state.pinnedMsId) state.pinnedMsId = id;
         $('msTitle').value = '';
         api.toast('已添加里程碑', 'success');
         save();
+      }
+
+      $('btnSaveTargets').addEventListener('click', () => {
+        state.weekHoursTarget = Math.max(1, Math.min(168, Number($('inpWeekHours').value) || 15));
+        state.weekDaysTarget = Math.max(1, Math.min(7, Number($('inpWeekDays').value) || 6));
+        $('inpWeekHours').value = state.weekHoursTarget;
+        $('inpWeekDays').value = state.weekDaysTarget;
+        api.toast('已更新周目标', 'success');
+        save();
+      });
+      $('btnAddMs').addEventListener('click', addMilestone);
+      $('msTitle').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addMilestone(); }
       });
       $('btnRefresh').addEventListener('click', async () => { await syncLive(); render(); api.toast('已同步最新统计', 'success'); });
       $('btnGoFocus').addEventListener('click', () => api.navigate('pomodoro'));
@@ -325,8 +357,7 @@
       $('wStepBtn').addEventListener('click', () => {
         const pinned = state.milestones.find((m) => m.id === state.pinnedMsId) || state.milestones[0];
         if (!pinned) return;
-        state.milestones = state.milestones.map((m) => (m.id === pinned.id ? { ...m, current: m.current + m.step } : m));
-        save();
+        adjustMilestone(pinned.id, pinned.step);
       });
 
       load();

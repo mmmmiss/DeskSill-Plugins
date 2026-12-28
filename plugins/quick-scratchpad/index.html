@@ -6,12 +6,18 @@
   <title>桌面便签与灵感暂存</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+    html, body {
+      min-height: 100%;
       background: var(--bg-app, #f7f8fa);
       color: var(--text-primary, #171a23);
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
       padding: 20px; line-height: 1.5;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
     .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -21,7 +27,7 @@
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       padding: 6px 12px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { background: var(--bg-hover, #eef1f6); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
@@ -53,7 +59,7 @@
     html.dark .sticky.tint-violet { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.25); }
     .sticky-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .sticky-title {
-      flex: 1; background: transparent; border: none; padding: 2px 0;
+      flex: 1; min-width: 0; background: transparent; border: none; padding: 2px 0;
       font-size: 13px; font-weight: 700; color: var(--text-primary, #171a23); outline: none;
     }
     .sticky-body {
@@ -65,13 +71,28 @@
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       border-top: 1px solid rgba(128, 128, 128, 0.14); padding-top: 8px;
     }
-    .swatches { display: flex; align-items: center; gap: 4px; }
-    .sw { width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.12); cursor: pointer; }
+    .swatches { display: flex; align-items: center; gap: 5px; }
+    .sw { width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.16); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .sw:hover { transform: scale(1.12); }
+    .sw.active { box-shadow: 0 0 0 2px var(--bg-card, #ffffff), 0 0 0 3.5px var(--text-primary, #171a23); }
+    .empty-box {
+      grid-column: 1 / -1; text-align: center; padding: 40px 20px;
+      border: 1.5px dashed var(--border-subtle, #e6e8ee); border-radius: 16px;
+      background: var(--bg-card, #ffffff); display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+    }
     .widget-only { display: none; }
 
     /* Bento Widget Mode (~148px inner height) */
-    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
-    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100%; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
       display: flex; flex-direction: column; gap: 7px; height: 100%; padding: 1px 0;
@@ -138,10 +159,10 @@
       };
 
       const TINTS = [
-        { id: 'sky', color: '#38bdf8' },
-        { id: 'amber', color: '#fbbf24' },
-        { id: 'mint', color: '#34d399' },
-        { id: 'violet', color: '#a78bfa' },
+        { id: 'sky', label: '晴空蓝', color: '#38bdf8' },
+        { id: 'amber', label: '暖阳黄', color: '#fbbf24' },
+        { id: 'mint', label: '薄荷绿', color: '#34d399' },
+        { id: 'violet', label: '暮色紫', color: '#a78bfa' },
       ];
 
       const DEFAULT_NOTES = [
@@ -153,14 +174,53 @@
       let notes = [];
       let activeWidgetId = null;
       let saveTimer = null;
+      let dirty = false;
 
       const $ = (id) => document.getElementById(id);
+      function uid(prefix) {
+        return prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
       function scheduleSave() {
+        dirty = true;
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => api.storage.set('notes', notes), 220);
+        saveTimer = setTimeout(() => {
+          dirty = false;
+          api.storage.set('notes', notes);
+        }, 220);
+      }
+      async function saveNow() {
+        clearTimeout(saveTimer);
+        dirty = false;
+        await api.storage.set('notes', notes);
+      }
+      async function flushSave() {
+        if (dirty) await saveNow();
+      }
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
       }
 
       function sortedNotes() {
@@ -169,7 +229,7 @@
 
       async function load() {
         const saved = await api.storage.get('notes', null);
-        notes = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_NOTES));
+        notes = Array.isArray(saved) ? saved : JSON.parse(JSON.stringify(DEFAULT_NOTES));
         activeWidgetId = sortedNotes()[0] ? sortedNotes()[0].id : null;
         render();
       }
@@ -210,21 +270,31 @@
 
       function renderBoard() {
         const q = ($('inpSearch').value || '').trim().toLowerCase();
+        if (!notes.length) {
+          $('board').innerHTML =
+            '<div class="empty-box">' +
+              '<div class="muted" style="font-size:13px;">还没有任何便签，随手记录一条灵感吧</div>' +
+              '<button class="btn btn-primary" id="btnEmptyAdd">+ 新建第一张便签</button>' +
+            '</div>';
+          const eb = $('btnEmptyAdd');
+          if (eb) eb.addEventListener('click', addNote);
+          return;
+        }
         const list = sortedNotes().filter((n) => !q || (n.title || '').toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q));
         if (!list.length) {
-          $('board').innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:28px;">没有找到匹配的便签</div>';
+          $('board').innerHTML = '<div class="empty-box"><div class="muted">没有找到匹配的便签</div></div>';
           return;
         }
         $('board').innerHTML = list.map((n) =>
           '<div class="sticky tint-' + esc(n.tint || 'sky') + '" data-card="' + esc(n.id) + '">' +
             '<div class="sticky-head">' +
               '<input class="sticky-title" data-title="' + esc(n.id) + '" value="' + esc(n.title || '') + '" placeholder="便签标题" />' +
-              '<button class="btn btn-sm" data-pin="' + esc(n.id) + '" title="置顶">' + (n.pinned ? '📌' : '置顶') + '</button>' +
+              '<button class="btn btn-sm" data-pin="' + esc(n.id) + '" title="' + (n.pinned ? '取消置顶' : '置顶') + '">' + (n.pinned ? '📌' : '置顶') + '</button>' +
             '</div>' +
             '<textarea class="sticky-body" data-body="' + esc(n.id) + '" placeholder="写点什么…">' + esc(n.content || '') + '</textarea>' +
             '<div class="sticky-foot">' +
               '<div class="swatches">' +
-                TINTS.map((t) => '<button type="button" class="sw" style="background:' + t.color + '" data-tint="' + t.id + '" data-id="' + esc(n.id) + '"></button>').join('') +
+                TINTS.map((t) => '<button type="button" class="sw' + ((n.tint || 'sky') === t.id ? ' active' : '') + '" style="background:' + t.color + '" title="' + t.label + '" data-tint="' + t.id + '" data-id="' + esc(n.id) + '"></button>').join('') +
               '</div>' +
               '<div style="display:flex;gap:4px;">' +
                 '<button class="btn btn-sm" data-copy="' + esc(n.id) + '">复制</button>' +
@@ -246,42 +316,51 @@
         }));
         $('board').querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => {
           const item = notes.find((x) => x.id === b.getAttribute('data-pin'));
-          if (item) { item.pinned = !item.pinned; api.storage.set('notes', notes); render(); }
+          if (item) { item.pinned = !item.pinned; saveNow(); render(); }
         }));
         $('board').querySelectorAll('[data-tint]').forEach((b) => b.addEventListener('click', () => {
           const item = notes.find((x) => x.id === b.getAttribute('data-id'));
-          if (item) { item.tint = b.getAttribute('data-tint'); api.storage.set('notes', notes); renderBoard(); }
+          if (item) { item.tint = b.getAttribute('data-tint'); saveNow(); renderBoard(); }
         }));
         $('board').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
           const item = notes.find((x) => x.id === b.getAttribute('data-copy'));
           if (!item) return;
-          try { await navigator.clipboard.writeText(item.content || ''); api.toast('已复制便签内容', 'success'); }
-          catch { api.toast('复制失败，请手动选中复制', 'info'); }
+          const text = item.content || '';
+          if (!text.trim()) { api.toast('便签内容为空', 'info'); return; }
+          const ok = await copyText(text);
+          api.toast(ok ? '已复制便签内容' : '复制失败，请手动选中复制', ok ? 'success' : 'info');
         }));
-        $('board').querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => {
+        $('board').querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', async () => {
+          await flushSave();
           const item = notes.find((x) => x.id === b.getAttribute('data-todo'));
-          if (item) convertToTodo(item);
+          if (item) await convertToTodo(item);
         }));
-        $('board').querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', () => {
+        $('board').querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', async () => {
+          await flushSave();
           const item = notes.find((x) => x.id === b.getAttribute('data-note'));
-          if (item) convertToNote(item);
+          if (item) await convertToNote(item);
         }));
         $('board').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
           const id = b.getAttribute('data-del');
           notes = notes.filter((x) => x.id !== id);
           if (activeWidgetId === id) activeWidgetId = sortedNotes()[0] ? sortedNotes()[0].id : null;
-          api.storage.set('notes', notes);
+          saveNow();
           render();
         }));
       }
 
       function renderWidgetPillsOnly() {
         const list = sortedNotes().slice(0, 5);
+        if (!list.length) {
+          $('wPills').innerHTML = '<span class="muted" style="font-size:11px;">直接输入即可创建便签</span>';
+          return;
+        }
         $('wPills').innerHTML = list.map((n) =>
           '<button class="w-pill' + (n.id === activeWidgetId ? ' active' : '') + '" data-wpill="' + esc(n.id) + '">' +
             (n.pinned ? '📌 ' : '') + esc((n.title || '便签').slice(0, 8)) + '</button>'
         ).join('');
-        $('wPills').querySelectorAll('[data-wpill]').forEach((b) => b.addEventListener('click', () => {
+        $('wPills').querySelectorAll('[data-wpill]').forEach((b) => b.addEventListener('click', async () => {
+          await flushSave();
           activeWidgetId = b.getAttribute('data-wpill');
           renderWidget();
         }));
@@ -302,25 +381,26 @@
         renderWidget();
       }
 
-      function addNote() {
-        const id = 'n_' + Date.now();
+      async function addNote() {
+        await flushSave();
+        const id = uid('n_');
         const tint = TINTS[notes.length % TINTS.length].id;
         const item = { id, title: '新便签 ' + (notes.length + 1), content: '', tint, pinned: false, updatedAt: Date.now() };
         notes.unshift(item);
         activeWidgetId = id;
-        api.storage.set('notes', notes);
+        await saveNow();
         render();
         api.toast('已新建便签', 'success');
       }
 
       $('btnNewNote').addEventListener('click', addNote);
-      $('wAddBtn').addEventListener('click', () => { addNote(); $('wText').focus(); });
+      $('wAddBtn').addEventListener('click', async () => { await addNote(); $('wText').focus(); });
       $('inpSearch').addEventListener('input', renderBoard);
 
       $('wText').addEventListener('input', () => {
         let cur = notes.find((n) => n.id === activeWidgetId);
         if (!cur) {
-          cur = { id: 'n_' + Date.now(), title: '随手记', content: '', tint: 'sky', pinned: true, updatedAt: Date.now() };
+          cur = { id: uid('n_'), title: '随手记', content: '', tint: 'sky', pinned: true, updatedAt: Date.now() };
           notes.unshift(cur);
           activeWidgetId = cur.id;
           renderWidgetPillsOnly();
@@ -329,13 +409,17 @@
         cur.updatedAt = Date.now();
         scheduleSave();
       });
-      $('wToTodo').addEventListener('click', () => {
+      $('wToTodo').addEventListener('click', async () => {
+        await flushSave();
         const cur = notes.find((n) => n.id === activeWidgetId);
-        if (cur) convertToTodo(cur);
+        if (!cur) { api.toast('请先输入便签内容', 'info'); return; }
+        await convertToTodo(cur);
       });
-      $('wToNote').addEventListener('click', () => {
+      $('wToNote').addEventListener('click', async () => {
+        await flushSave();
         const cur = notes.find((n) => n.id === activeWidgetId);
-        if (cur) convertToNote(cur);
+        if (!cur) { api.toast('请先输入便签内容', 'info'); return; }
+        await convertToNote(cur);
       });
 
       load();

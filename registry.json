@@ -28,8 +28,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "48de550419b3a1c6bd81f44fe4c4f21b65004bad58834accbbac25ccbf487682",
-      "sizeBytes": 6953
+      "sha256": "7a943fd1e976105eebf3b5399fa33834577e16d6735182035f76b1c25c51e5c1",
+      "sizeBytes": 7523
     },
     {
       "id": "exam-countdown",
@@ -52,8 +52,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "768e006a03b1f511dcf4e200f13d22a02931ccd2f81965b7632d94c916463faa",
-      "sizeBytes": 7454
+      "sha256": "4bc0ef19918f5d8e2cf3c7ae6fb2d03b3edd6a278d240f8d91521346dbbe53fe",
+      "sizeBytes": 7905
     },
     {
       "id": "pomodoro-goals",
@@ -80,8 +80,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/pomodoro-goals/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/pomodoro-goals.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/pomodoro-goals.zip",
-      "sha256": "98d33215a0d6f1a4a2b57e3753cc236b0eff4902bd9eca2f224b4b6ab2739c44",
-      "sizeBytes": 5942
+      "sha256": "8d73277a8658893123c91fd85b5a522c25d985a737c51fd0d88acba327db4ab4",
+      "sizeBytes": 6307
     },
     {
       "id": "quick-scratchpad",
@@ -106,8 +106,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "d34bdb0ecf34fe36a429ea29cb7d77188e93bedc35b76f6128d31994432e6059",
-      "sizeBytes": 5754
+      "sha256": "e2eb850af177b4620fa006298a909591a7dded0bd9d55d6273849bbfebdac4ea",
+      "sizeBytes": 6504
     },
     {
       "id": "vocab-notebook",
@@ -130,8 +130,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "44edf3bd5453aef4d9a58ade3e58b14c2e34030a5c0b3ed7f39700509e603267",
-      "sizeBytes": 7847
+      "sha256": "f095d25a748f5b16e6371c723801d33ebcad0d6a1ce460715a1398cd8715aa34",
+      "sizeBytes": 8565
     },
     {
       "id": "weekly-timetable",
@@ -155,8 +155,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/weekly-timetable/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/weekly-timetable.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/weekly-timetable.zip",
-      "sha256": "67cc835b6dac806a5632251e7c27743e0b2fb4d87a0e7bbfe4201502d19180de",
-      "sizeBytes": 7757
+      "sha256": "f910347033c8faec7c0d63c7e8c19d6f2bf450c76d9b22bcbaa9f2043e0eb042",
+      "sizeBytes": 8412
     }
   ]
 }

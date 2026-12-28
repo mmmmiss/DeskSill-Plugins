@@ -6,12 +6,18 @@
   <title>生词本与听写默写</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+    html, body {
+      min-height: 100%;
       background: var(--bg-app, #f7f8fa);
       color: var(--text-primary, #171a23);
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
       padding: 20px; line-height: 1.45;
     }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
     .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -35,7 +41,7 @@
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       padding: 7px 12px; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { background: var(--bg-hover, #eef1f6); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
@@ -48,7 +54,11 @@
       color: var(--text-primary, #171a23);
       border-radius: 10px; padding: 8px 11px;
       font-size: 13px; font-family: inherit; outline: none;
+      color-scheme: inherit;
     }
+    select option { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); }
+    .add-grid { display: grid; grid-template-columns: 1fr 1fr 1.6fr auto; gap: 8px; }
+    @media (max-width: 680px) { .add-grid { grid-template-columns: 1fr; } }
     input:focus, textarea:focus, select:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
     .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .word-row {
@@ -82,16 +92,23 @@
     .widget-only { display: none; }
 
     /* Bento Widget Mode (~148px inner height) */
-    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
-    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100%; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
       height: 100%; padding: 2px 0;
     }
     .w-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .w-word-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; overflow: hidden; }
-    .w-word { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary, #171a23); white-space: nowrap; }
+    .w-word-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; overflow: hidden; min-width: 0; flex: 1; }
+    .w-word { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary, #171a23); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .w-phon { font-size: 12px; color: var(--text-muted, #8a94a6); font-family: ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .w-mean-box {
       padding: 8px 11px; border-radius: 10px;
@@ -158,7 +175,7 @@
     <div class="full-only card" id="paneAdd" style="display:none;flex-direction:column;gap:14px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:14px;font-weight:700;">单条添加</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:8px;">
+        <div class="add-grid">
           <input id="addWord" placeholder="英文单词" />
           <input id="addPhon" placeholder="音标（可选）" />
           <input id="addMean" placeholder="中文释义" />
@@ -232,8 +249,12 @@
       let quizIdx = 0;
       let quizReveal = false;
       let quizResult = null;
+      let lastAttempt = '';
 
       const $ = (id) => document.getElementById(id);
+      function uid(prefix) {
+        return prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
@@ -251,7 +272,7 @@
 
       async function load() {
         const saved = await api.storage.get('words', null);
-        words = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_WORDS));
+        words = Array.isArray(saved) ? saved : JSON.parse(JSON.stringify(DEFAULT_WORDS));
         render();
       }
       async function save() {
@@ -311,14 +332,18 @@
       }
 
       function renderQuiz() {
+        const unmasteredCount = words.filter((w) => !w.mastered).length;
         const pool = getQuizPool();
         if (!pool.length) {
+          $('quizMeta').textContent = '0 词';
           $('quizStage').innerHTML = '<div class="muted">词库为空，请先添加生词。</div>';
           return;
         }
         if (quizIdx >= pool.length) quizIdx = 0;
         const cur = pool[quizIdx];
-        $('quizMeta').textContent = `待巩固池 ${pool.length} 词 · 第 ${quizIdx + 1} 题`;
+        $('quizMeta').textContent = unmasteredCount === 0
+          ? `全部已掌握 · 复习全部 ${pool.length} 词 · 第 ${quizIdx + 1} 题`
+          : `待巩固池 ${pool.length} 词 · 第 ${quizIdx + 1} 题`;
 
         if (quizMode === 'en2zh') {
           $('quizStage').innerHTML =
@@ -328,12 +353,26 @@
             '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
               (!quizReveal
                 ? '<button class="btn btn-primary" id="qReveal">显示释义</button>'
-                : '<button class="btn" id="qRetry">没记住，稍后再背</button><button class="btn btn-ok" id="qKnow">记住了，标记掌握 ✓</button>') +
+                : (cur.mastered
+                    ? '<button class="btn" id="qRetry">转为待巩固</button><button class="btn btn-ok" id="qKeep">仍已掌握 →</button>'
+                    : '<button class="btn" id="qRetry">没记住，稍后再背</button><button class="btn btn-ok" id="qKnow">记住了，标记掌握 ✓</button>')) +
               '<button class="btn" id="qNext">跳过 →</button>' +
             '</div>';
           $('qSpeak').addEventListener('click', () => speak(cur.word));
           if ($('qReveal')) $('qReveal').addEventListener('click', () => { quizReveal = true; renderQuiz(); });
-          if ($('qRetry')) $('qRetry').addEventListener('click', () => { quizReveal = false; quizIdx = (quizIdx + 1) % pool.length; renderQuiz(); });
+          if ($('qRetry')) $('qRetry').addEventListener('click', () => {
+            if (cur.mastered) {
+              words = words.map((w) => (w.id === cur.id ? { ...w, mastered: false } : w));
+              quizReveal = false;
+              api.toast(`已将「${cur.word}」移回待巩固`, 'info');
+              save();
+            } else {
+              quizReveal = false;
+              quizIdx = (quizIdx + 1) % pool.length;
+              renderQuiz();
+            }
+          });
+          if ($('qKeep')) $('qKeep').addEventListener('click', () => { quizReveal = false; quizIdx = (quizIdx + 1) % pool.length; renderQuiz(); });
           if ($('qKnow')) $('qKnow').addEventListener('click', () => {
             words = words.map((w) => (w.id === cur.id ? { ...w, mastered: true } : w));
             quizReveal = false;
@@ -346,25 +385,36 @@
             '<div class="muted">根据中文释义默写英文单词</div>' +
             '<div class="quiz-prompt" style="font-size:22px;">' + esc(cur.meaning) + '</div>' +
             '<div style="display:flex;gap:8px;width:100%;max-width:360px;">' +
-              '<input id="spellInput" placeholder="输入英文单词后按 Enter" style="flex:1;text-align:center;font-weight:600;" autocomplete="off" />' +
-              '<button class="btn btn-primary" id="qCheck">核对</button>' +
+              '<input id="spellInput" value="' + esc(lastAttempt) + '" placeholder="输入英文单词后按 Enter" style="flex:1;text-align:center;font-weight:600;" autocomplete="off" />' +
+              '<button class="btn btn-primary" id="qCheck">' + (quizResult === 'ok' ? '下一词' : '核对') + '</button>' +
             '</div>' +
             (quizResult === 'ok'
-              ? '<div class="feedback ok">✓ 拼写正确：' + esc(cur.word) + '</div>'
+              ? '<div class="feedback ok">✓ 拼写正确：' + esc(cur.word) + '</div>' +
+                '<div style="display:flex;gap:8px;">' +
+                  (!cur.mastered ? '<button class="btn btn-ok btn-sm" id="qMasterNext">标记掌握并下一词 ✓</button>' : '') +
+                  '<button class="btn btn-sm" id="qAdvance">下一词（Enter）→</button>' +
+                '</div>'
               : quizResult === 'bad'
-                ? '<div class="feedback bad">✗ 正确答案：' + esc(cur.word) + ' ' + esc(cur.phonetic || '') + '</div>'
+                ? '<div class="feedback bad">✗ 你的拼写：' + esc(lastAttempt) + ' ｜ 正确答案：' + esc(cur.word) + ' ' + esc(cur.phonetic || '') + '</div>'
                 : '') +
             '<div style="display:flex;gap:8px;">' +
               '<button class="btn btn-sm" id="qHint">提示首字母</button>' +
               '<button class="btn btn-sm" id="qSpeak2">🔊 听发音</button>' +
               '<button class="btn btn-sm" id="qNext2">下一词 →</button>' +
             '</div>';
+          const advance = () => {
+            quizResult = null; lastAttempt = '';
+            quizIdx = (quizIdx + 1) % pool.length;
+            renderQuiz();
+          };
           const check = () => {
-            const val = ($('spellInput').value || '').trim().toLowerCase();
-            if (!val) return;
-            if (val === cur.word.toLowerCase()) {
+            if (quizResult === 'ok') { advance(); return; }
+            const rawVal = ($('spellInput').value || '').trim();
+            if (!rawVal) return;
+            lastAttempt = rawVal;
+            if (rawVal.toLowerCase() === cur.word.toLowerCase()) {
               quizResult = 'ok';
-              api.toast('拼写正确！', 'success');
+              api.toast('拼写正确！按 Enter 进入下一词', 'success');
             } else {
               quizResult = 'bad';
             }
@@ -372,10 +422,19 @@
           };
           $('qCheck').addEventListener('click', check);
           $('spellInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+          if ($('qAdvance')) $('qAdvance').addEventListener('click', advance);
+          if ($('qMasterNext')) $('qMasterNext').addEventListener('click', () => {
+            words = words.map((w) => (w.id === cur.id ? { ...w, mastered: true } : w));
+            quizResult = null; lastAttempt = '';
+            api.toast(`已掌握「${cur.word}」`, 'success');
+            save();
+          });
           $('qHint').addEventListener('click', () => { api.toast(`提示：${cur.word[0]}___（共 ${cur.word.length} 个字母）`, 'info'); });
           $('qSpeak2').addEventListener('click', () => speak(cur.word));
-          $('qNext2').addEventListener('click', () => { quizResult = null; quizIdx = (quizIdx + 1) % pool.length; renderQuiz(); });
-          if (quizResult === null) $('spellInput').focus();
+          $('qNext2').addEventListener('click', advance);
+          const inp = $('spellInput');
+          inp.focus();
+          if (quizResult === 'bad') inp.select();
         }
       }
 
@@ -415,7 +474,7 @@
       $('quizModeBar').querySelectorAll('[data-qmode]').forEach((b) => {
         b.addEventListener('click', () => {
           quizMode = b.getAttribute('data-qmode');
-          quizReveal = false; quizResult = null;
+          quizReveal = false; quizResult = null; lastAttempt = '';
           $('quizModeBar').querySelectorAll('[data-qmode]').forEach((x) => x.classList.toggle('active', x === b));
           renderQuiz();
         });
@@ -429,7 +488,11 @@
         const w = $('addWord').value.trim();
         const m = $('addMean').value.trim();
         if (!w || !m) { api.toast('请填写单词和释义', 'error'); return; }
-        words.unshift({ id: 'w_' + Date.now(), word: w, phonetic: $('addPhon').value.trim(), meaning: m, mastered: false });
+        if (words.some((x) => x.word.toLowerCase() === w.toLowerCase())) {
+          api.toast(`词库中已存在「${w}」`, 'info');
+          return;
+        }
+        words.unshift({ id: uid('w_'), word: w, phonetic: $('addPhon').value.trim(), meaning: m, mastered: false });
         $('addWord').value = ''; $('addPhon').value = ''; $('addMean').value = '';
         api.toast(`已添加「${w}」`, 'success');
         save();
@@ -440,17 +503,22 @@
         let added = 0;
         for (const line of lines) {
           let word = '', phonetic = '', meaning = '';
-          const phonMatch = line.match(/^([A-Za-z][A-Za-z\s'-]*?)\s+(\/[^/]+\/)\s+(.+)$/);
-          if (phonMatch) {
-            word = phonMatch[1].trim(); phonetic = phonMatch[2].trim(); meaning = phonMatch[3].trim();
+          const tsv = line.split('\t').map((s) => s.trim()).filter(Boolean);
+          if (tsv.length >= 3) {
+            word = tsv[0]; phonetic = tsv[1]; meaning = tsv.slice(2).join(' ');
           } else {
-            const parts = line.split(/\s*(?:\t| - | — |：|:|\s{2,})\s*/);
-            if (parts.length >= 2) {
-              word = parts[0].trim(); meaning = parts.slice(1).join(' ').trim();
+            const phonMatch = line.match(/^([A-Za-z][A-Za-z\s'-]*?)\s+(\/[^/]+\/|\[[^\]]+\])\s+(.+)$/);
+            if (phonMatch) {
+              word = phonMatch[1].trim(); phonetic = phonMatch[2].trim(); meaning = phonMatch[3].trim();
+            } else {
+              const parts = line.split(/\s*(?:\t| - | — |：|:|\s{2,})\s*/);
+              if (parts.length >= 2) {
+                word = parts[0].trim(); meaning = parts.slice(1).join(' ').trim();
+              }
             }
           }
           if (word && meaning && !words.some((x) => x.word.toLowerCase() === word.toLowerCase())) {
-            words.unshift({ id: 'w_' + Date.now() + '_' + added, word, phonetic, meaning, mastered: false });
+            words.unshift({ id: uid('w_'), word, phonetic, meaning, mastered: false });
             added++;
           }
         }
@@ -484,6 +552,15 @@
       });
       $('wReview').addEventListener('click', () => {
         const pool = getQuizPool();
+        const cur = pool[widgetIdx];
+        if (!cur) return;
+        if (cur.mastered) {
+          words = words.map((w) => (w.id === cur.id ? { ...w, mastered: false } : w));
+          widgetReveal = false;
+          api.toast(`已将「${cur.word}」移回待巩固`, 'info');
+          save();
+          return;
+        }
         if (pool.length) widgetIdx = (widgetIdx + 1) % pool.length;
         widgetReveal = false;
         api.toast('已加入待巩固循环', 'info');

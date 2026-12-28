@@ -249,6 +249,15 @@ function validateHtml(html, relPath) {
     errors.push(`${relPath}: 缺少 data-desksill-mode="widget" 首页小组件适配样式`);
   }
 
+  // Dynamic theme canvas guards (prevents dark-mode white bottom half on DeskSill v1.3.0+)
+  const styleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+  if (!/html\s*(?:,\s*body)?\s*\{[^}]*--bg-app/i.test(styleBlocks)) {
+    errors.push(`${relPath}: 缺少 html { ... var(--bg-app) } 全画布动态背景规则（暗夜模式切换会出现底白）`);
+  }
+  if (!/html\[data-desksill-mode="widget"\][^{]*\{[^}]*--bg-card/i.test(styleBlocks)) {
+    errors.push(`${relPath}: 缺少 widget 模式下 var(--bg-card) 画布背景覆盖规则`);
+  }
+
   // Offline zero-CDN checks
   const scriptSrcRe = /<script\b[^>]*\bsrc\s*=\s*["']\s*(https?:)?\/\//gi;
   const linkHrefRe = /<link\b[^>]*\bhref\s*=\s*["']\s*(https?:)?\/\//gi;
@@ -270,6 +279,9 @@ function validateHtml(html, relPath) {
       new vm.Script(code, { filename: `${relPath}#script-${idx}` });
     } catch (err) {
       errors.push(`${relPath}: 内联脚本 #${idx} 语法错误: ${err.message}`);
+    }
+    if (/\b(?:localStorage|sessionStorage)\s*\./.test(code)) {
+      errors.push(`${relPath}: 内联脚本 #${idx} 直接调用了 localStorage/sessionStorage（沙箱中会报错，请使用 DeskSill.storage）`);
     }
   }
   if (idx === 0) {
