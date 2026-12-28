@@ -300,23 +300,15 @@ function normalizeLf(str) {
 }
 
 function main() {
-  if (!fs.existsSync(PLUGINS_DIR)) {
-    console.error('plugins/ directory not found');
-    process.exit(1);
-  }
+  const dirs = fs.existsSync(PLUGINS_DIR)
+    ? fs
+        .readdirSync(PLUGINS_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+        .map((d) => d.name)
+        .sort((a, b) => a.localeCompare(b, 'en'))
+    : [];
 
-  const dirs = fs
-    .readdirSync(PLUGINS_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
-    .map((d) => d.name)
-    .sort((a, b) => a.localeCompare(b, 'en'));
-
-  if (!dirs.length) {
-    console.error('No plugins found inside plugins/');
-    process.exit(1);
-  }
-
-  if (!IS_CHECK) {
+  if (!IS_CHECK && dirs.length > 0) {
     fs.mkdirSync(DIST_DIR, { recursive: true });
   }
 
