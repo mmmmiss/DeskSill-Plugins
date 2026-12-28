@@ -1,0 +1,21 @@
+{
+  "id": "daily-review",
+  "name": "每日三问与复盘",
+  "version": "1.0.0",
+  "description": "联动签到连续天数与今日专注时长，睡前 3 分钟完成复盘并一键归档为 Markdown 知识笔记",
+  "author": "DeskSill Official",
+  "icon": "🌙",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "notes:write",
+    "checkin:read",
+    "pomodoro:read"
+  ]
+}

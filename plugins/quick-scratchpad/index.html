@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桌面便签与灵感暂存</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app, #f7f8fa);
+      color: var(--text-primary, #171a23);
+      padding: 20px; line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .muted { font-size: 12px; color: var(--text-muted, #8a94a6); }
+    .btn {
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      padding: 6px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-hover, #eef1f6); }
+    .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover, #0369a1); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+    input {
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      border-radius: 10px; padding: 7px 11px; font-size: 13px; font-family: inherit; outline: none;
+    }
+    input:focus { border-color: var(--accent, #0284c7); }
+    .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .sticky {
+      border-radius: 16px; padding: 14px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 200px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .sticky:hover { transform: translateY(-2px); border-color: var(--border-strong, #d0d5dd); }
+    .sticky.tint-sky { background: #f0f9ff; }
+    .sticky.tint-amber { background: #fffbeb; }
+    .sticky.tint-mint { background: #ecfdf5; }
+    .sticky.tint-violet { background: #f5f3ff; }
+    html.dark .sticky.tint-sky { background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.25); }
+    html.dark .sticky.tint-amber { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.25); }
+    html.dark .sticky.tint-mint { background: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.25); }
+    html.dark .sticky.tint-violet { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.25); }
+    .sticky-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sticky-title {
+      flex: 1; background: transparent; border: none; padding: 2px 0;
+      font-size: 13px; font-weight: 700; color: var(--text-primary, #171a23); outline: none;
+    }
+    .sticky-body {
+      flex: 1; width: 100%; border: none; background: transparent; resize: none;
+      font-size: 13px; line-height: 1.55; font-family: inherit;
+      color: var(--text-primary, #171a23); outline: none; min-height: 110px;
+    }
+    .sticky-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      border-top: 1px solid rgba(128, 128, 128, 0.14); padding-top: 8px;
+    }
+    .swatches { display: flex; align-items: center; gap: 4px; }
+    .sw { width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.12); cursor: pointer; }
+    .widget-only { display: none; }
+
+    /* Bento Widget Mode (~148px inner height) */
+    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"] .full-only { display: none !important; }
+    html[data-desksill-mode="widget"] .widget-only {
+      display: flex; flex-direction: column; gap: 7px; height: 100%; padding: 1px 0;
+    }
+    .w-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .w-pills { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .w-pills::-webkit-scrollbar { display: none; }
+    .w-pill {
+      flex-shrink: 0; border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-secondary, #4b5563);
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .w-pill.active { background: var(--accent-soft, #f0f9ff); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7); }
+    .w-textarea {
+      flex: 1; width: 100%; border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+      border-radius: 12px; padding: 9px 11px; font-size: 12.5px; line-height: 1.5;
+      font-family: inherit; resize: none; outline: none;
+    }
+    .w-textarea:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="full-only header">
+      <div>
+        <div class="title">📌 桌面便签与灵感暂存</div>
+        <div class="muted">随手捕捉临时想法、草稿和待处理链接，实时自动保存，一键转为待办或笔记</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="inpSearch" placeholder="搜索便签…" style="width:190px;" />
+        <button class="btn btn-primary" id="btnNewNote">+ 新建便签</button>
+      </div>
+    </div>
+
+    <div class="full-only board" id="board"></div>
+
+    <!-- Widget Mode -->
+    <div class="widget-only">
+      <div class="w-top">
+        <div class="w-pills" id="wPills"></div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="btn btn-sm" id="wAddBtn" title="新建便签">+</button>
+          <button class="btn btn-sm" id="wToTodo" title="转为待办">转待办</button>
+          <button class="btn btn-sm btn-primary" id="wToNote" title="存为正式笔记">存笔记</button>
+        </div>
+      </div>
+      <textarea class="w-textarea" id="wText" placeholder="随手记一条灵感、临时号码或待查问题（自动保存）…"></textarea>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mem = {};
+      const host = window.DeskSill || window.StudyDesk || null;
+      const api = {
+        storage: {
+          get: (k, d) => (host && host.storage ? host.storage.get(k, d) : Promise.resolve(k in mem ? mem[k] : d)),
+          set: (k, v) => (host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true))),
+        },
+        toast: (m, kind) => (host && host.toast ? host.toast(m, kind || 'info') : Promise.resolve()),
+        createTodo: (t) => (host && host.todos && host.todos.create ? host.todos.create(t) : Promise.reject(new Error('当前环境不支持写入待办'))),
+        createNote: (n) => (host && host.notes && host.notes.create ? host.notes.create(n) : Promise.reject(new Error('当前环境不支持写入笔记'))),
+      };
+
+      const TINTS = [
+        { id: 'sky', color: '#38bdf8' },
+        { id: 'amber', color: '#fbbf24' },
+        { id: 'mint', color: '#34d399' },
+        { id: 'violet', color: '#a78bfa' },
+      ];
+
+      const DEFAULT_NOTES = [
+        { id: 'n1', title: '今日灵感', content: '晚上复盘时整理一下本周常错的题型，顺便把思路画成一张思维导图。', tint: 'sky', pinned: true, updatedAt: Date.now() },
+        { id: 'n2', title: '临时书单', content: '• 《深度工作》— 卡尔·纽波特\n• 《原子习惯》— 詹姆斯·克利尔\n• 《费曼学习法》', tint: 'amber', pinned: false, updatedAt: Date.now() - 3600000 },
+        { id: 'n3', title: '待查问题', content: '确认下周实验室提交报告的格式要求和截止日期。', tint: 'mint', pinned: false, updatedAt: Date.now() - 7200000 },
+      ];
+
+      let notes = [];
+      let activeWidgetId = null;
+      let saveTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => api.storage.set('notes', notes), 220);
+      }
+
+      function sortedNotes() {
+        return [...notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+      }
+
+      async function load() {
+        const saved = await api.storage.get('notes', null);
+        notes = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_NOTES));
+        activeWidgetId = sortedNotes()[0] ? sortedNotes()[0].id : null;
+        render();
+      }
+
+      async function convertToTodo(n) {
+        const text = (n.content || '').trim() || n.title;
+        if (!text) { api.toast('便签内容为空', 'error'); return; }
+        const firstLine = text.split(/\r?\n/)[0].replace(/^[•\-*\s]+/, '').slice(0, 60);
+        try {
+          await api.createTodo({
+            title: firstLine || n.title || '来自便签的待办',
+            description: text.length > firstLine.length ? text : '',
+            category: '随手记',
+            priority: 'medium',
+          });
+          api.toast(`已转为待办：「${firstLine}」`, 'success');
+        } catch (err) {
+          api.toast('转换失败：' + (err.message || err), 'error');
+        }
+      }
+
+      async function convertToNote(n) {
+        const text = (n.content || '').trim();
+        if (!text) { api.toast('便签内容为空', 'error'); return; }
+        const title = (n.title || '').trim() || text.split(/\r?\n/)[0].slice(0, 24);
+        try {
+          await api.createNote({
+            folder: '灵感便签',
+            title,
+            tags: ['灵感', '便签'],
+            content: `# ${title}\n\n${text}\n`,
+          });
+          api.toast(`已保存为笔记：「${title}」`, 'success');
+        } catch (err) {
+          api.toast('保存失败：' + (err.message || err), 'error');
+        }
+      }
+
+      function renderBoard() {
+        const q = ($('inpSearch').value || '').trim().toLowerCase();
+        const list = sortedNotes().filter((n) => !q || (n.title || '').toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q));
+        if (!list.length) {
+          $('board').innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:28px;">没有找到匹配的便签</div>';
+          return;
+        }
+        $('board').innerHTML = list.map((n) =>
+          '<div class="sticky tint-' + esc(n.tint || 'sky') + '" data-card="' + esc(n.id) + '">' +
+            '<div class="sticky-head">' +
+              '<input class="sticky-title" data-title="' + esc(n.id) + '" value="' + esc(n.title || '') + '" placeholder="便签标题" />' +
+              '<button class="btn btn-sm" data-pin="' + esc(n.id) + '" title="置顶">' + (n.pinned ? '📌' : '置顶') + '</button>' +
+            '</div>' +
+            '<textarea class="sticky-body" data-body="' + esc(n.id) + '" placeholder="写点什么…">' + esc(n.content || '') + '</textarea>' +
+            '<div class="sticky-foot">' +
+              '<div class="swatches">' +
+                TINTS.map((t) => '<button type="button" class="sw" style="background:' + t.color + '" data-tint="' + t.id + '" data-id="' + esc(n.id) + '"></button>').join('') +
+              '</div>' +
+              '<div style="display:flex;gap:4px;">' +
+                '<button class="btn btn-sm" data-copy="' + esc(n.id) + '">复制</button>' +
+                '<button class="btn btn-sm" data-todo="' + esc(n.id) + '">转待办</button>' +
+                '<button class="btn btn-sm" data-note="' + esc(n.id) + '">存笔记</button>' +
+                '<button class="btn btn-sm" data-del="' + esc(n.id) + '" style="color:var(--danger,#ef4444);">删</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+
+        $('board').querySelectorAll('[data-title]').forEach((el) => el.addEventListener('input', () => {
+          const item = notes.find((x) => x.id === el.getAttribute('data-title'));
+          if (item) { item.title = el.value; item.updatedAt = Date.now(); scheduleSave(); renderWidgetPillsOnly(); }
+        }));
+        $('board').querySelectorAll('[data-body]').forEach((el) => el.addEventListener('input', () => {
+          const item = notes.find((x) => x.id === el.getAttribute('data-body'));
+          if (item) { item.content = el.value; item.updatedAt = Date.now(); scheduleSave(); }
+        }));
+        $('board').querySelectorAll('[data-pin]').forEach((b) => b.addEventListener('click', () => {
+          const item = notes.find((x) => x.id === b.getAttribute('data-pin'));
+          if (item) { item.pinned = !item.pinned; api.storage.set('notes', notes); render(); }
+        }));
+        $('board').querySelectorAll('[data-tint]').forEach((b) => b.addEventListener('click', () => {
+          const item = notes.find((x) => x.id === b.getAttribute('data-id'));
+          if (item) { item.tint = b.getAttribute('data-tint'); api.storage.set('notes', notes); renderBoard(); }
+        }));
+        $('board').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+          const item = notes.find((x) => x.id === b.getAttribute('data-copy'));
+          if (!item) return;
+          try { await navigator.clipboard.writeText(item.content || ''); api.toast('已复制便签内容', 'success'); }
+          catch { api.toast('复制失败，请手动选中复制', 'info'); }
+        }));
+        $('board').querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => {
+          const item = notes.find((x) => x.id === b.getAttribute('data-todo'));
+          if (item) convertToTodo(item);
+        }));
+        $('board').querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', () => {
+          const item = notes.find((x) => x.id === b.getAttribute('data-note'));
+          if (item) convertToNote(item);
+        }));
+        $('board').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-del');
+          notes = notes.filter((x) => x.id !== id);
+          if (activeWidgetId === id) activeWidgetId = sortedNotes()[0] ? sortedNotes()[0].id : null;
+          api.storage.set('notes', notes);
+          render();
+        }));
+      }
+
+      function renderWidgetPillsOnly() {
+        const list = sortedNotes().slice(0, 5);
+        $('wPills').innerHTML = list.map((n) =>
+          '<button class="w-pill' + (n.id === activeWidgetId ? ' active' : '') + '" data-wpill="' + esc(n.id) + '">' +
+            (n.pinned ? '📌 ' : '') + esc((n.title || '便签').slice(0, 8)) + '</button>'
+        ).join('');
+        $('wPills').querySelectorAll('[data-wpill]').forEach((b) => b.addEventListener('click', () => {
+          activeWidgetId = b.getAttribute('data-wpill');
+          renderWidget();
+        }));
+      }
+
+      function renderWidget() {
+        const list = sortedNotes();
+        if (!activeWidgetId && list[0]) activeWidgetId = list[0].id;
+        renderWidgetPillsOnly();
+        const cur = notes.find((n) => n.id === activeWidgetId) || list[0] || null;
+        if (document.activeElement !== $('wText')) {
+          $('wText').value = cur ? (cur.content || '') : '';
+        }
+      }
+
+      function render() {
+        renderBoard();
+        renderWidget();
+      }
+
+      function addNote() {
+        const id = 'n_' + Date.now();
+        const tint = TINTS[notes.length % TINTS.length].id;
+        const item = { id, title: '新便签 ' + (notes.length + 1), content: '', tint, pinned: false, updatedAt: Date.now() };
+        notes.unshift(item);
+        activeWidgetId = id;
+        api.storage.set('notes', notes);
+        render();
+        api.toast('已新建便签', 'success');
+      }
+
+      $('btnNewNote').addEventListener('click', addNote);
+      $('wAddBtn').addEventListener('click', () => { addNote(); $('wText').focus(); });
+      $('inpSearch').addEventListener('input', renderBoard);
+
+      $('wText').addEventListener('input', () => {
+        let cur = notes.find((n) => n.id === activeWidgetId);
+        if (!cur) {
+          cur = { id: 'n_' + Date.now(), title: '随手记', content: '', tint: 'sky', pinned: true, updatedAt: Date.now() };
+          notes.unshift(cur);
+          activeWidgetId = cur.id;
+          renderWidgetPillsOnly();
+        }
+        cur.content = $('wText').value;
+        cur.updatedAt = Date.now();
+        scheduleSave();
+      });
+      $('wToTodo').addEventListener('click', () => {
+        const cur = notes.find((n) => n.id === activeWidgetId);
+        if (cur) convertToTodo(cur);
+      });
+      $('wToNote').addEventListener('click', () => {
+        const cur = notes.find((n) => n.id === activeWidgetId);
+        if (cur) convertToNote(cur);
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

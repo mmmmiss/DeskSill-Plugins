@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日三问与复盘</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app, #f7f8fa);
+      color: var(--text-primary, #171a23);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .muted { font-size: 12px; color: var(--text-muted, #8a94a6); }
+    .card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      border-radius: 16px; padding: 16px 18px;
+    }
+    .stats-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-elevated, #f2f4f7);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary, #4b5563);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-pill b { color: var(--accent, #0284c7); }
+    .mood-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mood-btn {
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-secondary, #4b5563);
+      border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .mood-btn:hover { background: var(--bg-hover, #e6e8ee); }
+    .mood-btn.active {
+      background: var(--accent-soft, #f0f9ff);
+      border-color: var(--accent, #0284c7);
+      color: var(--accent, #0284c7);
+    }
+    .btn {
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      padding: 7px 13px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-hover, #eef1f6); }
+    .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover, #0369a1); }
+    .q-list { display: flex; flex-direction: column; gap: 12px; }
+    .q-card {
+      background: var(--bg-elevated, #f2f4f7);
+      border-radius: 14px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .q-label { font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    textarea, input {
+      width: 100%; border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      border-radius: 10px; padding: 9px 11px;
+      font-size: 13px; font-family: inherit; outline: none; resize: vertical;
+    }
+    textarea:focus, input:focus { border-color: var(--accent, #0284c7); }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .h-item {
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: all 0.15s ease;
+      text-align: left;
+    }
+    .h-item:hover { border-color: var(--accent, #0284c7); }
+    .h-item.active { border-color: var(--accent, #0284c7); background: var(--accent-soft, #f0f9ff); }
+    .h-excerpt { font-size: 12px; color: var(--text-secondary, #4b5563); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .widget-only { display: none; }
+    .save-status { font-size: 11px; color: var(--success, #10b981); }
+
+    /* Bento Widget Mode (~148px inner height) */
+    html[data-desksill-mode="widget"] body { padding: 0; background: transparent; overflow: hidden; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; }
+    html[data-desksill-mode="widget"] .full-only { display: none !important; }
+    html[data-desksill-mode="widget"] .widget-only {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      height: 100%; padding: 2px 0;
+    }
+    .w-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .w-badge {
+      font-size: 11px; font-weight: 700; color: var(--accent, #0284c7);
+      background: var(--accent-soft, #f0f9ff); padding: 2px 8px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .w-moods { display: flex; align-items: center; gap: 4px; }
+    .w-mood {
+      border: 1px solid transparent; background: var(--bg-elevated, #f2f4f7);
+      border-radius: 8px; padding: 2px 6px; font-size: 13px; cursor: pointer;
+    }
+    .w-mood.active { border-color: var(--accent, #0284c7); background: var(--accent-soft, #f0f9ff); }
+    .w-tabs { display: flex; align-items: center; gap: 6px; }
+    .w-tab {
+      flex: 1; font-size: 11px; font-weight: 600; padding: 5px 8px; border-radius: 9px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-secondary, #4b5563);
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .w-tab.active { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
+    .w-tab.done:not(.active) { color: var(--success, #10b981); }
+    .w-input-row { display: flex; align-items: center; gap: 6px; }
+    .w-input-row input { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+    .w-input-row .btn { padding: 7px 10px; font-size: 11px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Full Mode -->
+    <div class="full-only header">
+      <div>
+        <div class="title">🌙 每日三问与复盘</div>
+        <div class="muted">联动工作台今日专注与连续签到数据，一键归档为正式 Markdown 笔记</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="datePicker" type="date" style="width:146px;padding:6px 9px;font-size:12px;" />
+        <button class="btn" id="btnEditQuestions">自定义问题</button>
+        <button class="btn btn-primary" id="btnArchiveNote">📝 归档到笔记</button>
+      </div>
+    </div>
+
+    <div class="full-only card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div class="stats-bar" id="statsBar"></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="mood-row" id="moodRow"></div>
+        <span class="save-status" id="saveStatus">已自动保存</span>
+      </div>
+    </div>
+
+    <div class="full-only card" id="qEditPanel" style="display:none;flex-direction:column;gap:8px;">
+      <div style="font-size:13px;font-weight:700;">自定义三问标题</div>
+      <input id="qTitle0" />
+      <input id="qTitle1" />
+      <input id="qTitle2" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btnCancelQ">取消</button>
+        <button class="btn btn-primary" id="btnSaveQ">保存问题</button>
+      </div>
+    </div>
+
+    <div class="full-only card">
+      <div class="q-list" id="qList"></div>
+    </div>
+
+    <div class="full-only card">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:14px;font-weight:700;">近 14 天复盘记录</span>
+        <span class="muted" id="historyCount"></span>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
+    </div>
+
+    <!-- Widget Mode -->
+    <div class="widget-only">
+      <div class="w-top">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="w-badge" id="wProgress">0 / 3</span>
+          <span class="muted" id="wFocusMeta" style="font-size:11px;"></span>
+        </div>
+        <div class="w-moods" id="wMoods"></div>
+      </div>
+      <div class="w-tabs" id="wTabs"></div>
+      <div class="w-input-row">
+        <input id="wInput" placeholder="写一句话，按 Enter 保存…" />
+        <button class="btn btn-primary" id="wSaveBtn">存笔记</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mem = {};
+      const host = window.DeskSill || window.StudyDesk || null;
+      const api = {
+        storage: {
+          get: (k, d) => (host && host.storage ? host.storage.get(k, d) : Promise.resolve(k in mem ? mem[k] : d)),
+          set: (k, v) => (host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true))),
+        },
+        toast: (m, kind) => (host && host.toast ? host.toast(m, kind || 'info') : Promise.resolve()),
+        notesCreate: (payload) => (host && host.notes && host.notes.create ? host.notes.create(payload) : Promise.reject(new Error('当前环境不支持写入笔记'))),
+        pomodoroStats: () => (host && host.pomodoro && host.pomodoro.getStats ? host.pomodoro.getStats() : Promise.resolve({ todayCount: 0, todayMinutes: 0, weekMinutes: 0 })),
+        checkinSummary: () => (host && host.checkin && host.checkin.getSummary ? host.checkin.getSummary() : Promise.resolve({ checkedInToday: false, currentStreak: 0 })),
+      };
+
+      const MOODS = [
+        { id: 'great', emoji: '😄', label: '充实' },
+        { id: 'good', emoji: '🙂', label: '不错' },
+        { id: 'calm', emoji: '😌', label: '平静' },
+        { id: 'tired', emoji: '😮‍💨', label: '疲惫' },
+        { id: 'low', emoji: '😔', label: '低落' },
+      ];
+
+      function fmtDate(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function addDays(offset) {
+        const d = new Date(); d.setDate(d.getDate() + offset); return fmtDate(d);
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      const DEFAULT_STATE = {
+        questions: [
+          '今天最有成就感的一件事是什么？',
+          '今天遇到了什么卡点或分心点？',
+          '明天最重要的 1 个行动是什么？',
+        ],
+        entries: {
+          [addDays(-1)]: {
+            mood: 'good',
+            answers: [
+              '按计划完成了 3 个番茄钟，理清了核心知识点框架。',
+              '下午刷了一会儿手机，导致启动稍微晚了 20 分钟。',
+              '早上先打开沉浸自习室，优先攻克最难的专题练习。',
+            ],
+          },
+        },
+      };
+
+      let state = DEFAULT_STATE;
+      let activeDate = fmtDate(new Date());
+      let activeQTab = 0;
+      let liveStats = { todayMinutes: 0, todayCount: 0, streak: 0, checked: false };
+      let saveTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function getEntry(dateKey) {
+        const ex = state.entries[dateKey];
+        if (ex && Array.isArray(ex.answers)) {
+          return { mood: ex.mood || 'calm', answers: [ex.answers[0] || '', ex.answers[1] || '', ex.answers[2] || ''] };
+        }
+        return { mood: 'calm', answers: ['', '', ''] };
+      }
+
+      function scheduleSave() {
+        $('saveStatus').textContent = '保存中…';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          await api.storage.set('state', state);
+          $('saveStatus').textContent = '已自动保存';
+        }, 220);
+      }
+
+      async function load() {
+        const saved = await api.storage.get('state', null);
+        if (saved && Array.isArray(saved.questions) && saved.questions.length === 3) {
+          state = { questions: saved.questions, entries: saved.entries || {} };
+        } else {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+        try {
+          const [ps, cs] = await Promise.all([
+            api.pomodoroStats().catch(() => ({ todayMinutes: 0, todayCount: 0 })),
+            api.checkinSummary().catch(() => ({ currentStreak: 0, checkedInToday: false })),
+          ]);
+          liveStats = {
+            todayMinutes: Number(ps.todayMinutes || 0),
+            todayCount: Number(ps.todayCount || 0),
+            streak: Number(cs.currentStreak || 0),
+            checked: Boolean(cs.checkedInToday),
+          };
+        } catch {}
+        $('datePicker').value = activeDate;
+        render();
+      }
+
+      function renderStatsAndMood() {
+        const entry = getEntry(activeDate);
+        const doneCount = entry.answers.filter((a) => a.trim().length > 0).length;
+        $('statsBar').innerHTML =
+          '<span class="stat-pill">⏱ 今日专注 <b>' + liveStats.todayMinutes + '</b> 分钟</span>' +
+          '<span class="stat-pill">🍅 完成 <b>' + liveStats.todayCount + '</b> 个番茄</span>' +
+          '<span class="stat-pill">🔥 连续签到 <b>' + liveStats.streak + '</b> 天</span>' +
+          '<span class="stat-pill">📝 复盘进度 <b>' + doneCount + ' / 3</b></span>';
+
+        $('moodRow').innerHTML = MOODS.map((m) =>
+          '<button class="mood-btn' + (entry.mood === m.id ? ' active' : '') + '" data-mood="' + m.id + '">' + m.emoji + ' ' + m.label + '</button>'
+        ).join('');
+        $('moodRow').querySelectorAll('[data-mood]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const cur = getEntry(activeDate);
+            cur.mood = b.getAttribute('data-mood');
+            state.entries[activeDate] = cur;
+            scheduleSave();
+            renderStatsAndMood();
+            renderWidget();
+            renderHistory();
+          });
+        });
+      }
+
+      function renderQuestions() {
+        const entry = getEntry(activeDate);
+        $('qList').innerHTML = state.questions.map((q, i) =>
+          '<div class="q-card">' +
+            '<div class="q-label"><span>' + (i + 1) + '. ' + esc(q) + '</span>' +
+              '<span class="muted" id="qCount' + i + '">' + (entry.answers[i].trim() ? entry.answers[i].trim().length + ' 字' : '未填写') + '</span></div>' +
+            '<textarea rows="3" data-q="' + i + '" placeholder="记录真实想法，几句话就足够…">' + esc(entry.answers[i]) + '</textarea>' +
+          '</div>'
+        ).join('');
+
+        $('qList').querySelectorAll('[data-q]').forEach((el) => {
+          el.addEventListener('input', () => {
+            const idx = Number(el.getAttribute('data-q'));
+            const cur = getEntry(activeDate);
+            cur.answers[idx] = el.value;
+            state.entries[activeDate] = cur;
+            const len = el.value.trim().length;
+            const cEl = $('qCount' + idx);
+            if (cEl) cEl.textContent = len ? len + ' 字' : '未填写';
+            scheduleSave();
+            renderWidget();
+          });
+        });
+      }
+
+      function renderHistory() {
+        const keys = Object.keys(state.entries)
+          .filter((k) => {
+            const e = state.entries[k];
+            return e && Array.isArray(e.answers) && e.answers.some((a) => a && a.trim());
+          })
+          .sort((a, b) => b.localeCompare(a))
+          .slice(0, 14);
+        $('historyCount').textContent = '共 ' + keys.length + ' 篇';
+        if (!keys.length) {
+          $('historyGrid').innerHTML = '<div class="muted" style="grid-column:1/-1;padding:12px 0;">还没有复盘记录，写下第一句吧。</div>';
+          return;
+        }
+        $('historyGrid').innerHTML = keys.map((k) => {
+          const e = getEntry(k);
+          const m = MOODS.find((x) => x.id === e.mood) || MOODS[2];
+          const excerpt = e.answers.find((a) => a.trim()) || '';
+          const cnt = e.answers.filter((a) => a.trim()).length;
+          return '<button class="h-item' + (k === activeDate ? ' active' : '') + '" data-date="' + esc(k) + '">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;">' +
+              '<span>' + esc(k) + '</span><span>' + m.emoji + ' ' + cnt + '/3</span>' +
+            '</div>' +
+            '<div class="h-excerpt">' + esc(excerpt) + '</div>' +
+          '</button>';
+        }).join('');
+        $('historyGrid').querySelectorAll('[data-date]').forEach((b) => {
+          b.addEventListener('click', () => {
+            activeDate = b.getAttribute('data-date');
+            $('datePicker').value = activeDate;
+            render();
+          });
+        });
+      }
+
+      function renderWidget() {
+        const todayKey = fmtDate(new Date());
+        const entry = getEntry(todayKey);
+        const doneCount = entry.answers.filter((a) => a.trim()).length;
+        $('wProgress').textContent = '今日 ' + doneCount + ' / 3';
+        $('wFocusMeta').textContent = liveStats.todayMinutes > 0 ? '专注 ' + liveStats.todayMinutes + 'm' : '连续 ' + liveStats.streak + ' 天';
+
+        $('wMoods').innerHTML = MOODS.map((m) =>
+          '<button class="w-mood' + (entry.mood === m.id ? ' active' : '') + '" title="' + m.label + '" data-wmood="' + m.id + '">' + m.emoji + '</button>'
+        ).join('');
+        $('wMoods').querySelectorAll('[data-wmood]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const cur = getEntry(todayKey);
+            cur.mood = b.getAttribute('data-wmood');
+            state.entries[todayKey] = cur;
+            scheduleSave();
+            renderWidget();
+            renderStatsAndMood();
+          });
+        });
+
+        const shortLabels = ['Q1 成就', 'Q2 卡点', 'Q3 明天'];
+        $('wTabs').innerHTML = shortLabels.map((lbl, i) => {
+          const isDone = entry.answers[i].trim().length > 0;
+          return '<button class="w-tab' + (activeQTab === i ? ' active' : '') + (isDone ? ' done' : '') + '" data-wtab="' + i + '">' +
+            (isDone ? '✓ ' : '') + lbl + '</button>';
+        }).join('');
+        $('wTabs').querySelectorAll('[data-wtab]').forEach((b) => {
+          b.addEventListener('click', () => {
+            activeQTab = Number(b.getAttribute('data-wtab'));
+            renderWidget();
+            $('wInput').focus();
+          });
+        });
+
+        const inp = $('wInput');
+        if (document.activeElement !== inp) {
+          inp.value = entry.answers[activeQTab] || '';
+        }
+        inp.placeholder = state.questions[activeQTab];
+      }
+
+      async function archiveToNote() {
+        const key = document.documentElement.getAttribute('data-desksill-mode') === 'widget' ? fmtDate(new Date()) : activeDate;
+        const entry = getEntry(key);
+        if (!entry.answers.some((a) => a.trim())) {
+          api.toast('请先填写至少一条复盘内容再归档', 'error');
+          return;
+        }
+        const m = MOODS.find((x) => x.id === entry.mood) || MOODS[2];
+        const md = [
+          `# 每日复盘 · ${key}`,
+          '',
+          `> 心情：${m.emoji} ${m.label} ｜ 今日专注：${liveStats.todayMinutes} 分钟（${liveStats.todayCount} 个番茄）｜ 连续签到：${liveStats.streak} 天`,
+          '',
+          ...state.questions.flatMap((q, i) => [
+            `## ${i + 1}. ${q}`,
+            entry.answers[i].trim() || '_（未填写）_',
+            '',
+          ]),
+        ].join('\n');
+
+        try {
+          await api.notesCreate({
+            folder: '每日复盘',
+            title: `${key} 每日复盘`,
+            tags: ['复盘', '每日三问'],
+            content: md,
+          });
+          api.toast(`已归档「${key} 每日复盘」到知识笔记`, 'success');
+        } catch (err) {
+          api.toast('归档失败：' + (err.message || err), 'error');
+        }
+      }
+
+      function render() {
+        renderStatsAndMood();
+        renderQuestions();
+        renderHistory();
+        renderWidget();
+      }
+
+      $('datePicker').addEventListener('change', () => {
+        if ($('datePicker').value) { activeDate = $('datePicker').value; render(); }
+      });
+      $('btnArchiveNote').addEventListener('click', archiveToNote);
+      $('wSaveBtn').addEventListener('click', archiveToNote);
+
+      $('wInput').addEventListener('input', () => {
+        const tk = fmtDate(new Date());
+        const cur = getEntry(tk);
+        cur.answers[activeQTab] = $('wInput').value;
+        state.entries[tk] = cur;
+        scheduleSave();
+        const doneCount = cur.answers.filter((a) => a.trim()).length;
+        $('wProgress').textContent = '今日 ' + doneCount + ' / 3';
+      });
+      $('wInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const tk = fmtDate(new Date());
+          const cur = getEntry(tk);
+          cur.answers[activeQTab] = $('wInput').value;
+          state.entries[tk] = cur;
+          api.storage.set('state', state);
+          api.toast('已保存第 ' + (activeQTab + 1) + ' 问', 'success');
+          if (activeQTab < 2) activeQTab++;
+          $('wInput').blur();
+          render();
+        }
+      });
+
+      $('btnEditQuestions').addEventListener('click', () => {
+        const p = $('qEditPanel');
+        p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+        $('qTitle0').value = state.questions[0];
+        $('qTitle1').value = state.questions[1];
+        $('qTitle2').value = state.questions[2];
+      });
+      $('btnCancelQ').addEventListener('click', () => { $('qEditPanel').style.display = 'none'; });
+      $('btnSaveQ').addEventListener('click', () => {
+        const qs = [$('qTitle0').value.trim(), $('qTitle1').value.trim(), $('qTitle2').value.trim()];
+        if (qs.some((q) => !q)) { api.toast('三问标题都不能为空', 'error'); return; }
+        state.questions = qs;
+        $('qEditPanel').style.display = 'none';
+        api.toast('已更新复盘问题', 'success');
+        api.storage.set('state', state);
+        render();
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

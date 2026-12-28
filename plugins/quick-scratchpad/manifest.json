@@ -1,0 +1,20 @@
+{
+  "id": "quick-scratchpad",
+  "name": "桌面便签与灵感暂存",
+  "version": "1.0.0",
+  "description": "多色置顶便签墙，首页免跳转随手记灵感，一键转为待办任务或归档为正式知识笔记",
+  "author": "DeskSill Official",
+  "icon": "📌",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "notes:write",
+    "todos:write"
+  ]
+}

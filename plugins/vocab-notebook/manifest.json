@@ -1,0 +1,18 @@
+{
+  "id": "vocab-notebook",
+  "name": "生词本与听写默写",
+  "version": "1.0.0",
+  "description": "批量粘贴导入生词、看英想中与看中拼英双模式默写自测、离线发音朗读与首页背词卡片",
+  "author": "DeskSill Official",
+  "icon": "📖",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme"
+  ]
+}

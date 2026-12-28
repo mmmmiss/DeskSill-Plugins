@@ -1,0 +1,18 @@
+{
+  "id": "exam-countdown",
+  "name": "考试与目标倒数日",
+  "version": "1.0.0",
+  "description": "多事件倒数与正数天数追踪，带进度条、分类筛选、置顶切换与首页大字倒计时卡片",
+  "author": "DeskSill Official",
+  "icon": "⏳",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme"
+  ]
+}
