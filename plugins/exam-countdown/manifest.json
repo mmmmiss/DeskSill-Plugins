@@ -1,8 +1,8 @@
 {
   "id": "exam-countdown",
   "name": "考试与目标倒数日",
-  "version": "1.0.0",
-  "description": "多事件倒数与正数天数追踪，带进度条、分类筛选、置顶切换与首页大字倒计时卡片",
+  "version": "2.0.0",
+  "description": "多目标倒数/正数纪念日、子里程碑进度拆解、剩余可用学习小时估算、6套备考模板与首页大字置顶卡片",
   "author": "DeskSill Official",
   "icon": "⏳",
   "entry": "index.html",
