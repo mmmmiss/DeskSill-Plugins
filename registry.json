@@ -28,8 +28,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "9bc1b1fe8c667158237dedbff35b1040ab12e505a4aaeb2f5c1b184ec5a97c96",
-      "sizeBytes": 9026
+      "sha256": "ec9cf4886c1c50722f4a89b67212e6a71739aa8ab875379d55ac21adb0653ef3",
+      "sizeBytes": 9174
     },
     {
       "id": "exam-countdown",
@@ -52,8 +52,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "3a54bcbdb80825bb33efd500683471aa33cbc0eaac53b2c3282d23cedca4ef0d",
-      "sizeBytes": 9850
+      "sha256": "83f4ac35663d17dde5786bb3f7f679ddb28780b3eefc0493979d907201ea2ef4",
+      "sizeBytes": 12050
     },
     {
       "id": "quick-scratchpad",
@@ -78,8 +78,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "f42966a22a83c5a55a1a1968ffc8440dde8a24f3705d76e8ba11516f5e552c9e",
-      "sizeBytes": 9173
+      "sha256": "9bd240dc907b34eecfef4e54465f93743c769935c8c443ea476e0b3b96d6268a",
+      "sizeBytes": 9261
     },
     {
       "id": "vocab-notebook",
@@ -102,8 +102,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "ffbadb0eb9db5de6005a0eb93d0c42777b5318b8dd59b323bec84aabe6500999",
-      "sizeBytes": 16895
+      "sha256": "7e0fd059e39fcac480ce406924b3421db788da584a7e3e72559dee18f2be2aee",
+      "sizeBytes": 17819
     }
   ]
 }

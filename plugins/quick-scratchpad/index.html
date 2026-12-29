@@ -22,6 +22,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
     ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
+    button, [role="button"], input, textarea { outline: none; }
+    button:focus-visible, [role="button"]:focus-visible {
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
+    }
 
     .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -66,14 +70,16 @@
     }
     .search-inp:focus { border-color: var(--accent, #0284c7); }
     .seg {
-      display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px;
+      display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px;
       background: var(--bg-elevated, #f2f4f7); border: 1px solid var(--border-subtle, #e6e8ee);
     }
     .seg-btn {
-      border: 0; background: transparent; color: var(--text-secondary, #4b5563);
-      padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6);
+      padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
-    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .seg-btn:hover { color: var(--text-primary, #171a23); }
+    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
 
     .tint-filters { display: inline-flex; align-items: center; gap: 6px; }
     .tf-dot {

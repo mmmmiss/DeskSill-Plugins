@@ -22,6 +22,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
     ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
+    button, [role="button"], input, textarea { outline: none; }
+    button:focus-visible, [role="button"]:focus-visible {
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
+    }
 
     .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -61,13 +65,18 @@
     .stat-card { padding: 12px 14px; }
     .stat-num { font-size: 22px; font-weight: 750; color: var(--accent, #0284c7); font-variant-numeric: tabular-nums; margin-top: 2px; }
 
-    .tpl-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tpl-pill {
-      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border-subtle, #e6e8ee);
-      background: var(--bg-elevated, #f2f4f7); color: var(--text-secondary, #4b5563);
+    .tpl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px;
+      background: var(--bg-elevated, #f2f4f7); border: 1px solid var(--border-subtle, #e6e8ee);
     }
-    .tpl-pill.active { background: var(--accent-soft, #f0f9ff); border-color: var(--accent, #0284c7); color: var(--accent, #0284c7); }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6);
+      padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary, #171a23); }
+    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
 
     .mood-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .mood-btn {
@@ -394,9 +403,9 @@
         $('btnNextDate').disabled = isToday;
 
         var tpl = currentTemplate();
-        $('tplRow').innerHTML = '<span class="muted">模板：</span>' + TEMPLATES.map(function (t) {
-          return '<button type="button" class="tpl-pill ' + (t.id === tpl.id ? 'active' : '') + '" data-tpl="' + t.id + '">' + esc(t.name) + '</button>';
-        }).join('');
+        $('tplRow').innerHTML = '<span class="muted">模板：</span><div class="seg">' + TEMPLATES.map(function (t) {
+          return '<button type="button" class="seg-btn ' + (t.id === tpl.id ? 'active' : '') + '" data-tpl="' + t.id + '">' + esc(t.name) + '</button>';
+        }).join('') + '</div>';
         $('tplRow').querySelectorAll('[data-tpl]').forEach(function (b) {
           b.addEventListener('click', function () {
             var next = TEMPLATES.find(function (t) { return t.id === b.getAttribute('data-tpl'); });

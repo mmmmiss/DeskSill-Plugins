@@ -22,7 +22,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
     ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
-    select option { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); }
+    button, [role="button"], input, textarea { outline: none; }
+    button:focus-visible, [role="button"]:focus-visible {
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
+    }
 
     .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -65,14 +68,47 @@
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
 
     .seg {
-      display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px;
+      display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px;
       background: var(--bg-elevated, #f2f4f7); border: 1px solid var(--border-subtle, #e6e8ee);
     }
     .seg-btn {
-      border: 0; background: transparent; color: var(--text-secondary, #4b5563);
-      padding: 4px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6);
+      padding: 5px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
-    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .seg-btn:hover { color: var(--text-primary, #171a23); }
+    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+    /* Custom themed select (matches DeskSill WbSelect) */
+    .wb-select { position: relative; display: inline-flex; flex: none; }
+    .wb-select-trigger {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-width: 112px; padding: 7px 11px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+      font-size: 12.5px; font-weight: 600; font-family: inherit;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .wb-select-trigger:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
+    .wb-select-trigger.open { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+    .wb-select-menu {
+      position: absolute; top: calc(100% + 6px); right: 0; min-width: 100%; z-index: 90;
+      padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 14px 32px -8px rgba(15,23,42,0.18), 0 4px 10px -4px rgba(15,23,42,0.08);
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .wb-select-menu[hidden] { display: none; }
+    .wb-select-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; border: 0; background: transparent; border-radius: 8px;
+      padding: 7px 10px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+      color: var(--text-secondary, #4b5563); text-align: left; white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .wb-select-opt:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .wb-select-opt.active { background: var(--accent-soft, #f0f9ff); color: var(--accent, #0284c7); font-weight: 600; }
 
     .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .stat-card { padding: 12px 14px; }
@@ -283,12 +319,18 @@
     <div class="full-only card" id="panelList">
       <div class="toolbar" style="margin-bottom:10px;">
         <input id="inpSearch" placeholder="搜索单词、释义或例句…" style="flex:1;min-width:180px;" />
-        <select id="selFilter" style="width:auto;padding-right:24px;">
-          <option value="all">全部状态</option>
-          <option value="due">今日待复习</option>
-          <option value="wrong">错词</option>
-          <option value="mastered">已掌握</option>
-        </select>
+        <div class="wb-select" id="selFilterWrap">
+          <button type="button" class="wb-select-trigger" id="selFilterBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="selFilterLabel">全部状态</span>
+            <span style="font-size:10px;opacity:.65;">▾</span>
+          </button>
+          <div class="wb-select-menu" id="selFilterMenu" role="listbox" hidden>
+            <button type="button" class="wb-select-opt active" data-val="all" role="option"><span>全部状态</span><span class="opt-chk">✓</span></button>
+            <button type="button" class="wb-select-opt" data-val="due" role="option"><span>今日待复习</span><span class="opt-chk"></span></button>
+            <button type="button" class="wb-select-opt" data-val="wrong" role="option"><span>错词</span><span class="opt-chk"></span></button>
+            <button type="button" class="wb-select-opt" data-val="mastered" role="option"><span>已掌握</span><span class="opt-chk"></span></button>
+          </div>
+        </div>
         <button class="btn" id="btnMaskToggle" type="button">遮盖释义</button>
       </div>
       <div class="word-list" id="wordList"></div>
@@ -723,9 +765,12 @@
         renderWidget();
       }
 
+      var filterValue = 'all';
+      var FILTER_LABELS = { all: '全部状态', due: '今日待复习', wrong: '错词', mastered: '已掌握' };
+
       function renderList() {
         var q = ($('inpSearch').value || '').trim().toLowerCase();
-        var f = $('selFilter').value;
+        var f = filterValue;
         var now = Date.now();
         var filtered = scopedWords().filter(function (w) {
           if (activeTab === 'wrong' && (w.wrongCount || 0) === 0) return false;
@@ -1002,7 +1047,41 @@
         });
       });
       $('inpSearch').addEventListener('input', renderList);
-      $('selFilter').addEventListener('change', renderList);
+      var selBtn = $('selFilterBtn');
+      var selMenu = $('selFilterMenu');
+      function closeFilterMenu() {
+        selMenu.hidden = true;
+        selBtn.classList.remove('open');
+        selBtn.setAttribute('aria-expanded', 'false');
+      }
+      selBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willOpen = selMenu.hidden;
+        selMenu.hidden = !willOpen;
+        selBtn.classList.toggle('open', willOpen);
+        selBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      selMenu.querySelectorAll('.wb-select-opt').forEach(function (opt) {
+        opt.addEventListener('click', function (e) {
+          e.stopPropagation();
+          filterValue = opt.getAttribute('data-val') || 'all';
+          $('selFilterLabel').textContent = FILTER_LABELS[filterValue] || '全部状态';
+          selMenu.querySelectorAll('.wb-select-opt').forEach(function (o) {
+            var act = o.getAttribute('data-val') === filterValue;
+            o.classList.toggle('active', act);
+            var chk = o.querySelector('.opt-chk');
+            if (chk) chk.textContent = act ? '✓' : '';
+          });
+          closeFilterMenu();
+          renderList();
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (!selMenu.hidden && !$('selFilterWrap').contains(e.target)) closeFilterMenu();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !selMenu.hidden) closeFilterMenu();
+      });
       $('btnMaskToggle').addEventListener('click', function () {
         maskMeanings = !maskMeanings;
         $('btnMaskToggle').textContent = maskMeanings ? '显示释义' : '遮盖释义';

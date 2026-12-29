@@ -22,7 +22,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
     ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
-    select option { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); }
+    button, [role="button"], input, textarea { outline: none; }
+    button:focus-visible, [role="button"]:focus-visible {
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
+    }
 
     .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -135,7 +138,74 @@
       color: var(--text-primary, #171a23);
       font-size: 12.5px; font-family: inherit; outline: none; color-scheme: inherit;
     }
-    input:focus, select:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+    input:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+
+    /* Custom themed select & datepicker (matches DeskSill WbSelect / WbDatePicker) */
+    .wb-select { position: relative; flex: 1; min-width: 0; }
+    .wb-select-trigger, .wb-dp-trigger {
+      width: 100%; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 10px; border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+      font-size: 12.5px; font-weight: 500; font-family: inherit;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .wb-select-trigger:hover, .wb-dp-trigger:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
+    .wb-select-trigger.open, .wb-dp-trigger.open { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+    .wb-select-menu {
+      position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 150;
+      padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 14px 32px -8px rgba(15,23,42,0.22);
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .wb-select-menu[hidden] { display: none; }
+    .wb-select-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; border: 0; background: transparent; border-radius: 8px;
+      padding: 6px 9px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+      color: var(--text-secondary, #4b5563); text-align: left;
+    }
+    .wb-select-opt:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .wb-select-opt.active { background: var(--accent-soft, #f0f9ff); color: var(--accent, #0284c7); font-weight: 600; }
+
+    .wb-dp-pop {
+      position: fixed; z-index: 180; width: 256px; padding: 10px; border-radius: 14px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
+      box-shadow: 0 18px 40px -10px rgba(15,23,42,0.28);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .wb-dp-pop[hidden] { display: none; }
+    .wb-dp-head { display: flex; align-items: center; justify-content: space-between; }
+    .wb-dp-title { font-size: 13px; font-weight: 700; }
+    .wb-dp-nav {
+      width: 26px; height: 26px; border-radius: 8px; border: 0; cursor: pointer;
+      background: transparent; color: var(--text-secondary, #4b5563); font-size: 15px;
+      display: grid; place-items: center;
+    }
+    .wb-dp-nav:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .wb-dp-week, .wb-dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .wb-dp-week span { font-size: 10.5px; font-weight: 600; color: var(--text-muted, #8a94a6); padding: 2px 0; }
+    .wb-dp-day {
+      height: 30px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+      font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
+      color: var(--text-primary, #171a23);
+    }
+    .wb-dp-day:hover { background: var(--bg-hover, #eef1f6); }
+    .wb-dp-day.out { color: var(--text-muted, #8a94a6); opacity: 0.55; }
+    .wb-dp-day.today { box-shadow: inset 0 0 0 1px var(--accent, #0284c7); color: var(--accent, #0284c7); font-weight: 700; }
+    .wb-dp-day.sel { background: var(--accent, #0284c7); color: #fff; font-weight: 700; }
+    .wb-dp-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 6px; border-top: 1px solid var(--border-subtle, #e6e8ee);
+    }
+    .wb-dp-link {
+      border: 0; background: transparent; color: var(--accent, #0284c7);
+      font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .wb-dp-link:hover { background: var(--accent-soft, #f0f9ff); }
 
     .undo-bar {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 120;
@@ -251,25 +321,45 @@
       </div>
       <div class="form-grid">
         <div class="field"><label for="inpTitle">目标名称</label><input id="inpTitle" maxlength="40" placeholder="例如：英语六级考试" /></div>
-        <div class="field"><label for="inpCat">分类 & 图标</label>
+        <div class="field"><label>分类 & 图标</label>
           <div style="display:flex;gap:6px;">
             <input id="inpIcon" value="⏳" style="width:52px;text-align:center;" maxlength="4" />
-            <select id="inpCat">
-              <option value="考试">考试</option>
-              <option value="目标">目标</option>
-              <option value="项目">项目</option>
-              <option value="纪念日">纪念日</option>
-            </select>
+            <div class="wb-select" id="inpCatWrap">
+              <button type="button" class="wb-select-trigger" id="inpCatBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="inpCatLabel">考试</span>
+                <span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="inpCatMenu" role="listbox" hidden>
+                <button type="button" class="wb-select-opt active" data-val="考试" role="option"><span>考试</span><span class="opt-chk">✓</span></button>
+                <button type="button" class="wb-select-opt" data-val="目标" role="option"><span>目标</span><span class="opt-chk"></span></button>
+                <button type="button" class="wb-select-opt" data-val="项目" role="option"><span>项目</span><span class="opt-chk"></span></button>
+                <button type="button" class="wb-select-opt" data-val="纪念日" role="option"><span>纪念日</span><span class="opt-chk"></span></button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="field"><label for="inpTarget">目标日期（过去日期自动正数）</label><input id="inpTarget" type="date" /></div>
-        <div class="field"><label for="inpStart">起始日期（计算时间进度）</label><input id="inpStart" type="date" /></div>
+        <div class="field"><label>目标日期（过去日期自动正数）</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
+        <div class="field"><label>起始日期（计算时间进度）</label><button type="button" class="wb-dp-trigger" id="btnInpStart"><span id="lblInpStart">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
         <div class="field"><label for="inpHours">日均可用学习小时（1–12h）</label><input id="inpHours" type="number" min="1" max="12" step="0.5" value="3" /></div>
       </div>
       <div class="row" style="justify-content:flex-end;">
         <button class="btn" id="btnCancelModal" type="button">取消</button>
         <button class="btn btn-primary" id="btnSaveGoal" type="button">保存目标</button>
       </div>
+    </div>
+  </div>
+
+  <div class="wb-dp-pop" id="dpPop" hidden>
+    <div class="wb-dp-head">
+      <button type="button" class="wb-dp-nav" id="dpPrev" aria-label="上个月">‹</button>
+      <span class="wb-dp-title" id="dpTitle">2026年12月</span>
+      <button type="button" class="wb-dp-nav" id="dpNext" aria-label="下个月">›</button>
+    </div>
+    <div class="wb-dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="wb-dp-grid" id="dpGrid"></div>
+    <div class="wb-dp-foot">
+      <button type="button" class="wb-dp-link" id="dpClear">清除</button>
+      <button type="button" class="wb-dp-link" id="dpToday">今天</button>
     </div>
   </div>
 
@@ -580,20 +670,158 @@
         save(); render();
       }
 
+      var selectedCat = '考试';
+      var targetDateVal = addDays(60);
+      var startDateVal = addDays(0);
+      var activeDpField = null;
+      var dpViewYear = new Date().getFullYear();
+      var dpViewMonth = new Date().getMonth();
+
+      function setCatValue(val) {
+        selectedCat = val || '考试';
+        $('inpCatLabel').textContent = selectedCat;
+        $('inpCatMenu').querySelectorAll('.wb-select-opt').forEach(function (o) {
+          var act = o.getAttribute('data-val') === selectedCat;
+          o.classList.toggle('active', act);
+          var chk = o.querySelector('.opt-chk');
+          if (chk) chk.textContent = act ? '✓' : '';
+        });
+      }
+      function setTargetDate(val) {
+        targetDateVal = val || '';
+        $('lblInpTarget').textContent = targetDateVal || '选择日期';
+      }
+      function setStartDate(val) {
+        startDateVal = val || '';
+        $('lblInpStart').textContent = startDateVal || '选择日期';
+      }
+      function closeCatMenu() {
+        $('inpCatMenu').hidden = true;
+        $('inpCatBtn').classList.remove('open');
+        $('inpCatBtn').setAttribute('aria-expanded', 'false');
+      }
+      function closeDp() {
+        $('dpPop').hidden = true;
+        $('btnInpTarget').classList.remove('open');
+        $('btnInpStart').classList.remove('open');
+        activeDpField = null;
+      }
+      function renderDpGrid() {
+        $('dpTitle').textContent = dpViewYear + '年' + (dpViewMonth + 1) + '月';
+        var first = new Date(dpViewYear, dpViewMonth, 1);
+        var lead = (first.getDay() + 6) % 7;
+        var start = new Date(dpViewYear, dpViewMonth, 1 - lead);
+        var todayS = addDays(0);
+        var curVal = activeDpField === 'target' ? targetDateVal : startDateVal;
+        var html = '';
+        for (var i = 0; i < 42; i++) {
+          var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          var ds = fmtDate(d);
+          var cls = 'wb-dp-day';
+          if (d.getMonth() !== dpViewMonth) cls += ' out';
+          if (ds === todayS) cls += ' today';
+          if (ds === curVal) cls += ' sel';
+          html += '<button type="button" class="' + cls + '" data-date="' + ds + '">' + d.getDate() + '</button>';
+        }
+        $('dpGrid').innerHTML = html;
+        $('dpGrid').querySelectorAll('[data-date]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var picked = b.getAttribute('data-date');
+            if (activeDpField === 'target') setTargetDate(picked);
+            else if (activeDpField === 'start') setStartDate(picked);
+            closeDp();
+          });
+        });
+      }
+      function openDp(field, btn) {
+        closeCatMenu();
+        activeDpField = field;
+        var base = parseDate(field === 'target' ? targetDateVal : startDateVal) || new Date();
+        dpViewYear = base.getFullYear();
+        dpViewMonth = base.getMonth();
+        renderDpGrid();
+        var pop = $('dpPop');
+        pop.hidden = false;
+        $('btnInpTarget').classList.toggle('open', field === 'target');
+        $('btnInpStart').classList.toggle('open', field === 'start');
+        var r = btn.getBoundingClientRect();
+        var top = r.bottom + 6;
+        if (top + 290 > window.innerHeight) top = Math.max(8, r.top - 296);
+        var left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 264));
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
+      }
+
       function openModal(ev) {
+        closeCatMenu();
+        closeDp();
         editingId = ev ? ev.id : null;
         pendingPresetMs = [];
         $('modalTitle').textContent = ev ? '编辑目标' : '新建倒数目标';
         $('presetBar').style.display = ev ? 'none' : 'flex';
         $('inpTitle').value = ev ? ev.title : '';
         $('inpIcon').value = ev ? ev.icon : '⏳';
-        $('inpCat').value = ev ? ev.category : '考试';
-        $('inpTarget').value = ev ? ev.targetDate : addDays(60);
-        $('inpStart').value = ev ? ev.startDate : addDays(0);
+        setCatValue(ev ? ev.category : '考试');
+        setTargetDate(ev ? ev.targetDate : addDays(60));
+        setStartDate(ev ? ev.startDate : addDays(0));
         $('inpHours').value = ev ? String(ev.dailyHours) : '3';
         $('modalGoal').hidden = false;
         setTimeout(function () { $('inpTitle').focus(); }, 30);
       }
+
+      $('inpCatBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeDp();
+        var willOpen = $('inpCatMenu').hidden;
+        $('inpCatMenu').hidden = !willOpen;
+        $('inpCatBtn').classList.toggle('open', willOpen);
+        $('inpCatBtn').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      $('inpCatMenu').querySelectorAll('.wb-select-opt').forEach(function (opt) {
+        opt.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setCatValue(opt.getAttribute('data-val'));
+          closeCatMenu();
+        });
+      });
+      $('btnInpTarget').addEventListener('click', function (e) { e.stopPropagation(); openDp('target', $('btnInpTarget')); });
+      $('btnInpStart').addEventListener('click', function (e) { e.stopPropagation(); openDp('start', $('btnInpStart')); });
+      $('dpPrev').addEventListener('click', function (e) {
+        e.stopPropagation();
+        dpViewMonth -= 1;
+        if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear -= 1; }
+        renderDpGrid();
+      });
+      $('dpNext').addEventListener('click', function (e) {
+        e.stopPropagation();
+        dpViewMonth += 1;
+        if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear += 1; }
+        renderDpGrid();
+      });
+      $('dpClear').addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (activeDpField === 'target') setTargetDate('');
+        else if (activeDpField === 'start') setStartDate('');
+        closeDp();
+      });
+      $('dpToday').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var t = addDays(0);
+        if (activeDpField === 'target') setTargetDate(t);
+        else if (activeDpField === 'start') setStartDate(t);
+        closeDp();
+      });
+      document.addEventListener('click', function (e) {
+        if (!$('inpCatMenu').hidden && !$('inpCatWrap').contains(e.target)) closeCatMenu();
+        if (!$('dpPop').hidden && !$('dpPop').contains(e.target) && !$('btnInpTarget').contains(e.target) && !$('btnInpStart').contains(e.target)) closeDp();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!$('dpPop').hidden) closeDp();
+          else if (!$('inpCatMenu').hidden) closeCatMenu();
+        }
+      });
 
       $('btnNewGoal').addEventListener('click', function () { openModal(null); });
       $('presetBar').querySelectorAll('[data-tpl]').forEach(function (b) {
@@ -601,26 +829,26 @@
           var p = PRESETS[b.getAttribute('data-tpl')];
           if (!p) return;
           $('inpIcon').value = p.icon;
-          $('inpCat').value = p.cat;
+          setCatValue(p.cat);
           $('inpTitle').value = p.title;
-          $('inpTarget').value = addDays(p.offset);
-          $('inpStart').value = p.offset < 0 ? addDays(p.offset) : addDays(0);
+          setTargetDate(addDays(p.offset));
+          setStartDate(p.offset < 0 ? addDays(p.offset) : addDays(0));
           $('inpHours').value = String(p.hours);
           pendingPresetMs = p.ms.slice();
         });
       });
       $('btnSaveGoal').addEventListener('click', function () {
         var title = $('inpTitle').value.trim();
-        var target = $('inpTarget').value;
+        var target = targetDateVal;
         if (!title || !parseDate(target)) { api.toast('请填写名称和有效目标日期', 'error'); return; }
         var existing = editingId ? events.find(function (x) { return x.id === editingId; }) : null;
         var ev = normalizeEv({
           id: editingId || uid('ev'),
           title: title,
           icon: $('inpIcon').value.trim() || '⏳',
-          category: $('inpCat').value,
+          category: selectedCat,
           targetDate: target,
-          startDate: $('inpStart').value || addDays(0),
+          startDate: startDateVal || addDays(0),
           dailyHours: Number($('inpHours').value) || 0,
           pinned: existing ? existing.pinned : (events.length === 0),
           milestones: existing ? existing.milestones : pendingPresetMs.map(function (t) { return { id: uid('ms'), text: t, done: false }; })
@@ -628,12 +856,13 @@
         if (editingId) events = events.map(function (x) { return x.id === editingId ? ev : x; });
         else events.unshift(ev);
         catFilter = '全部';
+        closeCatMenu(); closeDp();
         $('modalGoal').hidden = true;
         save(); render();
         api.toast(editingId ? '已更新目标' : '已添加倒数目标', 'success');
       });
       ['btnCloseModal', 'btnCancelModal'].forEach(function (id) {
-        $(id).addEventListener('click', function () { $('modalGoal').hidden = true; });
+        $(id).addEventListener('click', function () { closeCatMenu(); closeDp(); $('modalGoal').hidden = true; });
       });
 
       $('btnExportJson').addEventListener('click', function () {
