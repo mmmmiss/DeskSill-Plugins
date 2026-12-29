@@ -34,8 +34,8 @@
     {
       "id": "exam-countdown",
       "name": "考试与目标倒数日",
-      "version": "2.0.0",
-      "description": "多目标倒数/正数纪念日、子里程碑进度拆解、剩余可用学习小时估算、6套备考模板与首页大字置顶卡片",
+      "version": "2.1.0",
+      "description": "12 列 Bento 自由画布（可调宽窄/高矮/拖拽排序）· 7 套氛围渐变与自定义图片背景 · 图标选择器 · 多项置顶 · 自定义分类 · 首页小组件全量翻页",
       "author": "DeskSill Official",
       "icon": "⏳",
       "widget": {
@@ -52,8 +52,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "83f4ac35663d17dde5786bb3f7f679ddb28780b3eefc0493979d907201ea2ef4",
-      "sizeBytes": 12050
+      "sha256": "dd6101f251e49f08ce7f1909e19f654b4a686f70cdd058242082ea0a8193d74f",
+      "sizeBytes": 19460
     },
     {
       "id": "quick-scratchpad",
