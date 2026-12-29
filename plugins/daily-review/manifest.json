@@ -1,8 +1,8 @@
 {
   "id": "daily-review",
-  "name": "每日三问与复盘",
-  "version": "2.0.0",
-  "description": "4套精选复盘模板、28天情绪日历、联动今日专注时长与签到天数，一键生成本周 Markdown 周报并归档笔记",
+  "name": "每日复盘",
+  "version": "2.1.0",
+  "description": "自由问答与自定义模板库、每日独立问答快照、行动项一键转待办、情绪日历与历史全文检索，支持复制 Markdown 与周报归档。",
   "author": "DeskSill Official",
   "icon": "🌙",
   "entry": "index.html",
@@ -14,6 +14,7 @@
     "storage",
     "toast",
     "theme",
+    "todos:write",
     "notes:write",
     "checkin:read",
     "pomodoro:read"

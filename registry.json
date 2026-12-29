@@ -6,9 +6,9 @@
   "plugins": [
     {
       "id": "daily-review",
-      "name": "每日三问与复盘",
-      "version": "2.0.0",
-      "description": "4套精选复盘模板、28天情绪日历、联动今日专注时长与签到天数，一键生成本周 Markdown 周报并归档笔记",
+      "name": "每日复盘",
+      "version": "2.1.0",
+      "description": "自由问答与自定义模板库、每日独立问答快照、行动项一键转待办、情绪日历与历史全文检索，支持复制 Markdown 与周报归档。",
       "author": "DeskSill Official",
       "icon": "🌙",
       "widget": {
@@ -19,6 +19,7 @@
         "storage",
         "toast",
         "theme",
+        "todos:write",
         "notes:write",
         "checkin:read",
         "pomodoro:read"
@@ -28,8 +29,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "ec9cf4886c1c50722f4a89b67212e6a71739aa8ab875379d55ac21adb0653ef3",
-      "sizeBytes": 9174
+      "sha256": "64cb23b455e85c1915c6dc1e3b925a7448d7e04ca567668adb0194134d331d8c",
+      "sizeBytes": 18899
     },
     {
       "id": "exam-countdown",
