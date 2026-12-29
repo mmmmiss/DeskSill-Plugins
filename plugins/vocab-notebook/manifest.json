@@ -1,8 +1,8 @@
 {
   "id": "vocab-notebook",
   "name": "生词本与听写默写",
-  "version": "2.0.0",
-  "description": "内置四六级/考研/雅思/编程精选词包、艾宾浩斯遗忘曲线复习、错词本沉淀、英美离线朗读、纯键盘盲操与CSV/Anki导出",
+  "version": "2.1.0",
+  "description": "支持 GitHub 开源词书一键导入（高考/四六级/考研/雅思/托福等）、每日学习配额、听音听写、艾宾浩斯复习与真人英美发音",
   "author": "DeskSill Official",
   "icon": "📖",
   "entry": "index.html",

@@ -85,8 +85,8 @@
     {
       "id": "vocab-notebook",
       "name": "生词本与听写默写",
-      "version": "2.0.0",
-      "description": "内置四六级/考研/雅思/编程精选词包、艾宾浩斯遗忘曲线复习、错词本沉淀、英美离线朗读、纯键盘盲操与CSV/Anki导出",
+      "version": "2.1.0",
+      "description": "支持 GitHub 开源词书一键导入（高考/四六级/考研/雅思/托福等）、每日学习配额、听音听写、艾宾浩斯复习与真人英美发音",
       "author": "DeskSill Official",
       "icon": "📖",
       "widget": {
@@ -103,8 +103,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "7e0fd059e39fcac480ce406924b3421db788da584a7e3e72559dee18f2be2aee",
-      "sizeBytes": 17819
+      "sha256": "bbcaf2315ac6e43982019580acabb4570834e46b4d3e0b0f1029fb7c363e764b",
+      "sizeBytes": 31196
     }
   ]
 }
