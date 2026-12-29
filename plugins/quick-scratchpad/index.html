@@ -1598,7 +1598,7 @@
       }
 
       function render() {
-        if (IS_WIDGET) renderWidget();
+        if (document.documentElement.getAttribute('data-desksill-mode') === 'widget') renderWidget();
         else renderFull(false);
       }
 

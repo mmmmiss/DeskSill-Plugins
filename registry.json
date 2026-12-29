@@ -54,8 +54,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "f3c5a34c28d766e82a9df4ebf34d20b421374f0fa7d60736165e990116f4c8f3",
-      "sizeBytes": 20031
+      "sha256": "6acc975b4653ebf57fdf870e7c083e8216a2448c9682efd163e239003ee576d8",
+      "sizeBytes": 20039
     },
     {
       "id": "ebbinghaus-flashcards",
@@ -131,8 +131,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "1ca4f0f15c04c165f379c94fb1f38efede12ee0cdd23336616319e2a5bf072a4",
-      "sizeBytes": 19350
+      "sha256": "e29c893efffeee07183e5a9d39fae08251a2cd580fcfbc18dbe383013a04e941",
+      "sizeBytes": 19355
     },
     {
       "id": "vocab-notebook",
