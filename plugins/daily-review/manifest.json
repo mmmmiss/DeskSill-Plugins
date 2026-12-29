@@ -1,0 +1,22 @@
+{
+  "id": "daily-review",
+  "name": "每日复盘",
+  "version": "2.2.0",
+  "description": "自由问答复盘模板、情绪日历与历史检索",
+  "author": "DeskSill Official",
+  "icon": "🌙",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "todos:write",
+    "notes:write",
+    "checkin:read",
+    "pomodoro:read"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ebbinghaus-flashcards",
+  "name": "艾宾浩斯闪卡",
+  "version": "2.1.0",
+  "description": "遗忘曲线闪卡、挖空填空与笔记联动",
+  "author": "DeskSill Official",
+  "icon": "🃏",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "navigate",
+    "notes:read",
+    "notes:write"
+  ]
+}

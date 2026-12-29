@@ -165,14 +165,21 @@ function validateManifest(raw, folderName) {
   const description = typeof raw.description === 'string' ? raw.description.trim().slice(0, 200) : '';
   if (!description) {
     errors.push('建议填写一句话 description 描述');
+  } else {
+    if (description.length > 40) {
+      errors.push(`manifest.description 过长（${description.length} 字，上限 40 字，禁止冗长小字）`);
+    }
+    if (/[（()）]/.test(description)) {
+      errors.push(`manifest.description 禁止包含括号解释性小字: "${description}"`);
+    }
   }
   const author = typeof raw.author === 'string' && raw.author.trim() ? raw.author.trim().slice(0, 48) : undefined;
   const icon = typeof raw.icon === 'string' && raw.icon.trim() ? raw.icon.trim().slice(0, 8) : '🧩';
 
   let entry = typeof raw.entry === 'string' && raw.entry.trim() ? raw.entry.trim() : 'index.html';
   entry = entry.replace(/\\/g, '/').replace(/^\/+/, '');
-  if (!entry || entry.includes('..') || !entry.toLowerCase().endsWith('.html')) {
-    errors.push(`非法 entry: "${entry}"（必须是目录内相对 .html 文件路径且不能包含 ..）`);
+  if (!entry || entry.includes('..') || entry.includes(':') || !entry.toLowerCase().endsWith('.html')) {
+    errors.push(`非法 entry: "${entry}"（必须是目录内相对 .html 文件路径且不能包含 .. 或 :）`);
   }
 
   if (!Array.isArray(raw.permissions)) {
@@ -201,7 +208,7 @@ function validateManifest(raw, folderName) {
           errors.push('widget.entry 必须是相对 .html 文件路径');
         } else {
           const cleaned = w.entry.trim().replace(/\\/g, '/').replace(/^\/+/, '');
-          if (cleaned && (cleaned.includes('..') || !cleaned.toLowerCase().endsWith('.html'))) {
+          if (cleaned && (cleaned.includes('..') || cleaned.includes(':') || !cleaned.toLowerCase().endsWith('.html'))) {
             errors.push(`非法 widget.entry: "${w.entry}"`);
           }
           if (cleaned) widgetEntry = cleaned;
@@ -257,6 +264,15 @@ function validateHtml(html, relPath) {
   if (!/html\[data-desksill-mode="widget"\][^{]*\{[^}]*--bg-card/i.test(styleBlocks)) {
     errors.push(`${relPath}: 缺少 widget 模式下 var(--bg-card) 画布背景覆盖规则`);
   }
+  if (!/\[hidden\]\s*\{[^}]*display\s*:\s*none\s*!important/i.test(styleBlocks)) {
+    errors.push(`${relPath}: 缺少 [hidden] { display: none !important; } 规则`);
+  }
+  if (/data-desksill-theme\s*=\s*["']dark["']/i.test(styleBlocks)) {
+    errors.push(`${relPath}: 检测到无效的 data-desksill-theme="dark" 选择器（应使用 html.dark）`);
+  }
+  if (/<select\b|<datalist\b|<input\b[^>]*\btype\s*=\s*["']date["']/i.test(html)) {
+    errors.push(`${relPath}: 禁止使用原生 <select> / <datalist> / <input type="date">`);
+  }
 
   // Offline zero-CDN checks
   const scriptSrcRe = /<script\b[^>]*\bsrc\s*=\s*["']\s*(https?:)?\/\//gi;
@@ -283,6 +299,9 @@ function validateHtml(html, relPath) {
     if (/\b(?:localStorage|sessionStorage)\s*\./.test(code)) {
       errors.push(`${relPath}: 内联脚本 #${idx} 直接调用了 localStorage/sessionStorage（沙箱中会报错，请使用 DeskSill.storage）`);
     }
+    if (/(?:^|[^\w.])(?:alert|confirm|prompt)\s*\(/.test(code)) {
+      errors.push(`${relPath}: 内联脚本 #${idx} 禁止调用原生 alert/confirm/prompt`);
+    }
   }
   if (idx === 0) {
     errors.push(`${relPath}: 未找到任何内联 <script> 脚本`);
@@ -300,15 +319,23 @@ function normalizeLf(str) {
 }
 
 function main() {
-  const dirs = fs.existsSync(PLUGINS_DIR)
-    ? fs
-        .readdirSync(PLUGINS_DIR, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
-        .map((d) => d.name)
-        .sort((a, b) => a.localeCompare(b, 'en'))
-    : [];
+  if (!fs.existsSync(PLUGINS_DIR)) {
+    console.error('plugins/ directory not found');
+    process.exit(1);
+  }
 
-  if (!IS_CHECK && dirs.length > 0) {
+  const dirs = fs
+    .readdirSync(PLUGINS_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+    .map((d) => d.name)
+    .sort((a, b) => a.localeCompare(b, 'en'));
+
+  if (!dirs.length) {
+    console.error('No plugins found inside plugins/');
+    process.exit(1);
+  }
+
+  if (!IS_CHECK) {
     fs.mkdirSync(DIST_DIR, { recursive: true });
   }
 
@@ -358,8 +385,32 @@ function main() {
         continue;
       }
       const widgetHtml = normalizeLf(fs.readFileSync(widgetPath, 'utf-8'));
+      const widgetHtmlErrors = validateHtml(widgetHtml, `plugins/${dirName}/${manifest.widget.entry}`);
+      if (widgetHtmlErrors.length) {
+        allErrors.push(...widgetHtmlErrors.map((e) => `[${dirName}] ${e}`));
+        continue;
+      }
       filesMap[manifest.widget.entry] = widgetHtml;
     }
+
+    const collectExtraAssets = (dir, relBase = '') => {
+      for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (item.name.startsWith('.')) continue;
+        const rel = relBase ? `${relBase}/${item.name}` : item.name;
+        const abs = path.join(dir, item.name);
+        if (item.isDirectory()) {
+          collectExtraAssets(abs, rel);
+        } else if (
+          item.isFile() &&
+          rel !== 'manifest.json' &&
+          rel !== 'bundle.json' &&
+          !(rel in filesMap)
+        ) {
+          filesMap[rel] = normalizeLf(fs.readFileSync(abs, 'utf-8'));
+        }
+      }
+    };
+    collectExtraAssets(pluginDir);
 
     const bundleObj = { manifest, files: filesMap };
     const bundleJson = JSON.stringify(bundleObj, null, 2) + '\n';

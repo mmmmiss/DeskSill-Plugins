@@ -1,0 +1,19 @@
+{
+  "id": "daily-micro-habits",
+  "name": "每日喝水与微习惯",
+  "version": "2.1.0",
+  "description": "饮水进度追踪、微习惯打卡与待办同步",
+  "author": "DeskSill Official",
+  "icon": "💧",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "todos:write"
+  ]
+}

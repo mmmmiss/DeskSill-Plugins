@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考试与目标倒数日</title>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-app, #f7f8fa);
+      color: var(--text-primary, #171a23);
+      color-scheme: inherit;
+    }
+    body {
+      font-family: Inter, 'PingFang SC', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app, #f7f8fa);
+      color: var(--text-primary, #171a23);
+      padding: 20px 22px 28px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong, #d0d5dd); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
+    button, [role="button"], input, textarea { outline: none; font-family: inherit; }
+    button:focus-visible, [role="button"]:focus-visible {
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .title-row { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 13px; flex: none;
+      display: grid; place-items: center; font-size: 20px;
+      background: var(--accent-soft, #f0f9ff);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+    }
+    .title { font-size: 19px; font-weight: 750; letter-spacing: -0.015em; }
+    .muted { font-size: 12px; color: var(--text-muted, #8a94a6); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-tight { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      padding: 6px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
+    .btn-primary:hover { background: var(--accent, #0284c7); filter: brightness(0.94); }
+    .btn-danger { color: #ef4444; border-color: rgba(239,68,68,.3); background: rgba(239,68,68,.08); }
+    html.dark .btn-danger { color: #f87171; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 7px; }
+
+    /* Unified segmented control */
+    .seg {
+      display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px;
+      background: var(--bg-elevated, #f2f4f7); border: 1px solid var(--border-subtle, #e6e8ee);
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6);
+      padding: 5px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text-primary, #171a23); }
+    .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+    /* Subtle Days Matter accent colors */
+    .acc-sky { --dm-accent: #38a3f1; --dm-accent-deep: #0284c7; --dm-soft: rgba(2,132,199,0.10); }
+    .acc-emerald { --dm-accent: #10b981; --dm-accent-deep: #059669; --dm-soft: rgba(16,185,129,0.11); }
+    .acc-amber { --dm-accent: #f59e0b; --dm-accent-deep: #d97706; --dm-soft: rgba(245,158,11,0.12); }
+    .acc-rose { --dm-accent: #f43f5e; --dm-accent-deep: #e11d48; --dm-soft: rgba(244,63,94,0.10); }
+    .acc-indigo { --dm-accent: #6366f1; --dm-accent-deep: #4f46e5; --dm-soft: rgba(99,102,241,0.11); }
+    .acc-slate { --dm-accent: #64748b; --dm-accent-deep: #475569; --dm-soft: rgba(100,116,139,0.11); }
+
+    /* Days Matter Two-Group Sections */
+    .group-sec { display: flex; flex-direction: column; gap: 10px; }
+    .group-head { display: flex; align-items: center; gap: 7px; padding: 0 2px; }
+    .group-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+    .group-dot.upcoming { background: #0284c7; }
+    .group-dot.past { background: #f59e0b; }
+    .group-title { font-size: 13px; font-weight: 700; color: var(--text-secondary, #4b5563); letter-spacing: 0.01em; }
+    .group-count { font-size: 11.5px; font-weight: 600; color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
+
+    /* 12-Column Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      grid-auto-flow: dense;
+    }
+    .cd-card {
+      position: relative;
+      grid-column: span 6;
+      min-height: 168px;
+      border-radius: 16px;
+      padding: 16px 18px 14px;
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.03);
+      display: flex; flex-direction: column; justify-content: flex-start;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color 0.16s ease, box-shadow 0.18s ease, opacity 0.16s ease;
+    }
+    .cd-card:active { cursor: grabbing; }
+    .cd-card:hover {
+      border-color: var(--border-strong, #d0d5dd);
+      box-shadow: 0 6px 20px -8px rgba(15,23,42,0.12);
+    }
+    .cd-card.pinned {
+      border-color: color-mix(in srgb, var(--dm-accent, #0284c7) 42%, var(--border-subtle, #e6e8ee));
+    }
+    .cd-card.span-4 { grid-column: span 4; }
+    .cd-card.span-6 { grid-column: span 6; }
+    .cd-card.span-12 { grid-column: span 12; }
+    .cd-card.rows-2 { grid-row: span 2; min-height: 350px; }
+
+    /* Top delicate accent strip (Days Matter touch) */
+    .cd-strip {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--dm-accent, #0284c7); opacity: 0.88; z-index: 2; pointer-events: none;
+    }
+
+    /* Ghost placeholder during pointer drag */
+    .cd-card.is-ghost {
+      opacity: 0.26;
+      border: 1.5px dashed var(--accent, #0284c7);
+      background: var(--accent-soft, #f0f9ff);
+      box-shadow: none;
+    }
+
+    /* Floating drag clone (matches DeskSill wb-drag-float) */
+    .cd-drag-float {
+      position: fixed; top: 0; left: 0; z-index: 160; pointer-events: none;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent, #0284c7);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 26px 60px -12px rgba(15,23,42,0.26), 0 8px 20px -6px rgba(15,23,42,0.14);
+      transform-origin: center center;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    /* Photo background mode (only when user uploads a photo) */
+    .cd-card.has-photo { color: #ffffff; border-color: rgba(255,255,255,0.18); }
+    .cd-bg-photo {
+      position: absolute; inset: 0; background-size: cover; background-position: center;
+      z-index: 0; pointer-events: none;
+    }
+    .cd-bg-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+    .cd-content {
+      position: relative; z-index: 1; display: flex; flex-direction: column;
+      justify-content: flex-start; gap: 12px; flex: 1; min-height: 0;
+    }
+    .cd-foot {
+      display: flex; flex-direction: column; gap: 8px; margin-top: 2px;
+    }
+
+    /* Top bar & unified single pin button */
+    .cd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cd-cat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      background: var(--dm-soft); color: var(--dm-accent);
+      white-space: nowrap;
+    }
+    .has-photo .cd-cat-pill {
+      background: rgba(255,255,255,0.2); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .cd-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; opacity: 0.85; }
+
+    .cd-right-tools { display: inline-flex; align-items: center; gap: 4px; }
+    .cd-hover-tools {
+      display: inline-flex; align-items: center; gap: 2px;
+      opacity: 0; pointer-events: none; transform: translateX(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .cd-card:hover .cd-hover-tools, .cd-card:focus-within .cd-hover-tools {
+      opacity: 1; pointer-events: auto; transform: translateX(0);
+    }
+    .cd-tool-btn {
+      height: 24px; padding: 0 7px; border-radius: 7px; border: 1px solid transparent;
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-secondary, #4b5563);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .cd-tool-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); border-color: var(--border-subtle, #e6e8ee); }
+    .cd-tool-btn.danger:hover { background: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.25); }
+    .has-photo .cd-tool-btn {
+      background: rgba(255,255,255,0.2); color: #ffffff; border-color: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-tool-btn:hover { background: rgba(255,255,255,0.32); }
+
+    /* Single clickable pin toggle */
+    .cd-pin-btn {
+      height: 24px; min-width: 24px; padding: 0 6px; border-radius: 7px; cursor: pointer;
+      border: 1px solid transparent; background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-muted, #8a94a6); font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .cd-card:hover .cd-pin-btn, .cd-card:focus-within .cd-pin-btn { opacity: 1; pointer-events: auto; }
+    .cd-pin-btn.is-pinned {
+      opacity: 1; pointer-events: auto;
+      background: var(--dm-soft); color: var(--dm-accent);
+      border-color: color-mix(in srgb, var(--dm-accent, #0284c7) 35%, transparent);
+    }
+    .cd-pin-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .cd-pin-btn.is-pinned:hover { filter: brightness(0.95); }
+    .has-photo .cd-pin-btn {
+      background: rgba(255,255,255,0.22); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-pin-btn.is-pinned {
+      background: rgba(255,255,255,0.92); color: #0f172a; border-color: transparent;
+    }
+
+    /* Main block (Days Matter typography) */
+    .cd-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .cd-info { min-width: 0; flex: 1; }
+    .cd-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .cd-icon { font-size: 21px; line-height: 1; flex: none; }
+    .cd-title {
+      font-size: 17px; font-weight: 750; line-height: 1.28; letter-spacing: -0.015em;
+      word-break: break-word;
+    }
+    .cd-status-word {
+      font-size: 13px; font-weight: 650; color: var(--dm-accent-deep, var(--dm-accent));
+      margin-left: 2px; flex: none; white-space: nowrap;
+    }
+    .has-photo .cd-status-word { color: rgba(255,255,255,0.9); }
+    .span-12 .cd-title { font-size: 20px; }
+    .span-4 .cd-title { font-size: 15px; }
+    .cd-quote {
+      font-size: 12px; color: var(--text-secondary, #4b5563); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .has-photo .cd-quote { color: rgba(255,255,255,0.88); }
+    .cd-meta { font-size: 11.5px; color: var(--text-muted, #8a94a6); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .has-photo .cd-meta { color: rgba(255,255,255,0.78); }
+
+    /* Iconic Days Matter two-tone counter pill */
+    .cd-dm-pill {
+      display: inline-flex; align-items: stretch; flex: none; cursor: pointer;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--dm-accent-deep, #0284c7) 32%, transparent);
+      transition: transform 0.12s ease, filter 0.14s ease;
+    }
+    .cd-dm-pill:hover { filter: brightness(1.04); }
+    .cd-dm-pill:active { transform: scale(0.96); }
+    .cd-dm-num {
+      background: var(--dm-accent); color: #ffffff;
+      padding: 7px 14px; font-size: 28px; font-weight: 800; line-height: 1;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.025em;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cd-dm-unit {
+      background: var(--dm-accent-deep); color: #ffffff;
+      padding: 7px 11px; font-size: 13px; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .span-12 .cd-dm-num { font-size: 34px; padding: 8px 16px; }
+    .span-4 .cd-dm-num { font-size: 24px; padding: 6px 11px; }
+    .span-4 .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
+    .has-photo .cd-dm-pill { box-shadow: none; }
+    .has-photo .cd-dm-num {
+      background: rgba(255,255,255,0.22); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-dm-unit {
+      background: rgba(255,255,255,0.34); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .cd-dm-pill.is-preview { cursor: default; }
+    .cd-dm-pill.is-preview .cd-dm-num { font-size: 24px; padding: 6px 12px; }
+    .cd-dm-pill.is-preview .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
+
+    /* Progress bar */
+    .cd-prog { display: flex; flex-direction: column; gap: 4px; }
+    .cd-prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
+    .has-photo .cd-prog-meta { color: rgba(255,255,255,0.8); }
+    .cd-prog-track { height: 5px; border-radius: 999px; background: var(--bg-elevated, #f2f4f7); overflow: hidden; }
+    .has-photo .cd-prog-track { background: rgba(255,255,255,0.24); }
+    .cd-prog-fill { height: 100%; border-radius: 999px; background: var(--dm-accent); transition: width 0.28s ease; }
+    .has-photo .cd-prog-fill { background: #ffffff; }
+
+    /* Milestones */
+    .cd-ms {
+      display: flex; flex-direction: column; gap: 5px;
+      padding-top: 9px; border-top: 1px dashed var(--border-subtle, #e6e8ee);
+    }
+    .has-photo .cd-ms { border-top-color: rgba(255,255,255,0.26); }
+    .ms-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary, #4b5563); }
+    .has-photo .ms-row { color: rgba(255,255,255,0.92); }
+    .ms-chk {
+      width: 15px; height: 15px; border-radius: 5px; flex: none; cursor: pointer;
+      border: 1.5px solid var(--border-strong, #d0d5dd); background: var(--bg-card, #ffffff);
+      color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .has-photo .ms-chk { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.45); }
+    .ms-chk.on { background: #10b981; border-color: #10b981; }
+    .ms-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-txt.on { text-decoration: line-through; opacity: 0.56; }
+    .ms-del {
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6); cursor: pointer;
+      font-size: 13px; line-height: 1; padding: 0 3px; opacity: 0.65;
+    }
+    .ms-del:hover { opacity: 1; color: #ef4444; }
+    .ms-more-btn {
+      align-self: flex-start; border: 0; background: transparent; padding: 1px 0;
+      font-size: 11px; font-weight: 600; color: var(--dm-accent-deep, var(--accent, #0284c7));
+      cursor: pointer;
+    }
+    .ms-more-btn:hover { text-decoration: underline; }
+    .has-photo .ms-more-btn { color: rgba(255,255,255,0.88); }
+    .ms-add {
+      width: 100%; padding: 6px 10px; border-radius: 9px; font-size: 12px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+    }
+    .ms-add:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+    .has-photo .ms-add { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.28); color: #fff; }
+    .has-photo .ms-add::placeholder { color: rgba(255,255,255,0.72); }
+
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 48px 16px;
+      border-radius: 16px; border: 1.5px dashed var(--border-strong, #d0d5dd);
+      background: var(--bg-card, #ffffff); display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(10, 14, 24, 0.5); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-mask[hidden] { display: none; }
+    .modal {
+      width: min(540px, 100%); max-height: 92vh; overflow-y: auto;
+      background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e6e8ee);
+      border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 13px;
+      box-shadow: 0 24px 60px -18px rgba(0,0,0,0.38);
+    }
+    .preview-card {
+      position: relative; border-radius: 16px; padding: 15px 16px; overflow: hidden;
+      min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+    }
+    .preview-card.has-photo { color: #ffffff; border-color: transparent; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary, #4b5563); }
+    .inp {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+      font-size: 12.5px; transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .inp:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+
+    /* Accent color dots */
+    .swatch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 24px; height: 24px; border-radius: 999px; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .color-dot:hover { transform: scale(1.1); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--bg-card, #ffffff), 0 0 0 4px var(--text-primary, #171a23); }
+
+    /* Custom select, icon picker & datepicker */
+    .wb-select { position: relative; flex: 1; min-width: 0; }
+    .wb-select-trigger, .wb-dp-trigger, .wb-icon-trigger {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
+      font-size: 12.5px; font-weight: 500;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .wb-select-trigger, .wb-dp-trigger { width: 100%; }
+    .wb-icon-trigger { width: 44px; justify-content: center; font-size: 18px; flex: none; padding: 5px 0; }
+    .wb-select-trigger:hover, .wb-dp-trigger:hover, .wb-icon-trigger:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
+    .wb-select-trigger.open, .wb-dp-trigger.open, .wb-icon-trigger.open { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+
+    .wb-select-menu {
+      position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 170;
+      padding: 5px; border-radius: 12px; min-width: 186px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 16px 36px -8px rgba(15,23,42,0.22);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .wb-select-menu[hidden] { display: none; }
+    .wb-select-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; border: 0; background: transparent; border-radius: 8px;
+      padding: 6px 9px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+      color: var(--text-secondary, #4b5563); text-align: left;
+    }
+    .wb-select-opt:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .wb-select-opt.active { background: var(--accent-soft, #f0f9ff); color: var(--accent, #0284c7); font-weight: 600; }
+    .cat-add-row { display: flex; gap: 5px; padding-top: 5px; margin-top: 3px; border-top: 1px solid var(--border-subtle, #e6e8ee); }
+
+    .wb-icon-pop, .wb-dp-pop {
+      position: fixed; z-index: 195; padding: 11px; border-radius: 14px;
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
+      box-shadow: 0 20px 44px -10px rgba(15,23,42,0.26);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .wb-icon-pop[hidden], .wb-dp-pop[hidden] { display: none; }
+    .wb-icon-pop { width: 292px; max-height: 310px; overflow-y: auto; }
+    .icon-grp-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted, #8a94a6); margin-bottom: 3px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+    .icon-cell {
+      height: 30px; border: 0; border-radius: 8px; background: transparent;
+      font-size: 17px; cursor: pointer; display: grid; place-items: center;
+    }
+    .icon-cell:hover { background: var(--bg-hover, #eef1f6); }
+    .icon-cell.active { background: var(--accent-soft, #f0f9ff); box-shadow: inset 0 0 0 1px var(--accent, #0284c7); }
+
+    .wb-dp-pop { width: 256px; }
+    .wb-dp-head { display: flex; align-items: center; justify-content: space-between; }
+    .wb-dp-title { font-size: 13px; font-weight: 700; }
+    .wb-dp-nav {
+      width: 26px; height: 26px; border-radius: 8px; border: 0; cursor: pointer;
+      background: transparent; color: var(--text-secondary, #4b5563); font-size: 15px;
+      display: grid; place-items: center;
+    }
+    .wb-dp-nav:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .wb-dp-week, .wb-dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .wb-dp-week span { font-size: 10.5px; font-weight: 600; color: var(--text-muted, #8a94a6); padding: 2px 0; }
+    .wb-dp-day {
+      height: 30px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+      font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-primary, #171a23);
+    }
+    .wb-dp-day:hover { background: var(--bg-hover, #eef1f6); }
+    .wb-dp-day.out { color: var(--text-muted, #8a94a6); opacity: 0.5; }
+    .wb-dp-day.today { box-shadow: inset 0 0 0 1px var(--accent, #0284c7); color: var(--accent, #0284c7); font-weight: 700; }
+    .wb-dp-day.sel { background: var(--accent, #0284c7); color: #fff; font-weight: 700; }
+    .wb-dp-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--border-subtle, #e6e8ee); }
+    .wb-dp-link { border: 0; background: transparent; color: var(--accent, #0284c7); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+    .wb-dp-link:hover { background: var(--accent-soft, #f0f9ff); }
+
+    .undo-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 210;
+      display: flex; align-items: center; gap: 12px;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--text-primary, #171a23); color: var(--bg-card, #ffffff);
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px -8px rgba(0,0,0,0.4);
+    }
+    .undo-bar[hidden] { display: none; }
+    .undo-btn { border: 0; border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 700; background: var(--accent, #0284c7); color: #fff; cursor: pointer; }
+
+    .widget-only { display: none; }
+    @media (max-width: 860px) { .cd-card.span-4, .cd-card.span-6 { grid-column: span 12; } }
+    @media (max-width: 640px) { body { padding: 14px; } .form-grid { grid-template-columns: 1fr; } }
+
+    /* Bento Widget Mode */
+    html[data-desksill-mode="widget"],
+    html[data-desksill-mode="widget"] body {
+      height: 100%; min-height: 100%;
+      background: var(--bg-card, #ffffff) !important;
+      color: var(--text-primary, #171a23);
+      margin: 0; overflow: hidden;
+    }
+    html[data-desksill-mode="widget"] ::-webkit-scrollbar-track { background: transparent; }
+    html[data-desksill-mode="widget"] body { padding: 0; }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; padding: 0; }
+    html[data-desksill-mode="widget"] .full-only { display: none !important; }
+    html[data-desksill-mode="widget"] .widget-only {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 6px; height: 100%; padding: 10px 12px; overflow: hidden;
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
+    }
+    html[data-desksill-mode="widget"] .widget-only.has-photo { color: #ffffff; }
+    .w-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; justify-content: space-between; }
+    .w-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .w-name { font-size: 16px; font-weight: 750; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .w-quote { font-size: 11px; color: var(--text-muted, #8a94a6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .has-photo .w-quote { color: rgba(255,255,255,0.85); }
+    .widget-only .cd-dm-num { font-size: 26px; padding: 6px 12px; }
+    .widget-only .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
+    .w-ms-list { display: none; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; border-top: 1px dashed var(--border-subtle, #e6e8ee); }
+    .has-photo .w-ms-list { border-top-color: rgba(255,255,255,0.28); }
+    @media (min-height: 240px) { .w-ms-list { display: flex; } }
+    .w-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; flex: none; }
+    .w-nav-btn {
+      width: 24px; height: 24px; flex: none; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee); background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-secondary, #4b5563); font-size: 13px; display: grid; place-items: center;
+    }
+    .w-nav-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .has-photo .w-nav-btn { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .w-chips { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }
+    .w-chips::-webkit-scrollbar { display: none; }
+    .w-chip {
+      flex-shrink: 0; max-width: 150px; display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee); background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-secondary, #4b5563);
+    }
+    .w-chip.active { background: var(--dm-soft); border-color: var(--dm-accent); color: var(--dm-accent); }
+    .has-photo .w-chip { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.9); }
+    .has-photo .w-chip.active { background: rgba(255,255,255,0.94); color: #0f172a; border-color: transparent; }
+    .w-chip-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .w-chip-d { flex-shrink: 0; opacity: 0.85; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="full-only header">
+      <div class="title-row">
+        <div class="logo">⏳</div>
+        <div class="title">考试与目标倒数日</div>
+      </div>
+      <div class="row-tight">
+        <button class="btn" id="btnExportJson" type="button">导出备份</button>
+        <button class="btn" id="btnImportJson" type="button">导入备份</button>
+        <input id="inpFile" type="file" accept="application/json,.json" hidden />
+        <button class="btn btn-primary" id="btnNewGoal" type="button">+ 新建目标</button>
+      </div>
+    </div>
+
+    <div class="full-only row">
+      <div class="seg" id="catPills"></div>
+      <span class="muted" id="summaryText"></span>
+    </div>
+
+    <div class="full-only" id="groupsWrap" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+    <!-- Widget Mode -->
+    <div class="widget-only acc-sky" id="widgetShell">
+      <div class="cd-strip"></div>
+      <div class="cd-bg-photo" id="wBgPhoto" hidden></div>
+      <div class="cd-bg-scrim" id="wBgScrim" hidden></div>
+      <div class="w-body" id="wBody"></div>
+      <div class="w-foot">
+        <button type="button" class="w-nav-btn" id="wPrevBtn" title="上一个">‹</button>
+        <div class="w-chips" id="wChips"></div>
+        <button type="button" class="w-nav-btn" id="wNextBtn" title="下一个">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-mask" id="modalGoal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="row">
+        <h3 style="font-size:16px;font-weight:750;" id="modalTitle">新建目标</h3>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">关闭</button>
+      </div>
+
+      <div class="preview-card acc-sky" id="modalPreview">
+        <div class="cd-strip"></div>
+        <div class="cd-bg-photo" id="pvPhoto" hidden></div>
+        <div class="cd-bg-scrim" id="pvScrim" hidden></div>
+        <div style="position:relative;z-index:1;min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span id="pvIcon" style="font-size:18px;">⏳</span>
+            <span id="pvTitle" style="font-size:15px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">目标预览</span>
+            <span class="cd-status-word" id="pvPrefix">还有</span>
+          </div>
+          <div id="pvQuote" style="font-size:11.5px;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+        <div class="cd-dm-pill is-preview" style="position:relative;z-index:1;">
+          <span class="cd-dm-num" id="pvDays">60</span>
+          <span class="cd-dm-unit" id="pvUnit">天</span>
+        </div>
+      </div>
+
+      <div class="row-tight" id="presetBar">
+        <span class="muted">模板</span>
+        <button class="btn btn-xs" data-tpl="kaoyan" type="button">🎓 考研</button>
+        <button class="btn btn-xs" data-tpl="cet" type="button">📘 四六级</button>
+        <button class="btn btn-xs" data-tpl="project" type="button">🚀 项目</button>
+        <button class="btn btn-xs" data-tpl="anniv" type="button">🌸 纪念日</button>
+        <button class="btn btn-xs" data-tpl="birthday" type="button">🎂 生日</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>目标名称</label><input class="inp" id="inpTitle" maxlength="40" placeholder="例如：考研初试冲刺" /></div>
+        <div class="field"><label>图标与分类</label>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="wb-icon-trigger" id="btnPickIcon" title="选择图标">⏳</button>
+            <div class="wb-select" id="inpCatWrap">
+              <button type="button" class="wb-select-trigger" id="inpCatBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="inpCatLabel">考试</span>
+                <span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="inpCatMenu" role="listbox" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <label style="margin:0;">日期</label>
+            <div class="seg" id="calTypeSeg" style="padding:2px;">
+              <button type="button" class="seg-btn active" data-cal="solar" style="padding:2px 8px;font-size:11px;">公历</button>
+              <button type="button" class="seg-btn" data-cal="lunar" style="padding:2px 8px;font-size:11px;">农历</button>
+            </div>
+          </div>
+          <button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button>
+          <div id="lunarRow" hidden style="display:flex;gap:5px;align-items:center;">
+            <input class="inp" id="inpLunarYear" type="number" min="1901" max="2099" style="width:74px;padding:7px 8px;text-align:center;" />
+            <div class="wb-select" id="lunarMonthWrap" style="flex:1;">
+              <button type="button" class="wb-select-trigger" id="lunarMonthBtn" aria-haspopup="listbox" aria-expanded="false" style="padding:7px 8px;">
+                <span id="lunarMonthLbl">正月</span><span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="lunarMonthMenu" role="listbox" hidden style="max-height:190px;overflow-y:auto;"></div>
+            </div>
+            <div class="wb-select" id="lunarDayWrap" style="flex:1;">
+              <button type="button" class="wb-select-trigger" id="lunarDayBtn" aria-haspopup="listbox" aria-expanded="false" style="padding:7px 8px;">
+                <span id="lunarDayLbl">初一</span><span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="lunarDayMenu" role="listbox" hidden style="max-height:190px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label>重复周期</label>
+          <div class="seg" id="repeatSeg" style="width:100%;">
+            <button type="button" class="seg-btn active" data-repeat="none" style="flex:1;padding:5px 6px;">不重复</button>
+            <button type="button" class="seg-btn" data-repeat="monthly" style="flex:1;padding:5px 6px;">每月</button>
+            <button type="button" class="seg-btn" data-repeat="yearly" style="flex:1;padding:5px 6px;">每年</button>
+          </div>
+        </div>
+        <div class="field"><label>日均学时</label><input class="inp" id="inpHours" type="number" min="0" max="12" step="0.5" value="3" /></div>
+        <div class="field"><label>点缀色</label><div class="swatch-row" id="accentSwatches" style="height:34px;"></div></div>
+        <div class="field full"><label>寄语</label><input class="inp" id="inpQuote" maxlength="60" placeholder="写一句给自己的话" /></div>
+        <div class="field full"><label>卡片尺寸</label>
+          <div style="display:flex;gap:6px;">
+            <div class="seg" id="spanSeg" style="flex:1;">
+              <button type="button" class="seg-btn" data-span="4" style="flex:1;padding:4px 6px;">1/3</button>
+              <button type="button" class="seg-btn active" data-span="6" style="flex:1;padding:4px 6px;">半宽</button>
+              <button type="button" class="seg-btn" data-span="12" style="flex:1;padding:4px 6px;">整行</button>
+            </div>
+            <div class="seg" id="rowsSeg">
+              <button type="button" class="seg-btn active" data-rows="1" style="padding:4px 7px;">标准</button>
+              <button type="button" class="seg-btn" data-rows="2" style="padding:4px 7px;">展开</button>
+            </div>
+          </div>
+        </div>
+        <div class="field full"><label>背景图片</label>
+          <div class="row" style="gap:8px;">
+            <div class="row-tight">
+              <button type="button" class="btn btn-sm" id="btnUploadBg">上传图片</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnClearBg" hidden>移除</button>
+              <input id="inpBgFile" type="file" accept="image/*" hidden />
+            </div>
+            <div id="dimRow" hidden style="display:none;align-items:center;gap:8px;flex:1;max-width:260px;">
+              <span class="muted">遮罩</span>
+              <input id="inpBgDim" type="range" min="0.2" max="0.78" step="0.02" value="0.46" style="flex:1;accent-color:var(--accent,#0284c7);" />
+              <span class="muted" id="lblBgDim" style="width:34px;text-align:right;">46%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:flex-end;padding-top:4px;">
+        <button class="btn" id="btnCancelModal" type="button">取消</button>
+        <button class="btn btn-primary" id="btnSaveGoal" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Icon Picker Popover -->
+  <div class="wb-icon-pop" id="iconPop" hidden></div>
+
+  <!-- Custom DatePicker Popover -->
+  <div class="wb-dp-pop" id="dpPop" hidden>
+    <div class="wb-dp-head">
+      <button type="button" class="wb-dp-nav" id="dpPrev" aria-label="上个月">‹</button>
+      <span class="wb-dp-title" id="dpTitle">2026年12月</span>
+      <button type="button" class="wb-dp-nav" id="dpNext" aria-label="下个月">›</button>
+    </div>
+    <div class="wb-dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="wb-dp-grid" id="dpGrid"></div>
+    <div class="wb-dp-foot">
+      <button type="button" class="wb-dp-link" id="dpClear">清除</button>
+      <button type="button" class="wb-dp-link" id="dpToday">今天</button>
+    </div>
+  </div>
+
+  <div class="undo-bar" id="undoBar" hidden>
+    <span id="undoText">已删除目标</span>
+    <button class="undo-btn" id="btnUndo" type="button">撤销</button>
+  </div>
+
+  <script>
+    (function () {
+      var mem = {};
+      var host = window.DeskSill || window.StudyDesk || null;
+      var api = {
+        storage: {
+          get: function (k, d) { return host && host.storage ? host.storage.get(k, d) : Promise.resolve(k in mem ? mem[k] : d); },
+          set: function (k, v) { return host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true)); },
+          remove: function (k) {
+            if (host && host.storage) {
+              if (typeof host.storage.remove === 'function') return host.storage.remove(k);
+              return host.storage.set(k, '');
+            }
+            delete mem[k];
+            return Promise.resolve(true);
+          }
+        },
+        toast: function (m, kind) { return host && host.toast ? host.toast(m, kind || 'info').catch(function () {}) : Promise.resolve(); }
+      };
+      var DATA_IMG_RE = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+      var MAX_BG_LEN = 2 * 1024 * 1024;
+      function sanitizeDataImage(s) {
+        return typeof s === 'string' && s.length <= MAX_BG_LEN && DATA_IMG_RE.test(s) ? s : '';
+      }
+      function bgStorageKey(id) { return 'bg_' + String(id || ''); }
+
+      var DEFAULT_CATS = ['考试', '目标', '项目', '纪念日'];
+      var ACCENTS = [
+        { id: 'sky', label: '晴蓝', color: '#0284c7' },
+        { id: 'indigo', label: '靛蓝', color: '#6366f1' },
+        { id: 'emerald', label: '翠绿', color: '#10b981' },
+        { id: 'amber', label: '琥珀', color: '#f59e0b' },
+        { id: 'rose', label: '玫红', color: '#f43f5e' },
+        { id: 'slate', label: '石墨', color: '#64748b' }
+      ];
+      var LEGACY_ACCENT_MAP = {
+        ocean: 'sky', aurora: 'indigo', forest: 'emerald',
+        gold: 'amber', sunset: 'rose', sakura: 'rose', minimal: 'sky'
+      };
+      var ICON_GROUPS = [
+        { label: '学业考试', icons: ['🎓', '📘', '📚', '✍️', '📝', '🧮', '🔬', '🏆'] },
+        { label: '项目目标', icons: ['🚀', '🎯', '💻', '⚡', '🔥', '📈', '🛠️', '🧩'] },
+        { label: '纪念日常', icons: ['🌸', '❤️', '🌙', '✨', '🌱', '💍', '🎂', '🕊️'] },
+        { label: '生活旅行', icons: ['✈️', '🏖️', '⛰️', '🏃', '🎵', '☕', '📷', '⏳'] }
+      ];
+      var PRESETS = {
+        kaoyan: { icon: '🎓', cat: '考试', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点', offset: 100, hours: 5.5, repeat: 'none', accent: 'sky', span: 12, rows: 1, ms: ['英语词汇二刷', '数学真题套卷', '专业课框架背诵'] },
+        cet: { icon: '📘', cat: '考试', title: '英语六级考试', quote: '每天精听半小时，考场从容不迫', offset: 80, hours: 2.5, repeat: 'none', accent: 'sky', span: 6, rows: 2, ms: ['听力真题 10 套', '阅读精析', '写作模板整理'] },
+        project: { icon: '🚀', cat: '项目', title: '作品集上线发布', quote: '把每个细节打磨到自己满意', offset: 21, hours: 3, repeat: 'none', accent: 'sky', span: 6, rows: 2, ms: ['核心功能收尾', '真机体验验收', '文档与截图'] },
+        anniv: { icon: '🌸', cat: '纪念日', title: '坚持自律学习', quote: '记录每一个认真生活的日子', offset: -30, hours: 0, repeat: 'none', accent: 'amber', span: 6, rows: 1, ms: [] },
+        birthday: { icon: '🎂', cat: '纪念日', title: '生日倒数', quote: '愿新的一岁平安喜乐', offset: 45, hours: 0, repeat: 'yearly', accent: 'sky', span: 6, rows: 1, ms: [] }
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function fmtDate(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function addDays(offset) { var d = new Date(); d.setDate(d.getDate() + offset); return fmtDate(d); }
+      function parseDate(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+        if (!m) return null;
+        var y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+        var d = new Date(y, mo - 1, day);
+        if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
+        return d;
+      }
+      function lastDayOfMonth(y, mZeroBased) {
+        return new Date(y, mZeroBased + 1, 0).getDate();
+      }
+
+      /* Compact offline Chinese Lunar Calendar (1900-2100) */
+      var LUNAR_INFO = [
+        0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+        0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+        0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+        0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+        0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+        0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+        0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+        0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+        0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+        0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+        0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+        0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+        0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+        0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+        0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+        0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+        0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+        0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+        0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+        0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+        0x0d520
+      ];
+      var LUNAR_MONTH_NAMES = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+      var LUNAR_DAY_NAMES = [
+        '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+        '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+        '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+      ];
+      function lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+      function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+      function lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+      function lunarYearDays(y) {
+        var sum = 348;
+        for (var i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+        return sum + lunarLeapDays(y);
+      }
+      function lunarToSolar(y, m, d, isLeap) {
+        var yr = Math.max(1901, Math.min(2099, Number(y) || new Date().getFullYear()));
+        var mo = Math.max(1, Math.min(12, Number(m) || 1));
+        var lm = lunarLeapMonth(yr);
+        var useLeap = !!(isLeap && lm === mo);
+        var maxD = useLeap ? lunarLeapDays(yr) : lunarMonthDays(yr, mo);
+        var dy = Math.max(1, Math.min(maxD, Number(d) || 1));
+        var offset = 0;
+        for (var i = 1900; i < yr; i++) offset += lunarYearDays(i);
+        for (var j = 1; j < mo; j++) {
+          offset += lunarMonthDays(yr, j);
+          if (lm === j) offset += lunarLeapDays(yr);
+        }
+        if (useLeap) offset += lunarMonthDays(yr, mo);
+        offset += dy - 1;
+        var dt = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
+        return dt.toISOString().slice(0, 10);
+      }
+      function formatLunarLabel(ev) {
+        if (!ev || ev.calendarType !== 'lunar') return '';
+        var dName = LUNAR_DAY_NAMES[ev.lunarDay] || '初一';
+        if (ev.repeat === 'monthly') return '农历 每月' + dName;
+        var mName = LUNAR_MONTH_NAMES[ev.lunarMonth] || '正月';
+        return '农历 ' + mName + dName;
+      }
+
+      function effectiveTargetDate(ev) {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        if (ev && ev.calendarType === 'lunar' && ev.lunarMonth && ev.lunarDay) {
+          if (ev.repeat === 'yearly') {
+            var cy = today.getFullYear();
+            for (var y = cy - 1; y <= cy + 2; y++) {
+              var cand = lunarToSolar(y, ev.lunarMonth, ev.lunarDay, false);
+              var pd = parseDate(cand);
+              if (pd && pd >= today) return cand;
+            }
+            return lunarToSolar(cy, ev.lunarMonth, ev.lunarDay, false);
+          }
+          if (ev.repeat === 'monthly') {
+            var cy2 = today.getFullYear();
+            for (var y2 = cy2 - 1; y2 <= cy2 + 1; y2++) {
+              var lm2 = lunarLeapMonth(y2);
+              for (var m2 = 1; m2 <= 12; m2++) {
+                var c2 = lunarToSolar(y2, m2, ev.lunarDay, false);
+                var p2 = parseDate(c2);
+                if (p2 && p2 >= today) return c2;
+                if (lm2 === m2) {
+                  var c2Leap = lunarToSolar(y2, m2, ev.lunarDay, true);
+                  var p2Leap = parseDate(c2Leap);
+                  if (p2Leap && p2Leap >= today) return c2Leap;
+                }
+              }
+            }
+          }
+          return lunarToSolar(ev.lunarYear || today.getFullYear(), ev.lunarMonth, ev.lunarDay, false);
+        }
+        var base = parseDate(ev.targetDate);
+        if (!base) return ev.targetDate;
+        if (!ev.repeat || ev.repeat === 'none') return ev.targetDate;
+        if (ev.repeat === 'yearly') {
+          var sy = today.getFullYear();
+          var sm = base.getMonth();
+          var sd = base.getDate();
+          var next = new Date(sy, sm, Math.min(sd, lastDayOfMonth(sy, sm)));
+          if (next < today) {
+            sy += 1;
+            next = new Date(sy, sm, Math.min(sd, lastDayOfMonth(sy, sm)));
+          }
+          return fmtDate(next);
+        }
+        if (ev.repeat === 'monthly') {
+          var day = base.getDate();
+          var tryDate = new Date(today.getFullYear(), today.getMonth(), Math.min(day, lastDayOfMonth(today.getFullYear(), today.getMonth())));
+          if (tryDate < today) {
+            var nm = today.getMonth() + 1;
+            var ny = today.getFullYear() + (nm > 11 ? 1 : 0);
+            nm = nm % 12;
+            tryDate = new Date(ny, nm, Math.min(day, lastDayOfMonth(ny, nm)));
+          }
+          return fmtDate(tryDate);
+        }
+        return ev.targetDate;
+      }
+      function diffDaysFromToday(dateStr) {
+        var t = new Date(); t.setHours(0, 0, 0, 0);
+        var d = parseDate(dateStr);
+        if (!d) return 0;
+        return Math.round((d.getTime() - t.getTime()) / 86400000);
+      }
+      function uid(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function defaultAccentForDiff(diff) { return diff < 0 ? 'amber' : 'sky'; }
+
+      var DEFAULT_EVENTS = [
+        {
+          id: 'ev1', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点',
+          targetDate: addDays(98), repeat: 'none',
+          category: '考试', icon: '🎓', pinned: true, dailyHours: 5.5,
+          accent: 'sky', bgImage: '', bgDim: 0.46, span: 12, rows: 1, unitMode: 'days',
+          milestones: [
+            { id: 'm1', text: '高频核心词二刷', done: true },
+            { id: 'm2', text: '高数错题本梳理', done: true },
+            { id: 'm3', text: '近 10 年真题套卷', done: false }
+          ]
+        },
+        {
+          id: 'ev2', title: '课程设计答辩', quote: '宁缺毋滥，打磨到自己满意',
+          targetDate: addDays(21), repeat: 'none',
+          category: '项目', icon: '🚀', pinned: true, dailyHours: 3,
+          accent: 'sky', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
+          milestones: [
+            { id: 'm4', text: '演示 Demo 联调', done: true },
+            { id: 'm5', text: '答辩 PPT 定稿', done: false }
+          ]
+        },
+        {
+          id: 'ev3', title: '坚持自律学习打卡', quote: '记录每一个认真生活的日子',
+          targetDate: addDays(-42), repeat: 'none',
+          category: '纪念日', icon: '🌸', pinned: false, dailyHours: 0,
+          accent: 'amber', bgImage: '', bgDim: 0.46, span: 6, rows: 1, unitMode: 'days',
+          milestones: []
+        }
+      ];
+
+      var events = [];
+      var persistedBg = Object.create(null);
+      var catFilter = '全部';
+      var widgetIdx = 0;
+      var editingId = null;
+      var pendingPresetMs = [];
+      var undoFn = null;
+      var undoTimer = null;
+
+      // Modal form state
+      var selectedIcon = '⏳';
+      var selectedCat = '考试';
+      var selectedCalType = 'solar';
+      var targetDateVal = addDays(60);
+      var selectedLunarYear = new Date().getFullYear();
+      var selectedLunarMonth = 1;
+      var selectedLunarDay = 1;
+      var selectedRepeat = 'none';
+      var selectedAccent = 'sky';
+      var accentManual = false;
+      var selectedBgImage = '';
+      var selectedBgDim = 0.46;
+      var selectedSpan = 6;
+      var selectedRows = 1;
+      var customCats = [];
+
+      // Popover state
+      var dpViewYear = new Date().getFullYear();
+      var dpViewMonth = new Date().getMonth();
+
+      // Apple-silky FLIP + Pointer Drag state
+      var prevRects = new Map();
+      var flipTimers = new Map();
+      var dragSession = null;
+      var dragGhost = null;
+
+      function normalizeEv(ev) {
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return null;
+        var span = Number(ev.span);
+        if (span !== 4 && span !== 6 && span !== 12) span = 6;
+        var rows = Number(ev.rows) === 2 ? 2 : 1;
+        var repeat = ev.repeat === 'monthly' || ev.repeat === 'yearly' ? ev.repeat : 'none';
+        var calType = ev.calendarType === 'lunar' ? 'lunar' : 'solar';
+        var rawLYear = Number(ev.lunarYear);
+        var lYear = Number.isFinite(rawLYear) ? Math.max(1901, Math.min(2099, Math.round(rawLYear))) : new Date().getFullYear();
+        var rawLMonth = Number(ev.lunarMonth);
+        var lMonth = Number.isFinite(rawLMonth) ? Math.max(1, Math.min(12, Math.round(rawLMonth))) : 1;
+        var maxLD = repeat === 'none' ? lunarMonthDays(lYear, lMonth) : 30;
+        var rawLDay = Number(ev.lunarDay);
+        var lDay = Number.isFinite(rawLDay) ? Math.max(1, Math.min(maxLD, Math.round(rawLDay))) : 1;
+        var targetDate = calType === 'lunar'
+          ? lunarToSolar(lYear, lMonth, lDay, false)
+          : (parseDate(ev.targetDate) ? String(ev.targetDate) : addDays(30));
+        var diff = diffDaysFromToday(effectiveTargetDate({
+          calendarType: calType, lunarYear: lYear, lunarMonth: lMonth, lunarDay: lDay,
+          targetDate: targetDate, repeat: repeat
+        }));
+        var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || '';
+        var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : defaultAccentForDiff(diff);
+        var um = ev.unitMode === 'weeks' || ev.unitMode === 'hours' ? ev.unitMode : 'days';
+        var rawHours = Number(ev.dailyHours != null ? ev.dailyHours : 3);
+        var dailyHours = Number.isFinite(rawHours) ? Math.max(0, Math.min(12, rawHours)) : 3;
+        var rawDim = Number(ev.bgDim != null ? ev.bgDim : 0.46);
+        var bgDim = Number.isFinite(rawDim) ? Math.max(0.2, Math.min(0.78, rawDim)) : 0.46;
+        var cleanBg = sanitizeDataImage(ev.bgImage);
+        return {
+          id: String(ev.id || uid('ev')),
+          title: String(ev.title || '未命名目标').trim(),
+          quote: String(ev.quote || '').trim(),
+          calendarType: calType,
+          lunarYear: lYear,
+          lunarMonth: lMonth,
+          lunarDay: lDay,
+          targetDate: targetDate,
+          repeat: repeat,
+          category: String(ev.category || '目标').trim() || '目标',
+          icon: String(ev.icon || '⏳').trim() || '⏳',
+          pinned: !!ev.pinned,
+          dailyHours: dailyHours,
+          accent: accent,
+          bgImage: cleanBg,
+          hasBg: !!(cleanBg || ev.hasBg),
+          bgDim: bgDim,
+          span: span,
+          rows: rows,
+          unitMode: um,
+          milestones: Array.isArray(ev.milestones)
+            ? ev.milestones.filter(function (m) { return m && typeof m === 'object'; }).map(function (m) { return { id: String(m.id || uid('ms')), text: String(m.text || '').trim(), done: !!m.done }; }).filter(function (m) { return m.text; })
+            : []
+        };
+      }
+
+      function allCategories() {
+        var list = DEFAULT_CATS.slice();
+        customCats.concat(events.map(function (e) { return e.category; })).forEach(function (c) {
+          c = String(c || '').trim();
+          if (c && list.indexOf(c) === -1) list.push(c);
+        });
+        return list;
+      }
+
+      function formatCounter(diff, mode) {
+        var isPast = diff < 0;
+        var abs = Math.abs(diff);
+        var prefix = isPast ? '已经' : '还有';
+        if (diff === 0) return { prefix: '还有', num: '0', unit: '天' };
+        if (mode === 'weeks' && abs >= 7) {
+          var w = Math.floor(abs / 7), d = abs % 7;
+          return { prefix: prefix, num: String(w), unit: d ? '周 ' + d + ' 天' : '周' };
+        }
+        if (mode === 'hours') {
+          return { prefix: prefix, num: (abs * 24).toLocaleString(), unit: '小时' };
+        }
+        return { prefix: prefix, num: String(abs), unit: '天' };
+      }
+
+      function msPct(ev) {
+        if (!ev.milestones || !ev.milestones.length) return null;
+        return Math.round((ev.milestones.filter(function (m) { return m.done; }).length / ev.milestones.length) * 100);
+      }
+      function orderedEvents() {
+        var pinned = events.filter(function (e) { return e.pinned; });
+        var rest = events.filter(function (e) { return !e.pinned; });
+        return pinned.concat(rest);
+      }
+      function showUndo(msg, fn) {
+        if (undoTimer) clearTimeout(undoTimer);
+        undoFn = fn;
+        $('undoText').textContent = msg;
+        $('undoBar').hidden = false;
+        undoTimer = setTimeout(function () { undoFn = null; $('undoBar').hidden = true; }, 5000);
+      }
+
+      function captureFlipRects() {
+        var rects = new Map();
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
+          rects.set(el.getAttribute('data-card-id'), el.getBoundingClientRect());
+        });
+        prevRects = rects;
+      }
+      function playFlip() {
+        if (!prevRects.size) return;
+        var draggedId = dragSession && dragSession.active ? dragSession.id : null;
+        var toAnim = [];
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
+          var id = el.getAttribute('data-card-id');
+          if (id === draggedId) return;
+          var prev = prevRects.get(id);
+          if (!prev) return;
+          var next = el.getBoundingClientRect();
+          var dx = prev.left - next.left;
+          var dy = prev.top - next.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          if (flipTimers.has(id)) { clearTimeout(flipTimers.get(id)); flipTimers.delete(id); }
+          el.style.transition = 'none';
+          el.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+          el.style.zIndex = '5';
+          toAnim.push({ el: el, id: id });
+        });
+        prevRects = new Map();
+        if (!toAnim.length) return;
+        void document.body.offsetHeight;
+        requestAnimationFrame(function () {
+          toAnim.forEach(function (item) {
+            item.el.style.transition = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)';
+            item.el.style.transform = 'translate3d(0,0,0)';
+            var t = setTimeout(function () {
+              item.el.style.transition = '';
+              item.el.style.transform = '';
+              item.el.style.zIndex = '';
+              flipTimers.delete(item.id);
+            }, 360);
+            flipTimers.set(item.id, t);
+          });
+        });
+      }
+
+      async function load() {
+        var saved = await api.storage.get('events', null);
+        var savedCats = await api.storage.get('customCats', []);
+        if (Array.isArray(savedCats)) customCats = savedCats.filter(Boolean).map(String);
+        events = Array.isArray(saved)
+          ? saved.map(normalizeEv).filter(function (e) { return e && e.title; })
+          : DEFAULT_EVENTS.map(normalizeEv).filter(Boolean);
+        persistedBg = Object.create(null);
+        var needsMigration = false;
+        await Promise.all(events.map(async function (ev) {
+          if (ev.bgImage) {
+            needsMigration = true;
+            ev.hasBg = true;
+            await api.storage.set(bgStorageKey(ev.id), ev.bgImage);
+            persistedBg[ev.id] = ev.bgImage;
+          } else if (ev.hasBg) {
+            var stored = sanitizeDataImage(await api.storage.get(bgStorageKey(ev.id), ''));
+            ev.bgImage = stored;
+            ev.hasBg = !!stored;
+            persistedBg[ev.id] = stored;
+          } else {
+            ev.bgImage = '';
+            ev.hasBg = false;
+            persistedBg[ev.id] = '';
+          }
+        }));
+        if (needsMigration) await save();
+        render();
+      }
+      async function save() {
+        var activeIds = Object.create(null);
+        var tasks = [];
+        var stripped = events.map(function (ev) {
+          activeIds[ev.id] = true;
+          var cleanBg = sanitizeDataImage(ev.bgImage);
+          ev.bgImage = cleanBg;
+          ev.hasBg = !!cleanBg;
+          if (persistedBg[ev.id] !== cleanBg) {
+            if (cleanBg) tasks.push(api.storage.set(bgStorageKey(ev.id), cleanBg));
+            else tasks.push(api.storage.remove(bgStorageKey(ev.id)));
+            persistedBg[ev.id] = cleanBg;
+          }
+          var copy = Object.assign({}, ev);
+          copy.bgImage = '';
+          copy.hasBg = !!cleanBg;
+          return copy;
+        });
+        Object.keys(persistedBg).forEach(function (oldId) {
+          if (!activeIds[oldId]) {
+            if (persistedBg[oldId]) tasks.push(api.storage.remove(bgStorageKey(oldId)));
+            delete persistedBg[oldId];
+          }
+        });
+        tasks.push(api.storage.set('events', stripped));
+        tasks.push(api.storage.set('customCats', customCats));
+        try {
+          await Promise.all(tasks);
+        } catch (err) {
+          api.toast('保存失败，请重试', 'error');
+        }
+      }
+
+      function renderWidget() {
+        var list = orderedEvents();
+        var shell = $('widgetShell');
+        var body = $('wBody');
+        var chips = $('wChips');
+        if (!list.length) {
+          shell.className = 'widget-only acc-sky';
+          $('wBgPhoto').hidden = true; $('wBgScrim').hidden = true;
+          body.innerHTML = '<div style="margin:auto;text-align:center;"><div style="font-size:13px;font-weight:700;">暂无目标</div></div>';
+          chips.innerHTML = '';
+          $('wPrevBtn').disabled = true; $('wNextBtn').disabled = true;
+          return;
+        }
+        if (widgetIdx >= list.length) widgetIdx = 0;
+        if (widgetIdx < 0) widgetIdx = list.length - 1;
+        var ev = list[widgetIdx];
+        var hasPhoto = !!ev.bgImage;
+        shell.className = 'widget-only acc-' + ev.accent + (hasPhoto ? ' has-photo' : '');
+        if (hasPhoto) {
+          $('wBgPhoto').hidden = false; $('wBgPhoto').style.backgroundImage = 'url("' + ev.bgImage + '")';
+          $('wBgScrim').hidden = false; $('wBgScrim').style.background = 'rgba(10,14,24,' + ev.bgDim + ')';
+        } else {
+          $('wBgPhoto').hidden = true; $('wBgScrim').hidden = true;
+        }
+        var effDate = effectiveTargetDate(ev);
+        var diff = diffDaysFromToday(effDate);
+        var c = formatCounter(diff, ev.unitMode);
+        var mp = msPct(ev);
+        var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
+        var lunarTag = formatLunarLabel(ev);
+        var wRepeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' && ev.calendarType !== 'lunar' ? ' · 每月' : '');
+        var meta = (lunarTag ? lunarTag + ' · ' : '') + effDate + wRepeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+
+        var progHtml = '';
+        var msHtml = '';
+        if (ev.milestones.length) {
+          progHtml =
+            '<div class="cd-prog">' +
+              '<div class="cd-prog-meta"><span>里程碑 ' + doneCount + '/' + ev.milestones.length + '</span><span>' + mp + '%</span></div>' +
+              '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + mp + '%;"></div></div>' +
+            '</div>';
+          msHtml = '<div class="w-ms-list">' + ev.milestones.map(function (m) {
+            return '<div class="ms-row"><button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-wev="' + esc(ev.id) + '" data-wms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button><span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span></div>';
+          }).join('') + '</div>';
+        }
+
+        body.innerHTML =
+          '<div class="w-hero-top">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="row-tight" style="margin-bottom:3px;">' +
+                '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
+                '<span class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.78);' : '') + '">' + (widgetIdx + 1) + ' / ' + list.length + '</span>' +
+              '</div>' +
+              '<div class="w-name">' + esc(ev.icon) + ' ' + esc(ev.title) + ' <span class="cd-status-word">' + esc(c.prefix) + '</span></div>' +
+              '<div class="w-quote">' + esc(ev.quote || meta) + '</div>' +
+            '</div>' +
+            '<div class="cd-dm-pill" id="wCounterBtn">' +
+              '<span class="cd-dm-num">' + esc(c.num) + '</span>' +
+              '<span class="cd-dm-unit">' + esc(c.unit) + '</span>' +
+            '</div>' +
+          '</div>' +
+          progHtml +
+          msHtml;
+
+        var counterBtn = $('wCounterBtn');
+        if (counterBtn) counterBtn.addEventListener('click', function () { cycleUnit(ev.id); });
+        body.querySelectorAll('[data-wms]').forEach(function (b) {
+          b.addEventListener('click', function () { toggleMilestone(b.getAttribute('data-wev'), b.getAttribute('data-wms')); });
+        });
+
+        $('wPrevBtn').disabled = list.length <= 1;
+        $('wNextBtn').disabled = list.length <= 1;
+        chips.innerHTML = list.map(function (item, idx) {
+          var d = diffDaysFromToday(effectiveTargetDate(item));
+          var badge = d === 0 ? '0天' : (d > 0 ? d + '天' : '已' + Math.abs(d) + '天');
+          return '<button type="button" class="w-chip ' + (idx === widgetIdx ? 'active' : '') + '" data-widx="' + idx + '"><span class="w-chip-t">' + esc(item.icon) + ' ' + esc(item.title) + '</span><span class="w-chip-d">· ' + badge + '</span></button>';
+        }).join('');
+        chips.querySelectorAll('[data-widx]').forEach(function (b) {
+          b.addEventListener('click', function () { widgetIdx = Number(b.getAttribute('data-widx')) || 0; renderWidget(); });
+        });
+        var actChip = chips.querySelector('.w-chip.active');
+        if (actChip) {
+          var left = actChip.offsetLeft - chips.offsetLeft;
+          var right = left + actChip.offsetWidth;
+          if (left < chips.scrollLeft) chips.scrollLeft = left;
+          else if (right > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = right - chips.clientWidth;
+        }
+      }
+
+      function renderCardHtml(ev, groupKey, draggingId) {
+        var effDate = effectiveTargetDate(ev);
+        var diff = diffDaysFromToday(effDate);
+        var c = formatCounter(diff, ev.unitMode);
+        var mp = msPct(ev);
+        var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
+        var hasPhoto = !!ev.bgImage;
+        var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
+        var rowLbl = ev.rows === 2 ? '展开' : '标准';
+        var lunarLbl = formatLunarLabel(ev);
+        var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' && ev.calendarType !== 'lunar' ? ' · 每月' : '');
+        var metaLine = (lunarLbl ? lunarLbl + ' · ' : '') + effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + ' 小时 · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+
+        var progHtml = '';
+        if (ev.milestones.length > 0) {
+          progHtml =
+            '<div class="cd-prog">' +
+              '<div class="cd-prog-meta"><span>里程碑 ' + doneCount + '/' + ev.milestones.length + '</span><span>' + mp + '%</span></div>' +
+              '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + mp + '%;"></div></div>' +
+            '</div>';
+        }
+
+        var visibleMs = ev.rows === 2 ? ev.milestones : ev.milestones.slice(0, 2);
+        var hiddenMsCount = ev.milestones.length - visibleMs.length;
+        var msHtml =
+          '<div class="cd-ms">' +
+            visibleMs.map(function (m) {
+              return '<div class="ms-row">' +
+                '<button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-toggle-ev="' + esc(ev.id) + '" data-toggle-ms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button>' +
+                '<span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span>' +
+                '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
+              '</div>';
+            }).join('') +
+            (hiddenMsCount > 0 ? '<button type="button" class="ms-more-btn" data-expand-id="' + esc(ev.id) + '">展开其余 ' + hiddenMsCount + ' 项</button>' : '') +
+            '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' +
+          '</div>';
+
+        var footHtml = '<div class="cd-foot">' + progHtml + msHtml + '</div>';
+
+        return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '" data-group="' + groupKey + '">' +
+          '<div class="cd-strip"></div>' +
+          (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + esc(ev.bgImage) + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
+          '<div class="cd-content">' +
+            '<div class="cd-top">' +
+              '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
+              '<div class="cd-right-tools">' +
+                '<div class="cd-hover-tools">' +
+                  '<button type="button" class="cd-tool-btn" data-span-id="' + esc(ev.id) + '">' + spanLbl + '</button>' +
+                  '<button type="button" class="cd-tool-btn" data-row-id="' + esc(ev.id) + '">' + rowLbl + '</button>' +
+                  '<button type="button" class="cd-tool-btn" data-edit-id="' + esc(ev.id) + '" title="编辑">编辑</button>' +
+                  '<button type="button" class="cd-tool-btn danger" data-del-id="' + esc(ev.id) + '" title="删除">×</button>' +
+                '</div>' +
+                '<button type="button" class="cd-pin-btn ' + (ev.pinned ? 'is-pinned' : '') + '" data-pin-id="' + esc(ev.id) + '" title="' + (ev.pinned ? '取消置顶' : '置顶') + '">📌' + (ev.pinned ? ' 已置顶' : '') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cd-main">' +
+              '<div class="cd-info">' +
+                '<div class="cd-title-row"><span class="cd-icon">' + esc(ev.icon) + '</span><span class="cd-title">' + esc(ev.title) + '</span><span class="cd-status-word">' + esc(c.prefix) + '</span></div>' +
+                (ev.quote ? '<div class="cd-quote">' + esc(ev.quote) + '</div>' : '') +
+                '<div class="cd-meta">' + esc(metaLine) + '</div>' +
+              '</div>' +
+              '<div class="cd-dm-pill" data-unit-id="' + esc(ev.id) + '">' +
+                '<span class="cd-dm-num">' + esc(c.num) + '</span>' +
+                '<span class="cd-dm-unit">' + esc(c.unit) + '</span>' +
+              '</div>' +
+            '</div>' +
+            footHtml +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderFull(useFlip) {
+        var list = orderedEvents();
+        var cats = ['全部'].concat(allCategories());
+        if (cats.indexOf(catFilter) === -1) catFilter = '全部';
+        $('catPills').innerHTML = cats.map(function (c) {
+          return '<button type="button" class="seg-btn ' + (c === catFilter ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        $('catPills').querySelectorAll('[data-cat]').forEach(function (b) {
+          b.addEventListener('click', function () { catFilter = b.getAttribute('data-cat'); renderFull(false); });
+        });
+
+        var filtered = list.filter(function (e) { return catFilter === '全部' || e.category === catFilter; });
+        $('summaryText').textContent = '共 ' + filtered.length + ' 项';
+
+        var wrap = $('groupsWrap');
+        if (!filtered.length) {
+          wrap.innerHTML =
+            '<div class="bento-grid"><div class="empty-state">' +
+              '<div style="font-size:32px;">⏳</div>' +
+              '<div style="font-size:15px;font-weight:750;">还没有倒数目标</div>' +
+              '<button type="button" class="btn btn-primary" id="btnEmptyAdd">+ 新建目标</button>' +
+            '</div></div>';
+          var eb = $('btnEmptyAdd');
+          if (eb) eb.addEventListener('click', function () { openModal(null); });
+          return;
+        }
+
+        if (useFlip) captureFlipRects();
+
+        var draggingId = dragSession && dragSession.active ? dragSession.id : null;
+        var upcoming = filtered.filter(function (e) { return diffDaysFromToday(effectiveTargetDate(e)) >= 0; });
+        var past = filtered.filter(function (e) { return diffDaysFromToday(effectiveTargetDate(e)) < 0; });
+
+        var sections = '';
+        if (upcoming.length) {
+          sections +=
+            '<section class="group-sec">' +
+              '<div class="group-head"><span class="group-dot upcoming"></span><span class="group-title">倒数中</span><span class="group-count">' + upcoming.length + '</span></div>' +
+              '<div class="bento-grid" data-group="upcoming">' +
+                upcoming.map(function (ev) { return renderCardHtml(ev, 'upcoming', draggingId); }).join('') +
+              '</div>' +
+            '</section>';
+        }
+        if (past.length) {
+          sections +=
+            '<section class="group-sec">' +
+              '<div class="group-head"><span class="group-dot past"></span><span class="group-title">已过去</span><span class="group-count">' + past.length + '</span></div>' +
+              '<div class="bento-grid" data-group="past">' +
+                past.map(function (ev) { return renderCardHtml(ev, 'past', draggingId); }).join('') +
+              '</div>' +
+            '</section>';
+        }
+        wrap.innerHTML = sections;
+
+        if (useFlip) playFlip();
+        bindCardEvents();
+      }
+
+      function bindCardEvents() {
+        var wrap = $('groupsWrap');
+        wrap.querySelectorAll('[data-unit-id]').forEach(function (el) {
+          el.addEventListener('click', function () { cycleUnit(el.getAttribute('data-unit-id')); });
+        });
+        wrap.querySelectorAll('[data-span-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-span-id'); });
+            if (!ev) return;
+            ev.span = ev.span === 4 ? 6 : (ev.span === 6 ? 12 : 4);
+            save(); renderWidget(); renderFull(true);
+          });
+        });
+        wrap.querySelectorAll('[data-row-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-row-id'); });
+            if (!ev) return;
+            ev.rows = ev.rows === 2 ? 1 : 2;
+            save(); renderWidget(); renderFull(true);
+          });
+        });
+        wrap.querySelectorAll('[data-pin-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-pin-id'); });
+            if (!ev) return;
+            ev.pinned = !ev.pinned;
+            save(); renderWidget(); renderFull(true);
+            api.toast(ev.pinned ? '已置顶' : '已取消置顶', 'info');
+          });
+        });
+        wrap.querySelectorAll('[data-edit-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-edit-id'); });
+            if (ev) openModal(ev);
+          });
+        });
+        wrap.querySelectorAll('[data-del-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var id = b.getAttribute('data-del-id');
+            var idx = events.findIndex(function (x) { return x.id === id; });
+            if (idx < 0) return;
+            var removed = events[idx];
+            events = events.filter(function (x) { return x.id !== id; });
+            save(); renderWidget(); renderFull(true);
+            showUndo('已删除「' + removed.title + '」', function () {
+              events.splice(Math.min(idx, events.length), 0, removed);
+              save(); renderWidget(); renderFull(true);
+            });
+          });
+        });
+        wrap.querySelectorAll('[data-toggle-ms]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleMilestone(b.getAttribute('data-toggle-ev'), b.getAttribute('data-toggle-ms'));
+          });
+        });
+        wrap.querySelectorAll('[data-del-ms]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-del-ev'); });
+            if (!ev) return;
+            var mid = b.getAttribute('data-del-ms');
+            ev.milestones = ev.milestones.filter(function (m) { return m.id !== mid; });
+            save(); render();
+          });
+        });
+        wrap.querySelectorAll('[data-expand-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-expand-id'); });
+            if (!ev) return;
+            ev.rows = 2;
+            save(); renderWidget(); renderFull(true);
+          });
+        });
+        wrap.querySelectorAll('[data-add-ms]').forEach(function (inp) {
+          inp.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || e.isComposing) return;
+            var txt = inp.value.trim();
+            if (!txt) return;
+            var ev = events.find(function (x) { return x.id === inp.getAttribute('data-add-ms'); });
+            if (!ev) return;
+            ev.milestones.push({ id: uid('ms'), text: txt, done: false });
+            save(); render();
+          });
+        });
+
+        // Pointer drag with 60fps floating clone + live FLIP swap + pin exchange (same group)
+        wrap.querySelectorAll('.cd-card').forEach(function (card) {
+          card.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            if (e.target.closest('button, input, textarea, [data-unit-id]')) return;
+            var id = card.getAttribute('data-card-id');
+            var group = card.getAttribute('data-group');
+            var rect = card.getBoundingClientRect();
+            dragSession = {
+              id: id,
+              group: group,
+              startX: e.clientX,
+              startY: e.clientY,
+              offsetX: e.clientX - rect.left,
+              offsetY: e.clientY - rect.top,
+              width: rect.width,
+              height: rect.height,
+              active: false,
+              lastSwapTarget: null,
+              lastSwapTime: 0
+            };
+          });
+        });
+      }
+
+      function removeGhost() {
+        if (dragGhost && dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
+        dragGhost = null;
+      }
+      function findCardElById(id) {
+        var cards = $('groupsWrap').querySelectorAll('.cd-card');
+        for (var i = 0; i < cards.length; i++) {
+          if (cards[i].getAttribute('data-card-id') === id) return cards[i];
+        }
+        return null;
+      }
+      function finishDrag() {
+        if (!dragSession) return;
+        var wasActive = dragSession.active;
+        dragSession = null;
+        removeGhost();
+        if (wasActive) {
+          save();
+          renderWidget();
+          renderFull(false);
+        }
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragSession) return;
+        var dx = e.clientX - dragSession.startX;
+        var dy = e.clientY - dragSession.startY;
+        if (!dragSession.active) {
+          if (Math.hypot(dx, dy) < 6) return;
+          dragSession.active = true;
+          var origin = findCardElById(dragSession.id);
+          if (origin) {
+            dragGhost = origin.cloneNode(true);
+            dragGhost.className = dragGhost.className.replace('is-ghost', '') + ' cd-drag-float';
+            dragGhost.style.width = dragSession.width + 'px';
+            dragGhost.style.height = dragSession.height + 'px';
+            document.body.appendChild(dragGhost);
+            origin.classList.add('is-ghost');
+          }
+        }
+        if (dragGhost) {
+          var tx = e.clientX - dragSession.offsetX;
+          var ty = e.clientY - dragSession.offsetY;
+          dragGhost.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(1.02)';
+        }
+
+        // Hit-test cards inside the same group with 12% inset & 140ms cooldown
+        var now = performance.now();
+        if (now - dragSession.lastSwapTime < 140) return;
+        var hitId = null;
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
+          if (hitId) return;
+          if (el.getAttribute('data-group') !== dragSession.group) return;
+          var id = el.getAttribute('data-card-id');
+          if (id === dragSession.id) return;
+          var r = el.getBoundingClientRect();
+          var padX = Math.min(28, r.width * 0.12);
+          var padY = Math.min(24, r.height * 0.12);
+          if (e.clientX >= r.left + padX && e.clientX <= r.right - padX && e.clientY >= r.top + padY && e.clientY <= r.bottom - padY) {
+            hitId = id;
+          }
+        });
+        if (!hitId || (hitId === dragSession.lastSwapTarget && now - dragSession.lastSwapTime < 220)) return;
+
+        var list = orderedEvents();
+        var fromIdx = list.findIndex(function (x) { return x.id === dragSession.id; });
+        var toIdx = list.findIndex(function (x) { return x.id === hitId; });
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+
+        var moved = list[fromIdx];
+        var target = list[toIdx];
+        if (moved.pinned !== target.pinned) {
+          moved.pinned = target.pinned;
+        }
+        list.splice(fromIdx, 1);
+        list.splice(toIdx, 0, moved);
+        events = list;
+
+        dragSession.lastSwapTarget = hitId;
+        dragSession.lastSwapTime = now;
+        renderFull(true);
+      });
+
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
+      window.addEventListener('blur', finishDrag);
+
+      function cycleUnit(id) {
+        var ev = events.find(function (x) { return x.id === id; });
+        if (!ev) return;
+        ev.unitMode = ev.unitMode === 'days' ? 'weeks' : (ev.unitMode === 'weeks' ? 'hours' : 'days');
+        save(); render();
+      }
+      function toggleMilestone(evId, msId) {
+        var ev = events.find(function (x) { return x.id === evId; });
+        if (!ev) return;
+        var m = ev.milestones.find(function (x) { return x.id === msId; });
+        if (m) m.done = !m.done;
+        save(); render();
+      }
+      function render() { renderWidget(); renderFull(false); }
+
+      /* Widget paging */
+      $('wPrevBtn').addEventListener('click', function () {
+        var list = orderedEvents();
+        if (list.length <= 1) return;
+        widgetIdx = (widgetIdx - 1 + list.length) % list.length;
+        renderWidget();
+      });
+      $('wNextBtn').addEventListener('click', function () {
+        var list = orderedEvents();
+        if (list.length <= 1) return;
+        widgetIdx = (widgetIdx + 1) % list.length;
+        renderWidget();
+      });
+      $('wChips').addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          $('wChips').scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+
+      /* Modal preview & controls */
+      function currentModalTargetEv() {
+        return {
+          calendarType: selectedCalType,
+          lunarYear: selectedLunarYear,
+          lunarMonth: selectedLunarMonth,
+          lunarDay: selectedLunarDay,
+          targetDate: selectedCalType === 'lunar'
+            ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay)
+            : targetDateVal,
+          repeat: selectedRepeat
+        };
+      }
+      function maybeAutoAccent() {
+        if (accentManual) return;
+        var diff = diffDaysFromToday(effectiveTargetDate(currentModalTargetEv()));
+        selectedAccent = defaultAccentForDiff(diff);
+        renderAccentSwatches();
+      }
+
+      function renderPreview() {
+        var hasPhoto = !!selectedBgImage;
+        $('modalPreview').className = 'preview-card acc-' + selectedAccent + (hasPhoto ? ' has-photo' : '');
+        if (hasPhoto) {
+          $('pvPhoto').hidden = false; $('pvPhoto').style.backgroundImage = 'url("' + selectedBgImage + '")';
+          $('pvScrim').hidden = false; $('pvScrim').style.background = 'rgba(10,14,24,' + selectedBgDim + ')';
+          $('btnClearBg').hidden = false;
+          $('dimRow').hidden = false; $('dimRow').style.display = 'flex';
+        } else {
+          $('pvPhoto').hidden = true; $('pvScrim').hidden = true;
+          $('btnClearBg').hidden = true;
+          $('dimRow').hidden = true; $('dimRow').style.display = 'none';
+        }
+        $('lblBgDim').textContent = Math.round(selectedBgDim * 100) + '%';
+        $('pvIcon').textContent = selectedIcon || '⏳';
+        $('pvTitle').textContent = ($('inpTitle').value || '').trim() || '目标预览';
+        var curEv = currentModalTargetEv();
+        var effD = effectiveTargetDate(curEv);
+        var qText = ($('inpQuote').value || '').trim();
+        $('pvQuote').textContent = qText || (selectedCalType === 'lunar' ? (formatLunarLabel(curEv) + ' · ' + effD) : effD);
+        var diff = diffDaysFromToday(effD);
+        var c = formatCounter(diff, 'days');
+        $('pvPrefix').textContent = c.prefix;
+        $('pvDays').textContent = c.num;
+        $('pvUnit').textContent = c.unit;
+      }
+
+      function renderAccentSwatches() {
+        $('accentSwatches').innerHTML = ACCENTS.map(function (a) {
+          return '<button type="button" class="color-dot ' + (a.id === selectedAccent ? 'active' : '') + '" data-acc="' + a.id + '" title="' + esc(a.label) + '" style="background:' + a.color + ';"></button>';
+        }).join('');
+        $('accentSwatches').querySelectorAll('[data-acc]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            selectedAccent = b.getAttribute('data-acc');
+            accentManual = true;
+            renderAccentSwatches();
+            renderPreview();
+          });
+        });
+      }
+
+      function renderCatMenu() {
+        var cats = allCategories();
+        $('inpCatLabel').textContent = selectedCat;
+        $('inpCatMenu').innerHTML = cats.map(function (c) {
+          var act = c === selectedCat;
+          return '<button type="button" class="wb-select-opt ' + (act ? 'active' : '') + '" data-val="' + esc(c) + '" role="option"><span>' + esc(c) + '</span><span>' + (act ? '✓' : '') + '</span></button>';
+        }).join('') +
+        '<div class="cat-add-row">' +
+          '<input class="inp" id="inpNewCat" placeholder="新分类" maxlength="10" style="padding:5px 8px;font-size:12px;" />' +
+          '<button type="button" class="btn btn-sm btn-primary" id="btnAddCat">添加</button>' +
+        '</div>';
+        $('inpCatMenu').querySelectorAll('.wb-select-opt').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedCat = opt.getAttribute('data-val') || '考试';
+            $('inpCatLabel').textContent = selectedCat;
+            closeCatMenu();
+          });
+        });
+        var addNewCat = function () {
+          var name = ($('inpNewCat').value || '').trim();
+          if (!name) return;
+          if (allCategories().indexOf(name) === -1) customCats.push(name);
+          selectedCat = name;
+          $('inpCatLabel').textContent = selectedCat;
+          renderCatMenu();
+          closeCatMenu();
+        };
+        $('btnAddCat').addEventListener('click', function (e) { e.stopPropagation(); addNewCat(); });
+        $('inpNewCat').addEventListener('click', function (e) { e.stopPropagation(); });
+        $('inpNewCat').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addNewCat(); } });
+      }
+
+      function closeCatMenu() { $('inpCatMenu').hidden = true; $('inpCatBtn').classList.remove('open'); $('inpCatBtn').setAttribute('aria-expanded', 'false'); }
+      function closeLunarMenus() {
+        $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open'); $('lunarMonthBtn').setAttribute('aria-expanded', 'false');
+        $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open'); $('lunarDayBtn').setAttribute('aria-expanded', 'false');
+      }
+      function closeIconPop() { $('iconPop').hidden = true; $('btnPickIcon').classList.remove('open'); }
+      function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); }
+
+      function renderLunarPickers() {
+        var maxDay = selectedRepeat === 'none' ? lunarMonthDays(selectedLunarYear, selectedLunarMonth) : 30;
+        if (selectedLunarDay > maxDay) selectedLunarDay = maxDay;
+        $('lunarMonthLbl').textContent = LUNAR_MONTH_NAMES[selectedLunarMonth] || '正月';
+        $('lunarDayLbl').textContent = LUNAR_DAY_NAMES[selectedLunarDay] || '初一';
+        $('inpLunarYear').value = String(selectedLunarYear);
+        $('inpLunarYear').hidden = selectedRepeat !== 'none';
+        $('lunarMonthWrap').hidden = selectedRepeat === 'monthly';
+        var mHtml = '';
+        for (var m = 1; m <= 12; m++) {
+          mHtml += '<button type="button" class="wb-select-opt ' + (m === selectedLunarMonth ? 'active' : '') + '" data-lm="' + m + '" role="option"><span>' + LUNAR_MONTH_NAMES[m] + '</span><span>' + (m === selectedLunarMonth ? '✓' : '') + '</span></button>';
+        }
+        $('lunarMonthMenu').innerHTML = mHtml;
+        $('lunarMonthMenu').querySelectorAll('[data-lm]').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedLunarMonth = Number(opt.getAttribute('data-lm')) || 1;
+            closeLunarMenus(); renderLunarPickers(); maybeAutoAccent(); renderPreview();
+          });
+        });
+        var dHtml = '';
+        for (var d = 1; d <= maxDay; d++) {
+          dHtml += '<button type="button" class="wb-select-opt ' + (d === selectedLunarDay ? 'active' : '') + '" data-ld="' + d + '" role="option"><span>' + LUNAR_DAY_NAMES[d] + '</span><span>' + (d === selectedLunarDay ? '✓' : '') + '</span></button>';
+        }
+        $('lunarDayMenu').innerHTML = dHtml;
+        $('lunarDayMenu').querySelectorAll('[data-ld]').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedLunarDay = Number(opt.getAttribute('data-ld')) || 1;
+            closeLunarMenus(); renderLunarPickers(); maybeAutoAccent(); renderPreview();
+          });
+        });
+      }
+
+      function openIconPop() {
+        closeCatMenu(); closeDp();
+        var pop = $('iconPop');
+        pop.innerHTML = ICON_GROUPS.map(function (g) {
+          return '<div><div class="icon-grp-label">' + esc(g.label) + '</div><div class="icon-grid">' +
+            g.icons.map(function (ic) {
+              return '<button type="button" class="icon-cell ' + (ic === selectedIcon ? 'active' : '') + '" data-ic="' + esc(ic) + '">' + esc(ic) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') +
+        '<div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--border-subtle,#e6e8ee);">' +
+          '<input class="inp" id="inpCustomIcon" value="' + esc(selectedIcon) + '" maxlength="4" placeholder="Emoji" style="padding:5px 8px;font-size:12px;" />' +
+          '<button type="button" class="btn btn-sm btn-primary" id="btnUseCustomIcon">使用</button>' +
+        '</div>';
+        pop.querySelectorAll('[data-ic]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedIcon = b.getAttribute('data-ic');
+            $('btnPickIcon').textContent = selectedIcon;
+            renderPreview(); closeIconPop();
+          });
+        });
+        $('btnUseCustomIcon').addEventListener('click', function (e) {
+          e.stopPropagation();
+          var v = ($('inpCustomIcon').value || '').trim();
+          if (v) { selectedIcon = v; $('btnPickIcon').textContent = v; renderPreview(); }
+          closeIconPop();
+        });
+        $('inpCustomIcon').addEventListener('click', function (e) { e.stopPropagation(); });
+        pop.hidden = false; $('btnPickIcon').classList.add('open');
+        var r = $('btnPickIcon').getBoundingClientRect();
+        var top = r.bottom + 6; if (top + 310 > window.innerHeight) top = Math.max(8, r.top - 316);
+        pop.style.top = top + 'px';
+        pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 300)) + 'px';
+      }
+
+      function renderDpGrid() {
+        $('dpTitle').textContent = dpViewYear + '年' + (dpViewMonth + 1) + '月';
+        var first = new Date(dpViewYear, dpViewMonth, 1);
+        var lead = (first.getDay() + 6) % 7;
+        var start = new Date(dpViewYear, dpViewMonth, 1 - lead);
+        var todayS = addDays(0);
+        var html = '';
+        for (var i = 0; i < 42; i++) {
+          var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          var ds = fmtDate(d);
+          var cls = 'wb-dp-day';
+          if (d.getMonth() !== dpViewMonth) cls += ' out';
+          if (ds === todayS) cls += ' today';
+          if (ds === targetDateVal) cls += ' sel';
+          html += '<button type="button" class="' + cls + '" data-date="' + ds + '">' + d.getDate() + '</button>';
+        }
+        $('dpGrid').innerHTML = html;
+        $('dpGrid').querySelectorAll('[data-date]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var picked = b.getAttribute('data-date');
+            targetDateVal = picked;
+            $('lblInpTarget').textContent = picked;
+            maybeAutoAccent();
+            renderPreview(); closeDp();
+          });
+        });
+      }
+      function openDp(btn) {
+        closeCatMenu(); closeIconPop();
+        var base = parseDate(targetDateVal) || new Date();
+        dpViewYear = base.getFullYear(); dpViewMonth = base.getMonth();
+        renderDpGrid();
+        var pop = $('dpPop'); pop.hidden = false;
+        $('btnInpTarget').classList.add('open');
+        var r = btn.getBoundingClientRect();
+        var top = r.bottom + 6; if (top + 290 > window.innerHeight) top = Math.max(8, r.top - 296);
+        pop.style.top = top + 'px';
+        pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 264)) + 'px';
+      }
+
+      function syncModalSegs() {
+        $('calTypeSeg').querySelectorAll('[data-cal]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-cal') === selectedCalType);
+        });
+        $('btnInpTarget').hidden = selectedCalType === 'lunar';
+        $('lunarRow').hidden = selectedCalType !== 'lunar';
+        $('lunarRow').style.display = selectedCalType === 'lunar' ? 'flex' : 'none';
+        $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-repeat') === selectedRepeat);
+        });
+        $('spanSeg').querySelectorAll('[data-span]').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-span')) === selectedSpan);
+        });
+        $('rowsSeg').querySelectorAll('[data-rows]').forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-rows')) === selectedRows);
+        });
+        if (selectedCalType === 'lunar') renderLunarPickers();
+      }
+
+      function openModal(ev) {
+        closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp();
+        editingId = ev ? ev.id : null;
+        pendingPresetMs = [];
+        $('modalTitle').textContent = ev ? '编辑目标' : '新建目标';
+        $('presetBar').style.display = ev ? 'none' : 'flex';
+        $('inpTitle').value = ev ? ev.title : '';
+        $('inpQuote').value = ev ? ev.quote : '';
+        selectedIcon = ev ? ev.icon : '⏳'; $('btnPickIcon').textContent = selectedIcon;
+        selectedCat = ev ? ev.category : '考试'; renderCatMenu();
+        selectedCalType = ev && ev.calendarType === 'lunar' ? 'lunar' : 'solar';
+        selectedLunarYear = ev && ev.lunarYear ? ev.lunarYear : new Date().getFullYear();
+        selectedLunarMonth = ev && ev.lunarMonth ? ev.lunarMonth : 1;
+        selectedLunarDay = ev && ev.lunarDay ? ev.lunarDay : 1;
+        targetDateVal = ev ? ev.targetDate : addDays(60); $('lblInpTarget').textContent = targetDateVal;
+        selectedRepeat = ev ? ev.repeat : 'none';
+        $('inpHours').value = ev ? String(ev.dailyHours) : '3';
+        var initDiff = diffDaysFromToday(effectiveTargetDate(currentModalTargetEv()));
+        if (ev) {
+          selectedAccent = ev.accent;
+          accentManual = ev.accent !== defaultAccentForDiff(initDiff);
+        } else {
+          accentManual = false;
+          selectedAccent = defaultAccentForDiff(initDiff);
+        }
+        selectedBgImage = ev ? ev.bgImage : '';
+        selectedBgDim = ev ? ev.bgDim : 0.46; $('inpBgDim').value = String(selectedBgDim);
+        selectedSpan = ev ? ev.span : 6;
+        selectedRows = ev ? ev.rows : 1;
+        syncModalSegs(); renderAccentSwatches(); renderPreview();
+        $('modalGoal').hidden = false;
+        setTimeout(function () { $('inpTitle').focus(); }, 30);
+      }
+
+      $('btnNewGoal').addEventListener('click', function () { openModal(null); });
+      $('inpTitle').addEventListener('input', renderPreview);
+      $('inpQuote').addEventListener('input', renderPreview);
+      $('inpBgDim').addEventListener('input', function () { selectedBgDim = Number($('inpBgDim').value) || 0.46; renderPreview(); });
+      $('btnPickIcon').addEventListener('click', function (e) { e.stopPropagation(); if ($('iconPop').hidden) openIconPop(); else closeIconPop(); });
+      $('inpCatBtn').addEventListener('click', function (e) {
+        e.stopPropagation(); closeIconPop(); closeDp();
+        var willOpen = $('inpCatMenu').hidden;
+        if (willOpen) renderCatMenu();
+        $('inpCatMenu').hidden = !willOpen;
+        $('inpCatBtn').classList.toggle('open', willOpen);
+        $('inpCatBtn').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      $('btnInpTarget').addEventListener('click', function (e) { e.stopPropagation(); openDp($('btnInpTarget')); });
+      $('dpPrev').addEventListener('click', function (e) { e.stopPropagation(); dpViewMonth -= 1; if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear -= 1; } renderDpGrid(); });
+      $('dpNext').addEventListener('click', function (e) { e.stopPropagation(); dpViewMonth += 1; if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear += 1; } renderDpGrid(); });
+      $('dpClear').addEventListener('click', function (e) {
+        e.stopPropagation();
+        targetDateVal = ''; $('lblInpTarget').textContent = '选择日期';
+        maybeAutoAccent();
+        renderPreview();
+        closeDp();
+      });
+      $('dpToday').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var t = addDays(0);
+        targetDateVal = t; $('lblInpTarget').textContent = t;
+        maybeAutoAccent();
+        renderPreview(); closeDp();
+      });
+      $('calTypeSeg').querySelectorAll('[data-cal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          closeDp(); closeLunarMenus();
+          selectedCalType = b.getAttribute('data-cal') === 'lunar' ? 'lunar' : 'solar';
+          syncModalSegs();
+          maybeAutoAccent();
+          renderPreview();
+        });
+      });
+      function commitLunarYear() {
+        var raw = Number($('inpLunarYear').value);
+        selectedLunarYear = Number.isFinite(raw) ? Math.max(1901, Math.min(2099, Math.round(raw))) : new Date().getFullYear();
+        $('inpLunarYear').value = String(selectedLunarYear);
+        renderLunarPickers();
+        maybeAutoAccent();
+        renderPreview();
+      }
+      $('inpLunarYear').addEventListener('input', function () {
+        var v = Number($('inpLunarYear').value);
+        if (Number.isFinite(v) && v >= 1901 && v <= 2099) {
+          selectedLunarYear = Math.round(v);
+          renderLunarPickers();
+          maybeAutoAccent();
+          renderPreview();
+        }
+      });
+      $('inpLunarYear').addEventListener('change', commitLunarYear);
+      $('inpLunarYear').addEventListener('blur', commitLunarYear);
+      $('lunarMonthBtn').addEventListener('click', function (e) {
+        e.stopPropagation(); closeCatMenu(); closeIconPop(); closeDp();
+        $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open');
+        var willOpen = $('lunarMonthMenu').hidden;
+        if (willOpen) renderLunarPickers();
+        $('lunarMonthMenu').hidden = !willOpen;
+        $('lunarMonthBtn').classList.toggle('open', willOpen);
+      });
+      $('lunarDayBtn').addEventListener('click', function (e) {
+        e.stopPropagation(); closeCatMenu(); closeIconPop(); closeDp();
+        $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open');
+        var willOpen = $('lunarDayMenu').hidden;
+        if (willOpen) renderLunarPickers();
+        $('lunarDayMenu').hidden = !willOpen;
+        $('lunarDayBtn').classList.toggle('open', willOpen);
+      });
+      $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectedRepeat = b.getAttribute('data-repeat') || 'none';
+          syncModalSegs();
+          maybeAutoAccent();
+          renderPreview();
+        });
+      });
+      $('spanSeg').querySelectorAll('[data-span]').forEach(function (b) {
+        b.addEventListener('click', function () { selectedSpan = Number(b.getAttribute('data-span')) || 6; syncModalSegs(); });
+      });
+      $('rowsSeg').querySelectorAll('[data-rows]').forEach(function (b) {
+        b.addEventListener('click', function () { selectedRows = Number(b.getAttribute('data-rows')) === 2 ? 2 : 1; syncModalSegs(); });
+      });
+      $('btnUploadBg').addEventListener('click', function () { $('inpBgFile').click(); });
+      $('btnClearBg').addEventListener('click', function () { selectedBgImage = ''; renderPreview(); });
+      $('inpBgFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onerror = function () { api.toast('图片读取失败', 'error'); };
+        reader.onload = function () {
+          var img = new Image();
+          img.onerror = function () { api.toast('图片加载失败', 'error'); };
+          img.onload = function () {
+            var maxDim = 760;
+            var maxSide = Math.max(img.width, img.height);
+            var scale = maxSide > maxDim ? maxDim / maxSide : 1;
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            selectedBgImage = sanitizeDataImage(canvas.toDataURL('image/jpeg', 0.78));
+            renderPreview();
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      $('presetBar').querySelectorAll('[data-tpl]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = PRESETS[b.getAttribute('data-tpl')];
+          if (!p) return;
+          closeDp(); closeLunarMenus();
+          selectedCalType = 'solar';
+          selectedIcon = p.icon; $('btnPickIcon').textContent = p.icon;
+          selectedCat = p.cat; $('inpCatLabel').textContent = p.cat;
+          $('inpTitle').value = p.title; $('inpQuote').value = p.quote || '';
+          targetDateVal = addDays(p.offset); $('lblInpTarget').textContent = targetDateVal;
+          selectedRepeat = p.repeat || 'none';
+          $('inpHours').value = String(p.hours);
+          accentManual = false;
+          selectedAccent = defaultAccentForDiff(diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat })));
+          selectedBgImage = '';
+          selectedSpan = p.span; selectedRows = p.rows;
+          pendingPresetMs = p.ms.slice();
+          syncModalSegs(); renderAccentSwatches(); renderPreview();
+        });
+      });
+
+      $('btnSaveGoal').addEventListener('click', function () {
+        var title = $('inpTitle').value.trim();
+        var resolvedTarget = selectedCalType === 'lunar'
+          ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay, false)
+          : targetDateVal;
+        if (!title || !parseDate(resolvedTarget)) { api.toast('请填写名称和日期', 'error'); return; }
+        var existing = editingId ? events.find(function (x) { return x.id === editingId; }) : null;
+        var parsedHours = Number($('inpHours').value);
+        var ev = normalizeEv({
+          id: editingId || uid('ev'),
+          title: title,
+          quote: $('inpQuote').value.trim(),
+          icon: selectedIcon || '⏳',
+          category: selectedCat || '目标',
+          calendarType: selectedCalType,
+          lunarYear: selectedLunarYear,
+          lunarMonth: selectedLunarMonth,
+          lunarDay: selectedLunarDay,
+          targetDate: resolvedTarget,
+          repeat: selectedRepeat,
+          dailyHours: Number.isFinite(parsedHours) ? parsedHours : 0,
+          accent: selectedAccent,
+          bgImage: selectedBgImage,
+          bgDim: selectedBgDim,
+          span: selectedSpan,
+          rows: selectedRows,
+          unitMode: existing ? existing.unitMode : 'days',
+          pinned: existing ? existing.pinned : false,
+          milestones: existing ? existing.milestones : pendingPresetMs.map(function (t) { return { id: uid('ms'), text: t, done: false }; })
+        });
+        if (editingId) events = events.map(function (x) { return x.id === editingId ? ev : x; });
+        else events.unshift(ev);
+        catFilter = '全部';
+        closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp();
+        $('modalGoal').hidden = true;
+        save(); renderWidget(); renderFull(true);
+        api.toast(editingId ? '已更新' : '已添加', 'success');
+      });
+
+      ['btnCloseModal', 'btnCancelModal'].forEach(function (id) {
+        $(id).addEventListener('click', function () { closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp(); $('modalGoal').hidden = true; });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!$('inpCatMenu').hidden && !$('inpCatWrap').contains(e.target)) closeCatMenu();
+        if (!$('lunarMonthMenu').hidden && !$('lunarMonthWrap').contains(e.target)) { $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open'); }
+        if (!$('lunarDayMenu').hidden && !$('lunarDayWrap').contains(e.target)) { $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open'); }
+        if (!$('iconPop').hidden && !$('iconPop').contains(e.target) && !$('btnPickIcon').contains(e.target)) closeIconPop();
+        if (!$('dpPop').hidden && !$('dpPop').contains(e.target) && !$('btnInpTarget').contains(e.target)) closeDp();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!$('dpPop').hidden) closeDp();
+          else if (!$('iconPop').hidden) closeIconPop();
+          else if (!$('inpCatMenu').hidden) closeCatMenu();
+          else if (!$('lunarMonthMenu').hidden || !$('lunarDayMenu').hidden) closeLunarMenus();
+          else if (!$('modalGoal').hidden) $('modalGoal').hidden = true;
+        }
+      });
+
+      $('btnExportJson').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify({ app: 'desksill-countdown', version: 4, customCats: customCats, events: events }, null, 2)], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'desksill-countdown.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        api.toast('已导出备份', 'success');
+      });
+      $('btnImportJson').addEventListener('click', function () { $('inpFile').click(); });
+      $('inpFile').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          try {
+            var data = JSON.parse(String(r.result || '{}'));
+            var rawList = Array.isArray(data)
+              ? data
+              : (data && typeof data === 'object' && Array.isArray(data.events) ? data.events : null);
+            if (!rawList) {
+              api.toast('无效的备份格式', 'error');
+              e.target.value = '';
+              return;
+            }
+            var parsed = rawList
+              .filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); })
+              .map(normalizeEv)
+              .filter(function (x) { return x && x.title; });
+            if (!parsed.length) {
+              api.toast('备份中没有有效目标', 'error');
+              e.target.value = '';
+              return;
+            }
+            var prevEvents = events.slice();
+            var prevCats = customCats.slice();
+            if (data && typeof data === 'object' && Array.isArray(data.customCats)) {
+              customCats = data.customCats.filter(Boolean).map(String);
+            }
+            events = parsed;
+            save(); render();
+            showUndo('已恢复 ' + events.length + ' 项目标', function () {
+              events = prevEvents;
+              customCats = prevCats;
+              save(); render();
+            });
+            api.toast('已恢复 ' + events.length + ' 项', 'success');
+          } catch (err) {
+            api.toast('JSON 解析失败', 'error');
+          }
+          e.target.value = '';
+        };
+        r.readAsText(f, 'utf-8');
+      });
+
+      $('btnUndo').addEventListener('click', function () {
+        if (undoTimer) clearTimeout(undoTimer);
+        if (undoFn) { var fn = undoFn; undoFn = null; fn(); }
+        $('undoBar').hidden = true;
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

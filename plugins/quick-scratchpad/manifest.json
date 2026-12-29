@@ -1,0 +1,20 @@
+{
+  "id": "quick-scratchpad",
+  "name": "桌面便签",
+  "version": "2.2.0",
+  "description": "顶部速记便签、交互清单与桌面小组件同步",
+  "author": "DeskSill Official",
+  "icon": "📌",
+  "entry": "index.html",
+  "widget": {
+    "defaultSpan": 6,
+    "defaultRows": 1
+  },
+  "permissions": [
+    "storage",
+    "toast",
+    "theme",
+    "notes:write",
+    "todos:write"
+  ]
+}
