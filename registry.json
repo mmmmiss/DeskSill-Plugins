@@ -58,9 +58,9 @@
     },
     {
       "id": "quick-scratchpad",
-      "name": "桌面便签与灵感暂存",
-      "version": "2.0.0",
-      "description": "首页秒记灵感、可勾选清单模式、四色筛选与归档、误删撤销、备份恢复及一键转待办或知识笔记",
+      "name": "桌面便签",
+      "version": "2.1.0",
+      "description": "顶部秒记灵感、可勾选交互清单、丝滑拖拽排序与置顶交换、放大专注编辑、归档恢复，首页小组件可直接勾选清单并一键转待办或知识笔记。",
       "author": "DeskSill Official",
       "icon": "📌",
       "widget": {
@@ -79,8 +79,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "9bd240dc907b34eecfef4e54465f93743c769935c8c443ea476e0b3b96d6268a",
-      "sizeBytes": 9261
+      "sha256": "82cf02abb8ef531c13f025e23b8cc42f8c673f03c00d9c96c8e52f6a76e7edfc",
+      "sizeBytes": 16155
     },
     {
       "id": "vocab-notebook",
