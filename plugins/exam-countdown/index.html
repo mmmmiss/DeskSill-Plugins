@@ -74,12 +74,21 @@
     .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
 
     /* Subtle Days Matter accent colors */
-    .acc-sky { --dm-accent: var(--accent, #0284c7); --dm-soft: var(--accent-soft, #f0f9ff); }
-    .acc-emerald { --dm-accent: #10b981; --dm-soft: rgba(16,185,129,0.12); }
-    .acc-amber { --dm-accent: #f59e0b; --dm-soft: rgba(245,158,11,0.12); }
-    .acc-rose { --dm-accent: #f43f5e; --dm-soft: rgba(244,63,94,0.11); }
-    .acc-indigo { --dm-accent: #6366f1; --dm-soft: rgba(99,102,241,0.12); }
-    .acc-slate { --dm-accent: #64748b; --dm-soft: rgba(100,116,139,0.12); }
+    .acc-sky { --dm-accent: #38a3f1; --dm-accent-deep: #0284c7; --dm-soft: rgba(2,132,199,0.10); }
+    .acc-emerald { --dm-accent: #10b981; --dm-accent-deep: #059669; --dm-soft: rgba(16,185,129,0.11); }
+    .acc-amber { --dm-accent: #f59e0b; --dm-accent-deep: #d97706; --dm-soft: rgba(245,158,11,0.12); }
+    .acc-rose { --dm-accent: #f43f5e; --dm-accent-deep: #e11d48; --dm-soft: rgba(244,63,94,0.10); }
+    .acc-indigo { --dm-accent: #6366f1; --dm-accent-deep: #4f46e5; --dm-soft: rgba(99,102,241,0.11); }
+    .acc-slate { --dm-accent: #64748b; --dm-accent-deep: #475569; --dm-soft: rgba(100,116,139,0.11); }
+
+    /* Days Matter Two-Group Sections */
+    .group-sec { display: flex; flex-direction: column; gap: 10px; }
+    .group-head { display: flex; align-items: center; gap: 7px; padding: 0 2px; }
+    .group-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+    .group-dot.upcoming { background: #0284c7; }
+    .group-dot.past { background: #f59e0b; }
+    .group-title { font-size: 13px; font-weight: 700; color: var(--text-secondary, #4b5563); letter-spacing: 0.01em; }
+    .group-count { font-size: 11.5px; font-weight: 600; color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
 
     /* 12-Column Bento Grid */
     .bento-grid {
@@ -228,6 +237,11 @@
       font-size: 17px; font-weight: 750; line-height: 1.28; letter-spacing: -0.015em;
       word-break: break-word;
     }
+    .cd-status-word {
+      font-size: 13px; font-weight: 650; color: var(--dm-accent-deep, var(--dm-accent));
+      margin-left: 2px; flex: none; white-space: nowrap;
+    }
+    .has-photo .cd-status-word { color: rgba(255,255,255,0.9); }
     .span-12 .cd-title { font-size: 20px; }
     .span-4 .cd-title { font-size: 15px; }
     .cd-quote {
@@ -238,23 +252,41 @@
     .cd-meta { font-size: 11.5px; color: var(--text-muted, #8a94a6); margin-top: 4px; font-variant-numeric: tabular-nums; }
     .has-photo .cd-meta { color: rgba(255,255,255,0.78); }
 
-    .cd-counter {
-      text-align: right; flex: none; cursor: pointer;
-      padding: 6px 10px; border-radius: 12px; margin: -6px -10px -6px 0;
-      transition: background 0.14s ease, transform 0.12s ease;
+    /* Iconic Days Matter two-tone counter pill */
+    .cd-dm-pill {
+      display: inline-flex; align-items: stretch; flex: none; cursor: pointer;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--dm-accent-deep, #0284c7) 32%, transparent);
+      transition: transform 0.12s ease, filter 0.14s ease;
     }
-    .cd-counter:hover { background: var(--bg-hover, #eef1f6); }
-    .has-photo .cd-counter:hover { background: rgba(255,255,255,0.16); }
-    .cd-counter:active { transform: scale(0.96); }
-    .cd-num {
-      font-size: 38px; font-weight: 800; line-height: 1; color: var(--dm-accent);
-      font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+    .cd-dm-pill:hover { filter: brightness(1.04); }
+    .cd-dm-pill:active { transform: scale(0.96); }
+    .cd-dm-num {
+      background: var(--dm-accent); color: #ffffff;
+      padding: 7px 14px; font-size: 28px; font-weight: 800; line-height: 1;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.025em;
+      display: flex; align-items: center; justify-content: center;
     }
-    .has-photo .cd-num { color: #ffffff; }
-    .span-12 .cd-num { font-size: 46px; }
-    .span-4 .cd-num { font-size: 31px; }
-    .cd-unit { font-size: 11px; font-weight: 600; color: var(--text-muted, #8a94a6); margin-top: 3px; white-space: nowrap; }
-    .has-photo .cd-unit { color: rgba(255,255,255,0.86); }
+    .cd-dm-unit {
+      background: var(--dm-accent-deep); color: #ffffff;
+      padding: 7px 11px; font-size: 13px; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center; white-space: nowrap;
+    }
+    .span-12 .cd-dm-num { font-size: 34px; padding: 8px 16px; }
+    .span-4 .cd-dm-num { font-size: 24px; padding: 6px 11px; }
+    .span-4 .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
+    .has-photo .cd-dm-pill { box-shadow: none; }
+    .has-photo .cd-dm-num {
+      background: rgba(255,255,255,0.22); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-dm-unit {
+      background: rgba(255,255,255,0.34); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .cd-dm-pill.is-preview { cursor: default; }
+    .cd-dm-pill.is-preview .cd-dm-num { font-size: 24px; padding: 6px 12px; }
+    .cd-dm-pill.is-preview .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
 
     /* Progress bar */
     .cd-prog { display: flex; flex-direction: column; gap: 4px; }
@@ -455,8 +487,8 @@
     .w-name { font-size: 16px; font-weight: 750; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .w-quote { font-size: 11px; color: var(--text-muted, #8a94a6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .has-photo .w-quote { color: rgba(255,255,255,0.85); }
-    .w-days { font-size: 34px; font-weight: 800; line-height: 1; color: var(--dm-accent); font-variant-numeric: tabular-nums; cursor: pointer; }
-    .has-photo .w-days { color: #ffffff; }
+    .widget-only .cd-dm-num { font-size: 26px; padding: 6px 12px; }
+    .widget-only .cd-dm-unit { font-size: 12px; padding: 6px 9px; }
     .w-ms-list { display: none; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; border-top: 1px dashed var(--border-subtle, #e6e8ee); }
     .has-photo .w-ms-list { border-top-color: rgba(255,255,255,0.28); }
     @media (min-height: 240px) { .w-ms-list { display: flex; } }
@@ -490,7 +522,7 @@
         <div class="logo">⏳</div>
         <div>
           <div class="title">考试与目标倒数日</div>
-          <div class="muted">倒数纪念 · 重复周期 · 里程碑进度</div>
+          <div class="muted">倒数与纪念 · 里程碑进度</div>
         </div>
       </div>
       <div class="row-tight">
@@ -506,7 +538,7 @@
       <span class="muted" id="summaryText"></span>
     </div>
 
-    <div class="full-only bento-grid" id="bentoGrid"></div>
+    <div class="full-only" id="groupsWrap" style="display:flex;flex-direction:column;gap:18px;"></div>
 
     <!-- Widget Mode -->
     <div class="widget-only acc-sky" id="widgetShell">
@@ -535,15 +567,16 @@
         <div class="cd-bg-photo" id="pvPhoto" hidden></div>
         <div class="cd-bg-scrim" id="pvScrim" hidden></div>
         <div style="position:relative;z-index:1;min-width:0;flex:1;">
-          <div style="display:flex;align-items:center;gap:7px;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
             <span id="pvIcon" style="font-size:18px;">⏳</span>
             <span id="pvTitle" style="font-size:15px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">目标预览</span>
+            <span class="cd-status-word" id="pvPrefix">还有</span>
           </div>
           <div id="pvQuote" style="font-size:11.5px;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
         </div>
-        <div style="position:relative;z-index:1;text-align:right;flex:none;">
-          <div id="pvDays" style="font-size:28px;font-weight:800;line-height:1;color:var(--dm-accent);">60</div>
-          <div id="pvUnit" style="font-size:10.5px;opacity:.72;">天后</div>
+        <div class="cd-dm-pill is-preview" style="position:relative;z-index:1;">
+          <span class="cd-dm-num" id="pvDays">60</span>
+          <span class="cd-dm-unit" id="pvUnit">天</span>
         </div>
       </div>
 
@@ -570,8 +603,7 @@
             </div>
           </div>
         </div>
-        <div class="field"><label>目标日期</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
-        <div class="field"><label>起始日期</label><button type="button" class="wb-dp-trigger" id="btnInpStart"><span id="lblInpStart">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
+        <div class="field"><label>日期</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
         <div class="field"><label>重复周期</label>
           <div class="seg" id="repeatSeg" style="width:100%;">
             <button type="button" class="seg-btn active" data-repeat="none" style="flex:1;padding:5px 6px;">不重复</button>
@@ -580,8 +612,9 @@
           </div>
         </div>
         <div class="field"><label>日均学时</label><input class="inp" id="inpHours" type="number" min="0" max="12" step="0.5" value="3" /></div>
+        <div class="field"><label>点缀色</label><div class="swatch-row" id="accentSwatches" style="height:34px;"></div></div>
         <div class="field full"><label>寄语</label><input class="inp" id="inpQuote" maxlength="60" placeholder="写一句给自己的话" /></div>
-        <div class="field"><label>卡片尺寸</label>
+        <div class="field full"><label>卡片尺寸</label>
           <div style="display:flex;gap:6px;">
             <div class="seg" id="spanSeg" style="flex:1;">
               <button type="button" class="seg-btn" data-span="4" style="flex:1;padding:4px 6px;">1/3</button>
@@ -594,7 +627,6 @@
             </div>
           </div>
         </div>
-        <div class="field"><label>点缀色</label><div class="swatch-row" id="accentSwatches" style="height:34px;"></div></div>
         <div class="field full"><label>背景图片</label>
           <div class="row" style="gap:8px;">
             <div class="row-tight">
@@ -673,11 +705,11 @@
         { label: '生活旅行', icons: ['✈️', '🏖️', '⛰️', '🏃', '🎵', '☕', '📷', '⏳'] }
       ];
       var PRESETS = {
-        kaoyan: { icon: '🎓', cat: '考试', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点', offset: 100, hours: 5.5, repeat: 'none', accent: 'indigo', span: 12, rows: 1, ms: ['英语词汇二刷', '数学真题套卷', '专业课框架背诵'] },
+        kaoyan: { icon: '🎓', cat: '考试', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点', offset: 100, hours: 5.5, repeat: 'none', accent: 'sky', span: 12, rows: 1, ms: ['英语词汇二刷', '数学真题套卷', '专业课框架背诵'] },
         cet: { icon: '📘', cat: '考试', title: '英语六级考试', quote: '每天精听半小时，考场从容不迫', offset: 80, hours: 2.5, repeat: 'none', accent: 'sky', span: 6, rows: 2, ms: ['听力真题 10 套', '阅读精析', '写作模板整理'] },
-        project: { icon: '🚀', cat: '项目', title: '作品集上线发布', quote: '把每个细节打磨到自己满意', offset: 21, hours: 3, repeat: 'none', accent: 'amber', span: 6, rows: 2, ms: ['核心功能收尾', '真机体验验收', '文档与截图'] },
-        anniv: { icon: '🌸', cat: '纪念日', title: '坚持自律学习', quote: '记录每一个认真生活的日子', offset: -30, hours: 0, repeat: 'none', accent: 'rose', span: 6, rows: 1, ms: [] },
-        birthday: { icon: '🎂', cat: '纪念日', title: '生日倒数', quote: '愿新的一岁平安喜乐', offset: 45, hours: 0, repeat: 'yearly', accent: 'emerald', span: 6, rows: 1, ms: [] }
+        project: { icon: '🚀', cat: '项目', title: '作品集上线发布', quote: '把每个细节打磨到自己满意', offset: 21, hours: 3, repeat: 'none', accent: 'sky', span: 6, rows: 2, ms: ['核心功能收尾', '真机体验验收', '文档与截图'] },
+        anniv: { icon: '🌸', cat: '纪念日', title: '坚持自律学习', quote: '记录每一个认真生活的日子', offset: -30, hours: 0, repeat: 'none', accent: 'amber', span: 6, rows: 1, ms: [] },
+        birthday: { icon: '🎂', cat: '纪念日', title: '生日倒数', quote: '愿新的一岁平安喜乐', offset: 45, hours: 0, repeat: 'yearly', accent: 'sky', span: 6, rows: 1, ms: [] }
       };
 
       function $(id) { return document.getElementById(id); }
@@ -727,12 +759,14 @@
         });
       }
 
+      function defaultAccentForDiff(diff) { return diff < 0 ? 'amber' : 'sky'; }
+
       var DEFAULT_EVENTS = [
         {
           id: 'ev1', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点',
-          targetDate: addDays(98), startDate: addDays(-22), repeat: 'none',
+          targetDate: addDays(98), repeat: 'none',
           category: '考试', icon: '🎓', pinned: true, dailyHours: 5.5,
-          accent: 'indigo', bgImage: '', bgDim: 0.46, span: 12, rows: 1, unitMode: 'days',
+          accent: 'sky', bgImage: '', bgDim: 0.46, span: 12, rows: 1, unitMode: 'days',
           milestones: [
             { id: 'm1', text: '高频核心词二刷', done: true },
             { id: 'm2', text: '高数错题本梳理', done: true },
@@ -741,7 +775,7 @@
         },
         {
           id: 'ev2', title: '课程设计答辩', quote: '宁缺毋滥，打磨到自己满意',
-          targetDate: addDays(21), startDate: addDays(-9), repeat: 'none',
+          targetDate: addDays(21), repeat: 'none',
           category: '项目', icon: '🚀', pinned: true, dailyHours: 3,
           accent: 'sky', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
           milestones: [
@@ -751,9 +785,9 @@
         },
         {
           id: 'ev3', title: '坚持自律学习打卡', quote: '记录每一个认真生活的日子',
-          targetDate: addDays(-42), startDate: addDays(-42), repeat: 'none',
+          targetDate: addDays(-42), repeat: 'none',
           category: '纪念日', icon: '🌸', pinned: false, dailyHours: 0,
-          accent: 'rose', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
+          accent: 'amber', bgImage: '', bgDim: 0.46, span: 6, rows: 1, unitMode: 'days',
           milestones: []
         }
       ];
@@ -770,9 +804,9 @@
       var selectedIcon = '⏳';
       var selectedCat = '考试';
       var targetDateVal = addDays(60);
-      var startDateVal = addDays(0);
       var selectedRepeat = 'none';
       var selectedAccent = 'sky';
+      var accentManual = false;
       var selectedBgImage = '';
       var selectedBgDim = 0.46;
       var selectedSpan = 6;
@@ -780,7 +814,6 @@
       var customCats = [];
 
       // Popover state
-      var activeDpField = null;
       var dpViewYear = new Date().getFullYear();
       var dpViewMonth = new Date().getMonth();
 
@@ -794,16 +827,17 @@
         var span = Number(ev.span);
         if (span !== 4 && span !== 6 && span !== 12) span = 6;
         var rows = Number(ev.rows) === 2 ? 2 : 1;
-        var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || 'sky';
-        var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : 'sky';
         var repeat = ev.repeat === 'monthly' || ev.repeat === 'yearly' ? ev.repeat : 'none';
+        var targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30);
+        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDate, repeat: repeat }));
+        var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || '';
+        var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : defaultAccentForDiff(diff);
         var um = ev.unitMode === 'weeks' || ev.unitMode === 'hours' ? ev.unitMode : 'days';
         return {
           id: String(ev.id || uid('ev')),
           title: String(ev.title || '未命名目标').trim(),
           quote: String(ev.quote || '').trim(),
-          targetDate: /^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30),
-          startDate: /^\d{4}-\d{2}-\d{2}$/.test(String(ev.startDate || '')) ? ev.startDate : addDays(0),
+          targetDate: targetDate,
           repeat: repeat,
           category: String(ev.category || '目标').trim() || '目标',
           icon: String(ev.icon || '⏳').trim() || '⏳',
@@ -831,24 +865,20 @@
       }
 
       function formatCounter(diff, mode) {
+        var isPast = diff < 0;
         var abs = Math.abs(diff);
-        if (diff === 0) return { num: '0', unit: '就是今天' };
-        if (mode === 'weeks') {
+        var prefix = isPast ? '已经' : '还有';
+        if (diff === 0) return { prefix: '还有', num: '0', unit: '天' };
+        if (mode === 'weeks' && abs >= 7) {
           var w = Math.floor(abs / 7), d = abs % 7;
-          return { num: w + 'w', unit: (d ? d + '天 · ' : '') + (diff > 0 ? '后' : '已过') };
+          return { prefix: prefix, num: String(w), unit: d ? '周 ' + d + ' 天' : '周' };
         }
         if (mode === 'hours') {
-          return { num: (abs * 24).toLocaleString(), unit: diff > 0 ? '小时后' : '小时已过' };
+          return { prefix: prefix, num: (abs * 24).toLocaleString(), unit: '小时' };
         }
-        return { num: String(abs), unit: diff > 0 ? '天后' : '天已坚持' };
+        return { prefix: prefix, num: String(abs), unit: '天' };
       }
 
-      function timePct(ev, effDate) {
-        var s = parseDate(ev.startDate), e = parseDate(effDate);
-        var t = new Date(); t.setHours(0, 0, 0, 0);
-        if (!s || !e || e.getTime() <= s.getTime()) return 0;
-        return Math.max(0, Math.min(100, Math.round(((t.getTime() - s.getTime()) / (e.getTime() - s.getTime())) * 100)));
-      }
       function msPct(ev) {
         if (!ev.milestones || !ev.milestones.length) return null;
         return Math.round((ev.milestones.filter(function (m) { return m.done; }).length / ev.milestones.length) * 100);
@@ -868,7 +898,7 @@
 
       function captureFlipRects() {
         var rects = new Map();
-        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
           rects.set(el.getAttribute('data-card-id'), el.getBoundingClientRect());
         });
         prevRects = rects;
@@ -877,7 +907,7 @@
         if (!prevRects.size) return;
         var draggedId = dragSession && dragSession.active ? dragSession.id : null;
         var toAnim = [];
-        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
           var id = el.getAttribute('data-card-id');
           if (id === draggedId) return;
           var prev = prevRects.get(id);
@@ -951,12 +981,18 @@
         var effDate = effectiveTargetDate(ev);
         var diff = diffDaysFromToday(effDate);
         var c = formatCounter(diff, ev.unitMode);
-        var tp = timePct(ev, effDate);
         var mp = msPct(ev);
-        var meta = effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + 'h' : '');
+        var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
+        var meta = effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
 
+        var progHtml = '';
         var msHtml = '';
         if (ev.milestones.length) {
+          progHtml =
+            '<div class="cd-prog">' +
+              '<div class="cd-prog-meta"><span>里程碑 ' + doneCount + '/' + ev.milestones.length + '</span><span>' + mp + '%</span></div>' +
+              '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + mp + '%;"></div></div>' +
+            '</div>';
           msHtml = '<div class="w-ms-list">' + ev.milestones.map(function (m) {
             return '<div class="ms-row"><button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-wev="' + esc(ev.id) + '" data-wms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button><span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span></div>';
           }).join('') + '</div>';
@@ -969,18 +1005,15 @@
                 '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
                 '<span class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.78);' : '') + '">' + (widgetIdx + 1) + ' / ' + list.length + '</span>' +
               '</div>' +
-              '<div class="w-name">' + esc(ev.icon) + ' ' + esc(ev.title) + '</div>' +
+              '<div class="w-name">' + esc(ev.icon) + ' ' + esc(ev.title) + ' <span class="cd-status-word">' + esc(c.prefix) + '</span></div>' +
               '<div class="w-quote">' + esc(ev.quote || meta) + '</div>' +
             '</div>' +
-            '<div style="text-align:right;flex:none;">' +
-              '<div class="w-days" id="wCounterBtn">' + esc(c.num) + '</div>' +
-              '<div style="font-size:10.5px;opacity:.75;font-weight:600;">' + esc(c.unit) + '</div>' +
+            '<div class="cd-dm-pill" id="wCounterBtn">' +
+              '<span class="cd-dm-num">' + esc(c.num) + '</span>' +
+              '<span class="cd-dm-unit">' + esc(c.unit) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="cd-prog">' +
-            '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '进度 ' + tp + '%' : '已坚持 ' + Math.abs(diff) + ' 天') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : esc(meta)) + '</span></div>' +
-            '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + (diff >= 0 ? tp : 100) + '%;"></div></div>' +
-          '</div>' +
+          progHtml +
           msHtml;
 
         var counterBtn = $('wCounterBtn');
@@ -993,7 +1026,7 @@
         $('wNextBtn').disabled = list.length <= 1;
         chips.innerHTML = list.map(function (item, idx) {
           var d = diffDaysFromToday(effectiveTargetDate(item));
-          var badge = d === 0 ? '今天' : (d > 0 ? d + 'd' : '+' + Math.abs(d) + 'd');
+          var badge = d === 0 ? '0天' : (d > 0 ? d + '天' : '已' + Math.abs(d) + '天');
           return '<button type="button" class="w-chip ' + (idx === widgetIdx ? 'active' : '') + '" data-widx="' + idx + '"><span class="w-chip-t">' + esc(item.icon) + ' ' + esc(item.title) + '</span><span class="w-chip-d">· ' + badge + '</span></button>';
         }).join('');
         chips.querySelectorAll('[data-widx]').forEach(function (b) {
@@ -1001,6 +1034,79 @@
         });
         var actChip = chips.querySelector('.w-chip.active');
         if (actChip && actChip.scrollIntoView) actChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+
+      function renderCardHtml(ev, groupKey, draggingId) {
+        var effDate = effectiveTargetDate(ev);
+        var diff = diffDaysFromToday(effDate);
+        var c = formatCounter(diff, ev.unitMode);
+        var mp = msPct(ev);
+        var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
+        var hasPhoto = !!ev.bgImage;
+        var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
+        var rowLbl = ev.rows === 2 ? '展开' : '标准';
+        var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' ? ' · 每月' : '');
+        var metaLine = effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + ' 小时 · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+
+        var progHtml = '';
+        if (ev.milestones.length > 0) {
+          progHtml =
+            '<div class="cd-prog">' +
+              '<div class="cd-prog-meta"><span>里程碑 ' + doneCount + '/' + ev.milestones.length + '</span><span>' + mp + '%</span></div>' +
+              '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + mp + '%;"></div></div>' +
+            '</div>';
+        }
+
+        var visibleMs = ev.rows === 2 ? ev.milestones : ev.milestones.slice(0, 2);
+        var hiddenMsCount = ev.milestones.length - visibleMs.length;
+        var msHtml = '';
+        if (ev.rows === 2 || ev.milestones.length > 0) {
+          msHtml =
+            '<div class="cd-ms">' +
+              visibleMs.map(function (m) {
+                return '<div class="ms-row">' +
+                  '<button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-toggle-ev="' + esc(ev.id) + '" data-toggle-ms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button>' +
+                  '<span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span>' +
+                  '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
+                '</div>';
+              }).join('') +
+              (hiddenMsCount > 0 ? '<div class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.72);' : '') + '">其余 ' + hiddenMsCount + ' 项</div>' : '') +
+              (ev.rows === 2 ? '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' : '') +
+            '</div>';
+        }
+
+        var footHtml = (progHtml || msHtml) ? '<div style="display:flex;flex-direction:column;gap:8px;">' + progHtml + msHtml + '</div>' : '';
+
+        return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '" data-group="' + groupKey + '">' +
+          '<div class="cd-strip"></div>' +
+          (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + ev.bgImage + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
+          '<div class="cd-content">' +
+            '<div class="cd-top">' +
+              '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
+              '<div class="cd-right-tools">' +
+                '<div class="cd-hover-tools">' +
+                  '<button type="button" class="cd-tool-btn" data-span-id="' + esc(ev.id) + '">' + spanLbl + '</button>' +
+                  '<button type="button" class="cd-tool-btn" data-row-id="' + esc(ev.id) + '">' + rowLbl + '</button>' +
+                  '<button type="button" class="cd-tool-btn" data-edit-id="' + esc(ev.id) + '" title="编辑">编辑</button>' +
+                  '<button type="button" class="cd-tool-btn danger" data-del-id="' + esc(ev.id) + '" title="删除">×</button>' +
+                '</div>' +
+                '<button type="button" class="cd-pin-btn ' + (ev.pinned ? 'is-pinned' : '') + '" data-pin-id="' + esc(ev.id) + '" title="' + (ev.pinned ? '取消置顶' : '置顶') + '">📌' + (ev.pinned ? ' 已置顶' : '') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="cd-main">' +
+              '<div class="cd-info">' +
+                '<div class="cd-title-row"><span class="cd-icon">' + esc(ev.icon) + '</span><span class="cd-title">' + esc(ev.title) + '</span><span class="cd-status-word">' + esc(c.prefix) + '</span></div>' +
+                (ev.quote ? '<div class="cd-quote">' + esc(ev.quote) + '</div>' : '') +
+                '<div class="cd-meta">' + esc(metaLine) + '</div>' +
+              '</div>' +
+              '<div class="cd-dm-pill" data-unit-id="' + esc(ev.id) + '">' +
+                '<span class="cd-dm-num">' + esc(c.num) + '</span>' +
+                '<span class="cd-dm-unit">' + esc(c.unit) + '</span>' +
+              '</div>' +
+            '</div>' +
+            footHtml +
+          '</div>' +
+        '</div>';
       }
 
       function renderFull(useFlip) {
@@ -1017,13 +1123,14 @@
         var filtered = list.filter(function (e) { return catFilter === '全部' || e.category === catFilter; });
         $('summaryText').textContent = '共 ' + filtered.length + ' 项';
 
+        var wrap = $('groupsWrap');
         if (!filtered.length) {
-          $('bentoGrid').innerHTML =
-            '<div class="empty-state">' +
+          wrap.innerHTML =
+            '<div class="bento-grid"><div class="empty-state">' +
               '<div style="font-size:32px;">⏳</div>' +
               '<div style="font-size:15px;font-weight:750;">还没有倒数目标</div>' +
               '<button type="button" class="btn btn-primary" id="btnEmptyAdd">+ 新建目标</button>' +
-            '</div>';
+            '</div></div>';
           var eb = $('btnEmptyAdd');
           if (eb) eb.addEventListener('click', function () { openModal(null); });
           return;
@@ -1032,84 +1139,40 @@
         if (useFlip) captureFlipRects();
 
         var draggingId = dragSession && dragSession.active ? dragSession.id : null;
-        $('bentoGrid').innerHTML = filtered.map(function (ev) {
-          var effDate = effectiveTargetDate(ev);
-          var diff = diffDaysFromToday(effDate);
-          var c = formatCounter(diff, ev.unitMode);
-          var tp = timePct(ev, effDate);
-          var mp = msPct(ev);
-          var hasPhoto = !!ev.bgImage;
-          var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
-          var rowLbl = ev.rows === 2 ? '展开' : '标准';
-          var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' ? ' · 每月' : '');
-          var metaLine = effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + 'h · 约 ' + Math.round(diff * ev.dailyHours) + 'h' : '');
+        var upcoming = filtered.filter(function (e) { return diffDaysFromToday(effectiveTargetDate(e)) >= 0; });
+        var past = filtered.filter(function (e) { return diffDaysFromToday(effectiveTargetDate(e)) < 0; });
 
-          var visibleMs = ev.rows === 2 ? ev.milestones : ev.milestones.slice(0, 2);
-          var hiddenMsCount = ev.milestones.length - visibleMs.length;
-          var msHtml = '';
-          if (ev.rows === 2 || ev.milestones.length > 0) {
-            msHtml =
-              '<div class="cd-ms">' +
-                visibleMs.map(function (m) {
-                  return '<div class="ms-row">' +
-                    '<button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-toggle-ev="' + esc(ev.id) + '" data-toggle-ms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button>' +
-                    '<span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span>' +
-                    '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
-                  '</div>';
-                }).join('') +
-                (hiddenMsCount > 0 ? '<div class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.72);' : '') + '">其余 ' + hiddenMsCount + ' 项</div>' : '') +
-                (ev.rows === 2 ? '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' : '') +
-              '</div>';
-          }
-
-          return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '">' +
-            '<div class="cd-strip"></div>' +
-            (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + ev.bgImage + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
-            '<div class="cd-content">' +
-              '<div class="cd-top">' +
-                '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
-                '<div class="cd-right-tools">' +
-                  '<div class="cd-hover-tools">' +
-                    '<button type="button" class="cd-tool-btn" data-span-id="' + esc(ev.id) + '">' + spanLbl + '</button>' +
-                    '<button type="button" class="cd-tool-btn" data-row-id="' + esc(ev.id) + '">' + rowLbl + '</button>' +
-                    '<button type="button" class="cd-tool-btn" data-edit-id="' + esc(ev.id) + '" title="编辑">编辑</button>' +
-                    '<button type="button" class="cd-tool-btn danger" data-del-id="' + esc(ev.id) + '" title="删除">×</button>' +
-                  '</div>' +
-                  '<button type="button" class="cd-pin-btn ' + (ev.pinned ? 'is-pinned' : '') + '" data-pin-id="' + esc(ev.id) + '" title="' + (ev.pinned ? '取消置顶' : '置顶') + '">📌' + (ev.pinned ? ' 已置顶' : '') + '</button>' +
-                '</div>' +
+        var sections = '';
+        if (upcoming.length) {
+          sections +=
+            '<section class="group-sec">' +
+              '<div class="group-head"><span class="group-dot upcoming"></span><span class="group-title">倒数中</span><span class="group-count">' + upcoming.length + '</span></div>' +
+              '<div class="bento-grid" data-group="upcoming">' +
+                upcoming.map(function (ev) { return renderCardHtml(ev, 'upcoming', draggingId); }).join('') +
               '</div>' +
-              '<div class="cd-main">' +
-                '<div class="cd-info">' +
-                  '<div class="cd-title-row"><span class="cd-icon">' + esc(ev.icon) + '</span><span class="cd-title">' + esc(ev.title) + '</span></div>' +
-                  (ev.quote ? '<div class="cd-quote">' + esc(ev.quote) + '</div>' : '') +
-                  '<div class="cd-meta">' + esc(metaLine) + '</div>' +
-                '</div>' +
-                '<div class="cd-counter" data-unit-id="' + esc(ev.id) + '">' +
-                  '<div class="cd-num">' + esc(c.num) + '</div>' +
-                  '<div class="cd-unit">' + esc(c.unit) + '</div>' +
-                '</div>' +
+            '</section>';
+        }
+        if (past.length) {
+          sections +=
+            '<section class="group-sec">' +
+              '<div class="group-head"><span class="group-dot past"></span><span class="group-title">已过去</span><span class="group-count">' + past.length + '</span></div>' +
+              '<div class="bento-grid" data-group="past">' +
+                past.map(function (ev) { return renderCardHtml(ev, 'past', draggingId); }).join('') +
               '</div>' +
-              '<div style="display:flex;flex-direction:column;gap:8px;">' +
-                '<div class="cd-prog">' +
-                  '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '进度 ' + tp + '%' : '已坚持 ' + Math.abs(diff) + ' 天') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : '') + '</span></div>' +
-                  '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + (diff >= 0 ? tp : 100) + '%;"></div></div>' +
-                '</div>' +
-                msHtml +
-              '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
+            '</section>';
+        }
+        wrap.innerHTML = sections;
 
         if (useFlip) playFlip();
         bindCardEvents();
       }
 
       function bindCardEvents() {
-        var grid = $('bentoGrid');
-        grid.querySelectorAll('[data-unit-id]').forEach(function (el) {
+        var wrap = $('groupsWrap');
+        wrap.querySelectorAll('[data-unit-id]').forEach(function (el) {
           el.addEventListener('click', function () { cycleUnit(el.getAttribute('data-unit-id')); });
         });
-        grid.querySelectorAll('[data-span-id]').forEach(function (b) {
+        wrap.querySelectorAll('[data-span-id]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-span-id'); });
@@ -1118,7 +1181,7 @@
             save(); renderWidget(); renderFull(true);
           });
         });
-        grid.querySelectorAll('[data-row-id]').forEach(function (b) {
+        wrap.querySelectorAll('[data-row-id]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-row-id'); });
@@ -1127,7 +1190,7 @@
             save(); renderWidget(); renderFull(true);
           });
         });
-        grid.querySelectorAll('[data-pin-id]').forEach(function (b) {
+        wrap.querySelectorAll('[data-pin-id]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-pin-id'); });
@@ -1137,14 +1200,14 @@
             api.toast(ev.pinned ? '已置顶' : '已取消置顶', 'info');
           });
         });
-        grid.querySelectorAll('[data-edit-id]').forEach(function (b) {
+        wrap.querySelectorAll('[data-edit-id]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-edit-id'); });
             if (ev) openModal(ev);
           });
         });
-        grid.querySelectorAll('[data-del-id]').forEach(function (b) {
+        wrap.querySelectorAll('[data-del-id]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var id = b.getAttribute('data-del-id');
@@ -1159,13 +1222,13 @@
             });
           });
         });
-        grid.querySelectorAll('[data-toggle-ms]').forEach(function (b) {
+        wrap.querySelectorAll('[data-toggle-ms]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             toggleMilestone(b.getAttribute('data-toggle-ev'), b.getAttribute('data-toggle-ms'));
           });
         });
-        grid.querySelectorAll('[data-del-ms]').forEach(function (b) {
+        wrap.querySelectorAll('[data-del-ms]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-del-ev'); });
@@ -1175,7 +1238,7 @@
             save(); render();
           });
         });
-        grid.querySelectorAll('[data-add-ms]').forEach(function (inp) {
+        wrap.querySelectorAll('[data-add-ms]').forEach(function (inp) {
           inp.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter') return;
             var txt = inp.value.trim();
@@ -1187,15 +1250,17 @@
           });
         });
 
-        // Pointer drag with 60fps floating clone + live FLIP swap + pin exchange
-        grid.querySelectorAll('.cd-card').forEach(function (card) {
+        // Pointer drag with 60fps floating clone + live FLIP swap + pin exchange (same group)
+        wrap.querySelectorAll('.cd-card').forEach(function (card) {
           card.addEventListener('pointerdown', function (e) {
             if (e.button !== 0) return;
             if (e.target.closest('button, input, textarea, [data-unit-id]')) return;
             var id = card.getAttribute('data-card-id');
+            var group = card.getAttribute('data-group');
             var rect = card.getBoundingClientRect();
             dragSession = {
               id: id,
+              group: group,
               startX: e.clientX,
               startY: e.clientY,
               offsetX: e.clientX - rect.left,
@@ -1222,7 +1287,7 @@
         if (!dragSession.active) {
           if (Math.hypot(dx, dy) < 6) return;
           dragSession.active = true;
-          var origin = $('bentoGrid').querySelector('[data-card-id="' + dragSession.id + '"]');
+          var origin = $('groupsWrap').querySelector('[data-card-id="' + dragSession.id + '"]');
           if (origin) {
             dragGhost = origin.cloneNode(true);
             dragGhost.className = dragGhost.className.replace('is-ghost', '') + ' cd-drag-float';
@@ -1238,11 +1303,11 @@
           dragGhost.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(1.02)';
         }
 
-        // Hit-test cards with 12% inset & 140ms cooldown
+        // Hit-test cards inside the same group with 12% inset & 140ms cooldown
         var now = performance.now();
         if (now - dragSession.lastSwapTime < 140) return;
         var hitId = null;
-        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+        $('groupsWrap').querySelectorAll('.cd-card[data-group="' + dragSession.group + '"]').forEach(function (el) {
           if (hitId) return;
           var id = el.getAttribute('data-card-id');
           if (id === dragSession.id) return;
@@ -1325,6 +1390,13 @@
       }, { passive: false });
 
       /* Modal preview & controls */
+      function maybeAutoAccent() {
+        if (accentManual) return;
+        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        selectedAccent = defaultAccentForDiff(diff);
+        renderAccentSwatches();
+      }
+
       function renderPreview() {
         var hasPhoto = !!selectedBgImage;
         $('modalPreview').className = 'preview-card acc-' + selectedAccent + (hasPhoto ? ' has-photo' : '');
@@ -1344,6 +1416,7 @@
         $('pvQuote').textContent = ($('inpQuote').value || '').trim();
         var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
         var c = formatCounter(diff, 'days');
+        $('pvPrefix').textContent = c.prefix;
         $('pvDays').textContent = c.num;
         $('pvUnit').textContent = c.unit;
       }
@@ -1355,6 +1428,7 @@
         $('accentSwatches').querySelectorAll('[data-acc]').forEach(function (b) {
           b.addEventListener('click', function () {
             selectedAccent = b.getAttribute('data-acc');
+            accentManual = true;
             renderAccentSwatches();
             renderPreview();
           });
@@ -1396,7 +1470,7 @@
 
       function closeCatMenu() { $('inpCatMenu').hidden = true; $('inpCatBtn').classList.remove('open'); $('inpCatBtn').setAttribute('aria-expanded', 'false'); }
       function closeIconPop() { $('iconPop').hidden = true; $('btnPickIcon').classList.remove('open'); }
-      function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); $('btnInpStart').classList.remove('open'); activeDpField = null; }
+      function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); }
 
       function openIconPop() {
         closeCatMenu(); closeDp();
@@ -1439,7 +1513,6 @@
         var lead = (first.getDay() + 6) % 7;
         var start = new Date(dpViewYear, dpViewMonth, 1 - lead);
         var todayS = addDays(0);
-        var curVal = activeDpField === 'target' ? targetDateVal : startDateVal;
         var html = '';
         for (var i = 0; i < 42; i++) {
           var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -1447,7 +1520,7 @@
           var cls = 'wb-dp-day';
           if (d.getMonth() !== dpViewMonth) cls += ' out';
           if (ds === todayS) cls += ' today';
-          if (ds === curVal) cls += ' sel';
+          if (ds === targetDateVal) cls += ' sel';
           html += '<button type="button" class="' + cls + '" data-date="' + ds + '">' + d.getDate() + '</button>';
         }
         $('dpGrid').innerHTML = html;
@@ -1455,21 +1528,20 @@
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var picked = b.getAttribute('data-date');
-            if (activeDpField === 'target') { targetDateVal = picked; $('lblInpTarget').textContent = picked; }
-            else if (activeDpField === 'start') { startDateVal = picked; $('lblInpStart').textContent = picked; }
+            targetDateVal = picked;
+            $('lblInpTarget').textContent = picked;
+            maybeAutoAccent();
             renderPreview(); closeDp();
           });
         });
       }
-      function openDp(field, btn) {
+      function openDp(btn) {
         closeCatMenu(); closeIconPop();
-        activeDpField = field;
-        var base = parseDate(field === 'target' ? targetDateVal : startDateVal) || new Date();
+        var base = parseDate(targetDateVal) || new Date();
         dpViewYear = base.getFullYear(); dpViewMonth = base.getMonth();
         renderDpGrid();
         var pop = $('dpPop'); pop.hidden = false;
-        $('btnInpTarget').classList.toggle('open', field === 'target');
-        $('btnInpStart').classList.toggle('open', field === 'start');
+        $('btnInpTarget').classList.add('open');
         var r = btn.getBoundingClientRect();
         var top = r.bottom + 6; if (top + 290 > window.innerHeight) top = Math.max(8, r.top - 296);
         pop.style.top = top + 'px';
@@ -1499,10 +1571,16 @@
         selectedIcon = ev ? ev.icon : '⏳'; $('btnPickIcon').textContent = selectedIcon;
         selectedCat = ev ? ev.category : '考试'; renderCatMenu();
         targetDateVal = ev ? ev.targetDate : addDays(60); $('lblInpTarget').textContent = targetDateVal;
-        startDateVal = ev ? ev.startDate : addDays(0); $('lblInpStart').textContent = startDateVal;
         selectedRepeat = ev ? ev.repeat : 'none';
         $('inpHours').value = ev ? String(ev.dailyHours) : '3';
-        selectedAccent = ev ? ev.accent : 'sky';
+        var initDiff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        if (ev) {
+          selectedAccent = ev.accent;
+          accentManual = ev.accent !== defaultAccentForDiff(initDiff);
+        } else {
+          accentManual = false;
+          selectedAccent = defaultAccentForDiff(initDiff);
+        }
         selectedBgImage = ev ? ev.bgImage : '';
         selectedBgDim = ev ? ev.bgDim : 0.46; $('inpBgDim').value = String(selectedBgDim);
         selectedSpan = ev ? ev.span : 6;
@@ -1525,25 +1603,28 @@
         $('inpCatBtn').classList.toggle('open', willOpen);
         $('inpCatBtn').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       });
-      $('btnInpTarget').addEventListener('click', function (e) { e.stopPropagation(); openDp('target', $('btnInpTarget')); });
-      $('btnInpStart').addEventListener('click', function (e) { e.stopPropagation(); openDp('start', $('btnInpStart')); });
+      $('btnInpTarget').addEventListener('click', function (e) { e.stopPropagation(); openDp($('btnInpTarget')); });
       $('dpPrev').addEventListener('click', function (e) { e.stopPropagation(); dpViewMonth -= 1; if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear -= 1; } renderDpGrid(); });
       $('dpNext').addEventListener('click', function (e) { e.stopPropagation(); dpViewMonth += 1; if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear += 1; } renderDpGrid(); });
       $('dpClear').addEventListener('click', function (e) {
         e.stopPropagation();
-        if (activeDpField === 'target') { targetDateVal = ''; $('lblInpTarget').textContent = '选择日期'; }
-        else if (activeDpField === 'start') { startDateVal = ''; $('lblInpStart').textContent = '选择日期'; }
+        targetDateVal = ''; $('lblInpTarget').textContent = '选择日期';
         closeDp();
       });
       $('dpToday').addEventListener('click', function (e) {
         e.stopPropagation();
         var t = addDays(0);
-        if (activeDpField === 'target') { targetDateVal = t; $('lblInpTarget').textContent = t; }
-        else if (activeDpField === 'start') { startDateVal = t; $('lblInpStart').textContent = t; }
+        targetDateVal = t; $('lblInpTarget').textContent = t;
+        maybeAutoAccent();
         renderPreview(); closeDp();
       });
       $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
-        b.addEventListener('click', function () { selectedRepeat = b.getAttribute('data-repeat') || 'none'; syncModalSegs(); renderPreview(); });
+        b.addEventListener('click', function () {
+          selectedRepeat = b.getAttribute('data-repeat') || 'none';
+          syncModalSegs();
+          maybeAutoAccent();
+          renderPreview();
+        });
       });
       $('spanSeg').querySelectorAll('[data-span]').forEach(function (b) {
         b.addEventListener('click', function () { selectedSpan = Number(b.getAttribute('data-span')) || 6; syncModalSegs(); });
@@ -1582,10 +1663,11 @@
           selectedCat = p.cat; $('inpCatLabel').textContent = p.cat;
           $('inpTitle').value = p.title; $('inpQuote').value = p.quote || '';
           targetDateVal = addDays(p.offset); $('lblInpTarget').textContent = targetDateVal;
-          startDateVal = p.offset < 0 ? addDays(p.offset) : addDays(0); $('lblInpStart').textContent = startDateVal;
           selectedRepeat = p.repeat || 'none';
           $('inpHours').value = String(p.hours);
-          selectedAccent = p.accent || 'sky'; selectedBgImage = '';
+          accentManual = false;
+          selectedAccent = defaultAccentForDiff(diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat })));
+          selectedBgImage = '';
           selectedSpan = p.span; selectedRows = p.rows;
           pendingPresetMs = p.ms.slice();
           syncModalSegs(); renderAccentSwatches(); renderPreview();
@@ -1603,7 +1685,6 @@
           icon: selectedIcon || '⏳',
           category: selectedCat || '目标',
           targetDate: targetDateVal,
-          startDate: startDateVal || addDays(0),
           repeat: selectedRepeat,
           dailyHours: Number($('inpHours').value) || 0,
           accent: selectedAccent,
@@ -1631,7 +1712,7 @@
       document.addEventListener('click', function (e) {
         if (!$('inpCatMenu').hidden && !$('inpCatWrap').contains(e.target)) closeCatMenu();
         if (!$('iconPop').hidden && !$('iconPop').contains(e.target) && !$('btnPickIcon').contains(e.target)) closeIconPop();
-        if (!$('dpPop').hidden && !$('dpPop').contains(e.target) && !$('btnInpTarget').contains(e.target) && !$('btnInpStart').contains(e.target)) closeDp();
+        if (!$('dpPop').hidden && !$('dpPop').contains(e.target) && !$('btnInpTarget').contains(e.target)) closeDp();
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {

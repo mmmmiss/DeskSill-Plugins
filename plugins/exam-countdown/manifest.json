@@ -1,8 +1,8 @@
 {
   "id": "exam-countdown",
   "name": "考试与目标倒数日",
-  "version": "2.2.0",
-  "description": "Days Matter 风格纯白 Bento 倒数日，支持丝滑拖拽排序、置顶交换、重复周期、图标选择、自定义分类与照片背景。",
+  "version": "2.3.0",
+  "description": "Days Matter 风格纯白 Bento 倒数日，单日期自动区分「还有/已经」蓝黄两类，支持丝滑拖拽排序、置顶交换、图标选择、自定义分类与照片背景。",
   "author": "DeskSill Official",
   "icon": "⏳",
   "entry": "index.html",

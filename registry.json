@@ -34,8 +34,8 @@
     {
       "id": "exam-countdown",
       "name": "考试与目标倒数日",
-      "version": "2.2.0",
-      "description": "Days Matter 风格纯白 Bento 倒数日，支持丝滑拖拽排序、置顶交换、重复周期、图标选择、自定义分类与照片背景。",
+      "version": "2.3.0",
+      "description": "Days Matter 风格纯白 Bento 倒数日，单日期自动区分「还有/已经」蓝黄两类，支持丝滑拖拽排序、置顶交换、图标选择、自定义分类与照片背景。",
       "author": "DeskSill Official",
       "icon": "⏳",
       "widget": {
@@ -52,8 +52,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "aa6d431b7594092657c66880a2198cba74f9b562f0d6866953b11b31b7841932",
-      "sizeBytes": 20442
+      "sha256": "a258167cc3552a2e452be761f434a0dbae956ea99cc58bc931b4a4475ce4bdc9",
+      "sizeBytes": 20934
     },
     {
       "id": "quick-scratchpad",
