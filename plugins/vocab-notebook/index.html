@@ -443,7 +443,7 @@
         <div class="wb-select" id="selBookWrap">
           <button type="button" class="wb-select-trigger" id="selBookBtn" aria-haspopup="listbox" aria-expanded="false">
             <span id="selBookLabel">全部词书</span>
-            <span style="font-size:10px;opacity:.65;">▾</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.65;flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="wb-select-menu" id="selBookMenu" role="listbox" hidden></div>
         </div>
@@ -524,7 +524,7 @@
         <div class="wb-select" id="selFilterWrap">
           <button type="button" class="wb-select-trigger" id="selFilterBtn" aria-haspopup="listbox" aria-expanded="false">
             <span id="selFilterLabel">全部状态</span>
-            <span style="font-size:10px;opacity:.65;">▾</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.65;flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="wb-select-menu" id="selFilterMenu" role="listbox" hidden>
             <button type="button" class="wb-select-opt active" data-val="all" role="option"><span>全部状态</span><span class="opt-chk">✓</span></button>
@@ -828,10 +828,16 @@
       var renamingBookId = null;
       var widgetIdx = 0;
       var widgetReveal = false;
+      var widgetRandomEntry = null;
       var undoFn = null;
       var undoTimer = null;
       var searchTimer = null;
       var activeAudio = null;
+      var speakSeq = 0;
+
+      function invalidateShuffleCache() {
+        shuffleCache = { key: '', items: null };
+      }
 
       var SPK_SVG = '<svg class="ico-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 
@@ -944,6 +950,7 @@
 
       // Audio: real Youdao US/UK human pronunciation with seamless offline TTS fallback
       function stopSpeak() {
+        speakSeq += 1;
         if (activeAudio) {
           try { activeAudio.pause(); activeAudio.src = ''; } catch (e) {}
           activeAudio = null;
@@ -971,6 +978,7 @@
         if (!w) return;
         if (isAuto && !hasUserInteracted) return;
         stopSpeak();
+        var seq = speakSeq;
         if (w.length <= 42 && navigator.onLine !== false) {
           try {
             var type = meta.voiceLang === 'en-GB' ? '1' : '2';
@@ -982,7 +990,8 @@
               if (fellBack) return;
               fellBack = true;
               if (activeAudio === audio) activeAudio = null;
-              if (!isAuto) speakTTS(w);
+              if (seq !== speakSeq) return;
+              if (!isAuto || hasUserInteracted) speakTTS(w);
             };
             audio.addEventListener('error', fallback, { once: true });
             var p = audio.play();
@@ -1268,7 +1277,7 @@
         var wasNew = isNew(prev);
 
         meta.reviewedToday += 1;
-        if (wasNew && meta.newLearnedToday.indexOf(key) < 0) {
+        if (wasNew && rate !== 'master' && meta.newLearnedToday.indexOf(key) < 0) {
           meta.newLearnedToday.push(key);
         }
 
@@ -1380,17 +1389,17 @@
         for (var i = 0; i < urls.length; i++) {
           if (onStatus) onStatus('正在拉取词书 ' + (i + 1) + '/' + urls.length + '…');
           var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
           try {
             var res = await fetch(urls[i], ctrl ? { signal: ctrl.signal } : undefined);
-            if (timer) clearTimeout(timer);
             if (res.ok) {
               return await res.text();
             }
             lastErr = 'HTTP ' + res.status;
           } catch (err) {
-            if (timer) clearTimeout(timer);
             lastErr = err && err.message ? err.message : '连接超时';
+          } finally {
+            if (timer) clearTimeout(timer);
           }
         }
         throw new Error(lastErr);
@@ -1453,13 +1462,17 @@
           var parts;
           if (line.indexOf('\t') >= 0) parts = line.split('\t').map(function (p) { return p.trim(); });
           else if (line.indexOf('|') >= 0) parts = line.split('|').map(function (p) { return p.trim(); });
-          else if (line.indexOf(',') >= 0 && (line[0] === '"' || /^word\s*,/i.test(line) || line.split(',').length >= 2)) {
+          else if (line.indexOf('：') >= 0) {
+            var ci1 = line.indexOf('：');
+            parts = [line.slice(0, ci1).trim(), line.slice(ci1 + 1).trim()];
+          } else if (line.indexOf(':') >= 0 && line[0] !== '"' && !/^word\s*,/i.test(line)) {
+            var ci2 = line.indexOf(':');
+            parts = [line.slice(0, ci2).trim(), line.slice(ci2 + 1).trim()];
+          } else if (line.indexOf(',') >= 0 && (line[0] === '"' || /^word\s*,/i.test(line) || line.split(',').length >= 2)) {
             parts = parseCsvLine(line);
-          } else if (line.indexOf('：') >= 0) parts = line.split('：').map(function (p) { return p.trim(); });
-          else if (line.indexOf(':') >= 0) parts = line.split(':').map(function (p) { return p.trim(); });
-          else continue;
+          } else continue;
 
-          parts = parts.filter(function (p, idx) { return idx === 0 ? !!p : true; });
+          if (!parts.length || !parts[0]) continue;
           if (parts.length < 2) continue;
           if (i === 0 && /^word$/i.test(parts[0]) && /^(phonetic|meaning|trans)/i.test(parts[1])) continue;
 
@@ -1591,9 +1604,16 @@
         renderWidget(summary, scoped);
       }
 
+      var bookMenuDirty = true;
+
       function renderBookDropdown() {
         var activeBook = books.find(function (b) { return b.id === meta.activeBookId; });
         $('selBookLabel').textContent = activeBook ? activeBook.name : '全部词书';
+        bookMenuDirty = true;
+      }
+
+      function buildBookMenuOptions() {
+        bookMenuDirty = false;
         var menu = $('selBookMenu');
         var totalAll = getAllUniqueEntries().length;
         var html = '<button type="button" class="wb-select-opt ' + (meta.activeBookId === 'all' ? 'active' : '') + '" data-bid="all" role="option">' +
@@ -1836,7 +1856,7 @@
               '<div class="row-tight" style="justify-content:center;">' +
                 (phon ? '<span class="quiz-phon">' + esc(phon) + '</span>' : '') +
                 '<button type="button" class="btn btn-sm" id="qzSpeak">' + SPK_SVG + '<span>听发音</span></button>' +
-                '<button type="button" class="btn btn-sm btn-ghost" id="btnSpellHint">提示字母</button>' +
+                (!spellResult ? '<button type="button" class="btn btn-sm btn-ghost" id="btnSpellHint">提示字母</button>' : '') +
               '</div>';
 
           var feedbackHtml = '';
@@ -1933,6 +1953,8 @@
             }
           });
           setTimeout(function () {
+            if (document.querySelector('.modal-mask:not([hidden])')) return;
+            if (document.documentElement.dataset.desksillMode === 'widget') return;
             if (inp && document.activeElement !== inp) {
               inp.focus();
               try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
@@ -2054,11 +2076,20 @@
             var w = b.getAttribute('data-unknow');
             var k = w.toLowerCase();
             var prev = progress[k] ? Object.assign({}, progress[k]) : null;
+            var hadNewQuota = meta.newLearnedToday.indexOf(k) >= 0;
             delete progress[k];
+            if (hadNewQuota) {
+              meta.newLearnedToday = meta.newLearnedToday.filter(function (x) { return x !== k; });
+              saveMeta();
+            }
             saveProgress();
             render();
             showUndo('已将「' + w + '」恢复学习', function () {
               if (prev) progress[k] = prev;
+              if (hadNewQuota && meta.newLearnedToday.indexOf(k) < 0) {
+                meta.newLearnedToday.push(k);
+                saveMeta();
+              }
               saveProgress(); render();
             });
           });
@@ -2082,10 +2113,12 @@
             var removed = list.splice(idx, 1)[0];
             var bk = books.find(function (x) { return x.id === bid; });
             if (bk) bk.count = list.length;
+            invalidateShuffleCache();
             saveBookWords(bid); saveBooksMeta(); render();
             showUndo('已删除「' + removed.w + '」', function () {
               list.splice(Math.min(idx, list.length), 0, removed);
               if (bk) bk.count = list.length;
+              invalidateShuffleCache();
               saveBookWords(bid); saveBooksMeta(); render();
             });
           });
@@ -2097,7 +2130,7 @@
         $('myBooksSummary').textContent = '共 ' + books.length + ' 本词书 · 去重总计 ' + getAllUniqueEntries().length + ' 词';
         var myEl = $('myBooksGrid');
         if (!books.length) {
-          myEl.innerHTML = '<div class="muted">暂无词书，从下方开源词书库一键导入</div>';
+          myEl.innerHTML = '<div class="muted">暂无词书</div>';
         } else {
           myEl.innerHTML = books.map(function (b) {
             var arr = bookWordsMap[b.id] || [];
@@ -2154,11 +2187,13 @@
               delete bookWordsMap[bid];
               if (meta.activeBookId === bid) meta.activeBookId = books.length ? books[0].id : 'all';
               quizActive = null;
+              invalidateShuffleCache();
               api.storage.remove('v2_book_' + bid);
               saveBooksMeta(); saveMeta(); render();
               showUndo('已移除词书「' + removedBook.name + '」', function () {
                 books.splice(Math.min(idx, books.length), 0, removedBook);
                 bookWordsMap[bid] = removedWords;
+                invalidateShuffleCache();
                 saveBookWords(bid); saveBooksMeta(); render();
               });
             });
@@ -2206,6 +2241,7 @@
       }
 
       async function importCatalogBook(item) {
+        var wasEmptyBooks = books.length === 0;
         downloadingIds[item.id] = '拉取中…';
         render();
         try {
@@ -2215,8 +2251,11 @@
           });
           var parsed = parseUniversalImport(rawText);
           delete downloadingIds[item.id];
+          invalidateShuffleCache();
           var res = await createOrMergeBook(item.name, parsed, 'github', item.id);
-          activeTab = 'quiz';
+          if (wasEmptyBooks || activeTab === 'quiz') {
+            activeTab = 'quiz';
+          }
           render();
           api.toast('已导入「' + item.name + '」' + res.added + ' 词', 'success');
         } catch (err) {
@@ -2238,30 +2277,32 @@
         $('wwBook').textContent = activeBook ? activeBook.name : '全部词书';
 
         if (!queue.length) {
-          $('wwWord').textContent = summary.total ? '今日已达成 🎉' : '暂无词书';
-          $('wwPhon').textContent = '';
-          $('wwMean').textContent = summary.unlearnedCount > 0 ? ('还有 ' + summary.unlearnedCount + ' 个未学新词') : '打开完整页导入更多词书';
-          $('wwEx').textContent = '';
+          $('wwWord').textContent = widgetRandomEntry ? widgetRandomEntry.w : (summary.total ? '今日已达成 🎉' : '暂无词书');
+          $('wwPhon').textContent = widgetRandomEntry ? getPhonetic(widgetRandomEntry) : '';
+          $('wwMean').textContent = widgetRandomEntry
+            ? (widgetReveal ? widgetRandomEntry.m : '点击查看释义…')
+            : (summary.unlearnedCount > 0 ? ('还有 ' + summary.unlearnedCount + ' 个未学新词') : '暂无待学词书');
+          $('wwEx').textContent = widgetRandomEntry && widgetReveal && widgetRandomEntry.e ? widgetRandomEntry.e : '';
           $('wwFoot').innerHTML = summary.unlearnedCount > 0
             ? '<button class="btn btn-sm btn-primary" id="wwBonus" type="button" style="grid-column:span 2;">再来一组 +10 词</button>'
             : '<button class="btn btn-sm" id="wwReviewAny" type="button" style="grid-column:span 2;">随机看一个词</button>';
           var bBtn = $('wwBonus');
           if (bBtn) bBtn.addEventListener('click', function () {
             hasUserInteracted = true;
+            widgetRandomEntry = null;
             meta.bonusToday += 10;
             saveMeta(); render();
           });
           var rBtn = $('wwReviewAny');
           if (rBtn) rBtn.addEventListener('click', function () {
             if (!scoped.length) return;
-            var item = scoped[Math.floor(Math.random() * scoped.length)];
-            $('wwWord').textContent = item.w;
-            $('wwPhon').textContent = getPhonetic(item);
-            $('wwMean').textContent = item.m;
-            $('wwEx').textContent = item.e || '';
+            widgetRandomEntry = scoped[Math.floor(Math.random() * scoped.length)];
+            widgetReveal = true;
+            renderWidget(summary, scoped);
           });
           return;
         }
+        widgetRandomEntry = null;
 
         // Restore 2-button footer if needed
         if (!$('wwAgain')) {
@@ -2284,7 +2325,11 @@
         if (aBtn) aBtn.addEventListener('click', function () {
           var s = computeScopeSummary(getScopedEntries());
           var q = s.due.concat(s.todayNew);
-          if (q.length) rateWord(q[widgetIdx % q.length], 'again');
+          if (q.length) {
+            var cur = q[widgetIdx % q.length];
+            if (q.length > 1) widgetIdx = (widgetIdx + 1) % q.length;
+            rateWord(cur, 'again');
+          }
         });
         if (kBtn) kBtn.addEventListener('click', function () {
           var s = computeScopeSummary(getScopedEntries());
@@ -2343,6 +2388,7 @@
         e.stopPropagation();
         var willOpen = $('selBookMenu').hidden;
         closeAllMenus();
+        if (willOpen && bookMenuDirty) buildBookMenuOptions();
         $('selBookMenu').hidden = !willOpen;
         $('selBookBtn').classList.toggle('open', willOpen);
         $('selBookBtn').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
@@ -2495,6 +2541,13 @@
           var oldList = bookWordsMap[editingRef.bookId] || [];
           var oldIdx = oldList.findIndex(function (x) { return x.w.toLowerCase() === editingRef.wordKey; });
           var oldItem = oldIdx >= 0 ? oldList[oldIdx] : null;
+          var newKey = wText.toLowerCase();
+          if (editingRef.bookId !== targetBook.id && targetList.some(function (x) { return x.w.toLowerCase() === newKey; })) {
+            api.toast('目标词书中已存在此单词', 'error'); return;
+          }
+          if (editingRef.bookId === targetBook.id && newKey !== editingRef.wordKey && targetList.some(function (x) { return x.w.toLowerCase() === newKey; })) {
+            api.toast('该词书中已存在此单词', 'error'); return;
+          }
           var updated = {
             w: wText,
             us: meta.voiceLang === 'en-GB' ? ((oldItem && oldItem.us) || phon) : phon,
@@ -2510,7 +2563,13 @@
             if (oldBook) { oldBook.count = oldList.length; await saveBookWords(oldBook.id); }
             targetList.unshift(updated);
           }
+          if (newKey !== editingRef.wordKey && progress[editingRef.wordKey]) {
+            if (!progress[newKey]) progress[newKey] = progress[editingRef.wordKey];
+            delete progress[editingRef.wordKey];
+            await saveProgress();
+          }
           targetBook.count = targetList.length;
+          invalidateShuffleCache();
           await Promise.all([saveBookWords(targetBook.id), saveBooksMeta()]);
           api.toast('已更新单词', 'success');
         } else {
@@ -2520,6 +2579,7 @@
           targetList.unshift({ w: wText, us: phon, uk: phon, m: mText, e: ex });
           targetBook.count = targetList.length;
           meta.activeBookId = targetBook.id;
+          invalidateShuffleCache();
           await Promise.all([saveBookWords(targetBook.id), saveBooksMeta(), saveMeta()]);
           api.toast('已添加生词', 'success');
         }
@@ -2533,6 +2593,7 @@
         var bk = books.find(function (b) { return b.id === renamingBookId; });
         if (bk) {
           bk.name = newName;
+          invalidateShuffleCache();
           saveBooksMeta();
           render();
           api.toast('已重命名词书', 'success');
@@ -2561,7 +2622,9 @@
         var url = $('inpGhUrl').value.trim();
         if (!url || !/^https?:\/\//i.test(url)) { api.toast('请输入有效的 http/https 链接', 'error'); return; }
         var fileName = url.split('/').pop().split('?')[0].replace(/\.(json|csv|tsv|txt)$/i, '') || '外部词书';
-        var bookName = $('inpGhBookName').value.trim() || decodeURIComponent(fileName);
+        var decodedFileName = fileName;
+        try { decodedFileName = decodeURIComponent(fileName); } catch (e) {}
+        var bookName = $('inpGhBookName').value.trim() || decodedFileName;
         var btn = $('btnFetchUrl');
         btn.disabled = true;
         btn.textContent = '拉取中…';
@@ -2715,12 +2778,37 @@
                   addedBooks += 1;
                 }
               }
-              if (data.progress && typeof data.progress === 'object') {
+              if (data.progress && typeof data.progress === 'object' && !Array.isArray(data.progress)) {
                 Object.keys(data.progress).forEach(function (k) {
-                  if (!progress[k]) progress[k] = data.progress[k];
+                  var p = data.progress[k];
+                  if (!progress[k] && p && typeof p === 'object') {
+                    progress[k] = {
+                      s: Number.isFinite(Number(p.s)) ? Number(p.s) : 0,
+                      d: Number.isFinite(Number(p.d)) ? Number(p.d) : 0,
+                      wc: Math.max(0, Number(p.wc) || 0),
+                      rc: Math.max(0, Number(p.rc) || 0),
+                      k: !!p.k
+                    };
+                  }
                 });
                 await saveProgress();
               }
+              if (data.meta && typeof data.meta === 'object') {
+                if (Number.isFinite(Number(data.meta.dailyGoal))) {
+                  meta.dailyGoal = Math.max(5, Math.min(300, Number(data.meta.dailyGoal)));
+                }
+                if (data.meta.voiceLang === 'en-GB' || data.meta.voiceLang === 'en-US') {
+                  meta.voiceLang = data.meta.voiceLang;
+                }
+                if (data.meta.studyOrder === 'original' || data.meta.studyOrder === 'shuffle') {
+                  meta.studyOrder = data.meta.studyOrder;
+                }
+                if (typeof data.meta.autoSpeak === 'boolean') {
+                  meta.autoSpeak = data.meta.autoSpeak;
+                }
+                await saveMeta();
+              }
+              invalidateShuffleCache();
               api.toast('已恢复 ' + addedBooks + ' 本词书与进度', 'success');
             } else {
               var parsed = parseUniversalImport(String(reader.result || ''));
@@ -2749,6 +2837,7 @@
         var s = computeScopeSummary(getScopedEntries());
         var q = s.due.concat(s.todayNew);
         if (q.length) speak(q[widgetIdx % q.length].w, false);
+        else if (widgetRandomEntry) speak(widgetRandomEntry.w, false);
       });
       $('wwNext').addEventListener('click', function () {
         hasUserInteracted = true;
@@ -2779,6 +2868,9 @@
           document.querySelectorAll('.modal-mask').forEach(function (m) { m.hidden = true; });
           return;
         }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.documentElement.dataset.desksillMode === 'widget') return;
+        if (document.querySelector('.modal-mask:not([hidden])')) return;
         var tag = (e.target && e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea') return;
         if (activeTab !== 'quiz' || !quizActive) return;

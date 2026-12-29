@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>桌面便签</title>
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
@@ -400,7 +401,8 @@
       flex: 1; width: 100%; border: 0; background: transparent; resize: none;
       font-size: 12px; line-height: 1.5; color: var(--text-secondary, #4b5563);
     }
-    .w-chk-list { display: flex; flex-direction: column; gap: 4px; }
+    .w-chk-list { display: flex; flex-direction: column; gap: 7px; }
+    .w-chk-list .check-row { padding: 1px 0; min-height: 20px; }
     .w-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; }
     .img-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .img-thumb-wrap {
@@ -417,7 +419,7 @@
     }
     .img-thumb-wrap:hover .img-rm { opacity: 1; }
     .lightbox-mask {
-      position: fixed; inset: 0; z-index: 95; background: rgba(10, 14, 24, .78);
+      position: fixed; inset: 0; z-index: 220; background: rgba(10, 14, 24, .78);
       backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
       padding: 24px; cursor: zoom-out;
     }
@@ -448,7 +450,7 @@
     <div class="full-only capture-card" id="captureCard">
       <input class="capture-title" id="capTitle" placeholder="标题" maxlength="40" hidden />
       <div class="capture-top">
-        <textarea class="capture-body" id="capBody" rows="1" placeholder="随手记一条灵感，支持 Ctrl+V 粘贴截图…"></textarea>
+        <textarea class="capture-body" id="capBody" rows="1" placeholder="随手记一条灵感…"></textarea>
         <button class="btn btn-xs" id="capImgBtn" type="button" title="添加图片">🖼 图片</button>
         <input id="capImgFile" type="file" accept="image/*" multiple hidden />
         <button class="btn btn-xs" id="capQuickMode" type="button" title="切换清单模式">☑ 清单</button>
@@ -543,12 +545,39 @@
       var api = {
         storage: {
           get: function (k, d) { return host && host.storage ? host.storage.get(k, d) : Promise.resolve(k in mem ? mem[k] : d); },
-          set: function (k, v) { return host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true)); }
+          set: function (k, v) { return host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true)); },
+          remove: function (k) {
+            if (host && host.storage) {
+              if (typeof host.storage.remove === 'function') return host.storage.remove(k);
+              return host.storage.set(k, '');
+            }
+            delete mem[k];
+            return Promise.resolve(true);
+          }
         },
         toast: function (m, kind) { return host && host.toast ? host.toast(m, kind || 'info').catch(function () {}) : Promise.resolve(); },
         createTodo: function (t) { return host && host.todos && host.todos.create ? host.todos.create(t) : Promise.reject(new Error('当前环境不支持写入待办')); },
         createNote: function (n) { return host && host.notes && host.notes.create ? host.notes.create(n) : Promise.reject(new Error('当前环境不支持写入笔记')); }
       };
+      var DATA_IMG_RE = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+      var IMG_ID_RE = /^img_[A-Za-z0-9_-]{4,64}$/;
+      var MAX_IMG_LEN = 2 * 1024 * 1024;
+      var imgCache = Object.create(null);
+      var persistedImgs = Object.create(null);
+      function sanitizeDataImage(s) {
+        return typeof s === 'string' && s.length <= MAX_IMG_LEN && DATA_IMG_RE.test(s) ? s : '';
+      }
+      function registerImageData(dataUrl) {
+        var clean = sanitizeDataImage(dataUrl);
+        if (!clean) return '';
+        var id = uid('img');
+        imgCache[id] = clean;
+        return id;
+      }
+      function getNoteImages(n) {
+        if (!n || !Array.isArray(n.imageIds)) return [];
+        return n.imageIds.map(function (id) { return imgCache[id]; }).filter(Boolean);
+      }
 
       var TINTS = [
         { id: 'plain', label: '纯白', hex: '#ffffff' },
@@ -603,17 +632,30 @@
         return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
       function normalizeNote(n) {
+        if (!n || typeof n !== 'object' || Array.isArray(n)) return null;
         var tint = TINTS.some(function (t) { return t.id === n.tint; }) ? n.tint : 'plain';
         var span = Number(n.span);
         if (span !== 4 && span !== 6 && span !== 12) span = 4;
-        var imgs = Array.isArray(n.images)
-          ? n.images.filter(function (s) { return typeof s === 'string' && s.indexOf('data:image/') === 0; }).slice(0, 4)
-          : [];
+        var imageIds = [];
+        if (Array.isArray(n.imageIds)) {
+          n.imageIds.forEach(function (id) {
+            if (typeof id === 'string' && IMG_ID_RE.test(id) && imageIds.indexOf(id) === -1 && imageIds.length < 4) {
+              imageIds.push(id);
+            }
+          });
+        }
+        if (Array.isArray(n.images)) {
+          n.images.forEach(function (src) {
+            if (imageIds.length >= 4) return;
+            var id = registerImageData(src);
+            if (id) imageIds.push(id);
+          });
+        }
         return {
           id: String(n.id || uid('n')),
           title: String(n.title != null ? n.title : ''),
           content: String(n.content || ''),
-          images: imgs,
+          imageIds: imageIds,
           tint: tint,
           pinned: !!n.pinned,
           archived: !!n.archived,
@@ -636,12 +678,15 @@
             img.onerror = function () { reject(new Error('图片解码失败')); };
             img.onload = function () {
               var maxSide = 960;
-              var scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+              var maxDim = Math.max(img.width || 1, img.height || 1);
+              var scale = maxDim > maxSide ? maxSide / maxDim : 1;
               var canvas = document.createElement('canvas');
               canvas.width = Math.max(1, Math.round(img.width * scale));
               canvas.height = Math.max(1, Math.round(img.height * scale));
               canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.78));
+              var out = sanitizeDataImage(canvas.toDataURL('image/jpeg', 0.78));
+              if (!out) { reject(new Error('图片过大')); return; }
+              resolve(out);
             };
             img.src = String(reader.result || '');
           };
@@ -649,14 +694,18 @@
         });
       }
       function openLightbox(src) {
-        $('imgLightboxEl').src = src;
+        var clean = sanitizeDataImage(src);
+        if (!clean) return;
+        $('imgLightboxEl').src = clean;
         $('imgLightbox').hidden = false;
       }
       function renderImgStripHtml(imgs, scope, noteId) {
         if (!imgs || !imgs.length) return '';
         return imgs.map(function (src, idx) {
+          var clean = sanitizeDataImage(src);
+          if (!clean) return '';
           return '<div class="img-thumb-wrap">' +
-            '<img class="img-thumb" src="' + src + '" data-preview-src="1" alt="" />' +
+            '<img class="img-thumb" src="' + esc(clean) + '" data-preview-src="1" alt="" />' +
             '<button type="button" class="img-rm" data-img-rm-scope="' + scope + '" data-img-rm-id="' + esc(noteId || '') + '" data-img-rm-idx="' + idx + '" title="移除">×</button>' +
           '</div>';
         }).join('');
@@ -689,6 +738,22 @@
         }
         if (added > 0) onDone(added);
       }
+      async function appendFilesToNote(files, note, onDone) {
+        if (!Array.isArray(note.imageIds)) note.imageIds = [];
+        var added = 0;
+        for (var i = 0; i < files.length; i++) {
+          if (note.imageIds.length >= 4) { api.toast('单条便签最多附带 4 张图片', 'info'); break; }
+          try {
+            var url = await compressImageFile(files[i]);
+            var id = registerImageData(url);
+            if (id) {
+              note.imageIds.push(id);
+              added += 1;
+            }
+          } catch (_) {}
+        }
+        if (added > 0) onDone(added);
+      }
       function extractClipboardImages(e) {
         var dt = e.clipboardData;
         if (!dt || !dt.items) return [];
@@ -706,9 +771,10 @@
         var lines = String(content || '').split(/\r?\n/);
         var rows = [];
         lines.forEach(function (ln, idx) {
-          var m = ln.match(/^\s*(?:-\s*\[([ xX])\]\s*)?(.*)$/);
-          var checked = !!(m && m[1] && m[1].toLowerCase() === 'x');
-          var txt = m ? m[2] : ln;
+          var m = ln.match(/^\s*(?:[-*]\s*\[([ xX])\]\s*|\[([ xX])\]\s*|[-*]\s+)?(.*)$/);
+          var stateChar = m ? (m[1] || m[2] || '') : '';
+          var checked = stateChar.toLowerCase() === 'x';
+          var txt = m ? m[3] : ln;
           if (txt.trim()) rows.push({ idx: idx, checked: checked, text: txt });
         });
         return { lines: lines, rows: rows };
@@ -717,9 +783,11 @@
       function toggleChecklistLine(n, lineIdx) {
         var lines = String(n.content || '').split(/\r?\n/);
         var ln = lines[lineIdx] || '';
-        var m = ln.match(/^(\s*)(?:-\s*\[([ xX])\]\s*)?(.*)$/);
-        var wasOn = !!(m && m[2] && m[2].toLowerCase() === 'x');
-        lines[lineIdx] = (m ? m[1] : '') + '- [' + (wasOn ? ' ' : 'x') + '] ' + (m ? m[3] : ln);
+        var m = ln.match(/^(\s*)(?:[-*]\s*\[([ xX])\]\s*|\[([ xX])\]\s*|[-*]\s+)?(.*)$/);
+        var stateChar = m ? (m[2] || m[3] || '') : '';
+        var wasOn = stateChar.toLowerCase() === 'x';
+        var body = m ? m[4] : ln;
+        lines[lineIdx] = (m ? m[1] : '') + '- [' + (wasOn ? ' ' : 'x') + '] ' + body;
         n.content = lines.join('\n');
         n.updatedAt = Date.now();
       }
@@ -741,24 +809,53 @@
       function clearDoneChecklistItems(n) {
         var lines = String(n.content || '').split(/\r?\n/);
         var kept = lines.filter(function (ln) {
-          return !/^\s*-\s*\[[xX]\]\s*/.test(ln);
+          return !/^\s*(?:[-*]\s*)?\[[xX]\]\s*/.test(ln);
         });
         n.content = kept.join('\n');
         n.updatedAt = Date.now();
       }
 
+      function persistData(syncImages) {
+        var tasks = [];
+        if (syncImages) {
+          var activeIds = Object.create(null);
+          notes.forEach(function (n) {
+            (n.imageIds || []).forEach(function (id) {
+              activeIds[id] = true;
+              if (!persistedImgs[id] && imgCache[id]) {
+                persistedImgs[id] = true;
+                tasks.push(api.storage.set(id, imgCache[id]).catch(function (err) {
+                  delete persistedImgs[id];
+                  throw err;
+                }));
+              }
+            });
+          });
+          Object.keys(persistedImgs).forEach(function (oldId) {
+            if (!activeIds[oldId]) {
+              delete persistedImgs[oldId];
+              tasks.push(api.storage.remove(oldId));
+            }
+          });
+        }
+        tasks.push(api.storage.set('notes', notes));
+        return Promise.all(tasks).catch(function () {
+          dirty = true;
+          api.toast('保存失败，请重试', 'error');
+        });
+      }
       function scheduleSave() {
         dirty = true;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
           dirty = false;
-          api.storage.set('notes', notes);
+          persistData(false);
         }, 220);
       }
       async function saveNow() {
         clearTimeout(saveTimer);
         dirty = false;
-        await api.storage.set('notes', notes);
+        await persistData(true);
       }
       async function flushSave() { if (dirty) await saveNow(); }
 
@@ -846,7 +943,31 @@
 
       async function load() {
         var saved = await api.storage.get('notes', null);
-        notes = Array.isArray(saved) ? saved.map(normalizeNote) : DEFAULT_NOTES.map(normalizeNote);
+        var needsMigration = false;
+        if (Array.isArray(saved)) {
+          needsMigration = saved.some(function (n) { return n && Array.isArray(n.images) && n.images.length > 0; });
+          notes = saved.map(normalizeNote).filter(Boolean);
+        } else {
+          notes = DEFAULT_NOTES.map(normalizeNote).filter(Boolean);
+        }
+        persistedImgs = Object.create(null);
+        var toLoad = [];
+        notes.forEach(function (n) {
+          (n.imageIds || []).forEach(function (id) {
+            if (!imgCache[id] && toLoad.indexOf(id) === -1) toLoad.push(id);
+          });
+        });
+        await Promise.all(toLoad.map(async function (id) {
+          var raw = sanitizeDataImage(await api.storage.get(id, ''));
+          if (raw) {
+            imgCache[id] = raw;
+            persistedImgs[id] = true;
+          }
+        }));
+        notes.forEach(function (n) {
+          n.imageIds = (n.imageIds || []).filter(function (id) { return !!imgCache[id]; });
+        });
+        if (needsMigration) await saveNow();
         render();
       }
 
@@ -975,8 +1096,7 @@
         if (!list.length) {
           grid.innerHTML = '<div class="empty-state">' +
             '<div style="font-size:28px;">📌</div>' +
-            '<div style="font-size:14.5px;font-weight:750;">' + (activeTab === 'archived' ? '暂无已归档便签' : '这里还没有便签') + '</div>' +
-            '<div class="muted">' + (activeTab === 'archived' ? '归档的便签会保存在这里' : '在顶部输入灵感或点击新建便签开始记录') + '</div>' +
+            '<div style="font-size:14.5px;font-weight:750;">' + (activeTab === 'archived' ? '暂无归档便签' : '暂无便签') + '</div>' +
           '</div>';
           return;
         }
@@ -994,12 +1114,13 @@
             return '<span class="swatch ' + (n.tint === t.id ? 'active' : '') + '" style="background:' + t.hex + '" data-tint-id="' + esc(n.id) + '" data-tint-val="' + t.id + '" title="' + t.label + '"></span>';
           }).join('');
 
-          var hasImgs = !!(n.images && n.images.length);
+          var noteImgs = getNoteImages(n);
+          var hasImgs = noteImgs.length > 0;
           var bodyHtml = n.checklistMode
             ? renderChecklistHtml(n, 'card')
             : '<textarea class="n-body' + (hasImgs ? ' has-imgs' : '') + '" data-body="' + esc(n.id) + '" placeholder="写点什么…">' + esc(n.content) + '</textarea>';
           var imgsHtml = hasImgs
-            ? '<div class="img-strip">' + renderImgStripHtml(n.images, 'card', n.id) + '</div>'
+            ? '<div class="img-strip">' + renderImgStripHtml(noteImgs, 'card', n.id) + '</div>'
             : '';
 
           return '<div class="note-card span-' + n.span + (n.pinned ? ' pinned' : '') + (draggingId === n.id ? ' is-ghost' : '') + '" data-card-id="' + esc(n.id) + '" data-tint="' + esc(n.tint) + '">' +
@@ -1033,6 +1154,14 @@
 
         if (useFlip) playFlip();
         bindCardEvents(grid);
+      }
+
+      function findElByAttr(root, attr, val) {
+        var els = root.querySelectorAll('[' + attr + ']');
+        for (var i = 0; i < els.length; i++) {
+          if (els[i].getAttribute(attr) === val) return els[i];
+        }
+        return null;
       }
 
       function bindChecklistInteractions(root) {
@@ -1081,10 +1210,8 @@
             if (!n || !addChecklistItem(n, inp.value)) return;
             saveNow(); render();
             if (zoomNoteId === n.id) renderZoomModal();
-            var nextSel = scope === 'zoom'
-              ? '#zoomEditorWrap [data-chk-add="' + id + '"]'
-              : '#notesGrid [data-chk-add="' + id + '"]';
-            var nextInp = document.querySelector(nextSel);
+            var nextRoot = scope === 'zoom' ? $('zoomEditorWrap') : $('notesGrid');
+            var nextInp = findElByAttr(nextRoot, 'data-chk-add', id);
             if (nextInp) nextInp.focus();
           });
         });
@@ -1108,8 +1235,7 @@
             e.preventDefault();
             var n = notes.find(function (x) { return x.id === ta.getAttribute('data-body'); });
             if (!n) return;
-            if (!Array.isArray(n.images)) n.images = [];
-            appendFilesToList(imgFiles, n.images, function () {
+            appendFilesToNote(imgFiles, n, function () {
               n.updatedAt = Date.now();
               saveNow(); render();
               api.toast('已粘贴图片', 'success');
@@ -1133,8 +1259,8 @@
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             var n = notes.find(function (x) { return x.id === b.getAttribute('data-img-rm-id'); });
-            if (!n || !Array.isArray(n.images)) return;
-            n.images.splice(Number(b.getAttribute('data-img-rm-idx')), 1);
+            if (!n || !Array.isArray(n.imageIds)) return;
+            n.imageIds.splice(Number(b.getAttribute('data-img-rm-idx')), 1);
             n.updatedAt = Date.now();
             saveNow(); render();
           });
@@ -1233,11 +1359,11 @@
           });
         });
 
-        // Apple-silky pointer drag + FLIP + pin exchange
+        // Apple-silky pointer drag + FLIP + pin adoption
         grid.querySelectorAll('.note-card').forEach(function (card) {
           card.addEventListener('pointerdown', function (e) {
             if (e.button !== 0) return;
-            if (e.target.closest('button, input, textarea, [data-chk-toggle], .swatch')) return;
+            if (e.target.closest('button, input, textarea, [data-chk-toggle], .swatch, .img-thumb')) return;
             var id = card.getAttribute('data-card-id');
             var rect = card.getBoundingClientRect();
             dragSession = {
@@ -1260,6 +1386,13 @@
         if (dragGhost && dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
         dragGhost = null;
       }
+      function finishDrag() {
+        if (!dragSession) return;
+        var wasActive = dragSession.active;
+        dragSession = null;
+        removeGhost();
+        if (wasActive) { saveNow(); renderWidget(); renderFull(false); }
+      }
       window.addEventListener('pointermove', function (e) {
         if (!dragSession) return;
         var dx = e.clientX - dragSession.startX;
@@ -1267,7 +1400,7 @@
         if (!dragSession.active) {
           if (Math.hypot(dx, dy) < 6) return;
           dragSession.active = true;
-          var origin = $('notesGrid').querySelector('[data-card-id="' + dragSession.id + '"]');
+          var origin = findElByAttr($('notesGrid'), 'data-card-id', dragSession.id);
           if (origin) {
             dragGhost = origin.cloneNode(true);
             dragGhost.className = dragGhost.className.replace('is-ghost', '') + ' note-drag-float';
@@ -1306,9 +1439,7 @@
         var moved = curList[fromIdx];
         var target = curList[toIdx];
         if (moved.pinned !== target.pinned) {
-          var tmp = moved.pinned;
           moved.pinned = target.pinned;
-          target.pinned = tmp;
         }
         curList.splice(fromIdx, 1);
         curList.splice(toIdx, 0, moved);
@@ -1318,13 +1449,9 @@
         dragSession.lastSwapTime = now;
         renderFull(true);
       });
-      window.addEventListener('pointerup', function () {
-        if (!dragSession) return;
-        var wasActive = dragSession.active;
-        dragSession = null;
-        removeGhost();
-        if (wasActive) { saveNow(); renderWidget(); renderFull(false); }
-      });
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
+      window.addEventListener('blur', finishDrag);
 
       /* Focus Expand Modal */
       function renderZoomModal() {
@@ -1361,7 +1488,7 @@
           });
         }
         var zStrip = $('zoomImgStrip');
-        var zImgs = Array.isArray(n.images) ? n.images : [];
+        var zImgs = getNoteImages(n);
         zStrip.hidden = !zImgs.length;
         zStrip.innerHTML = renderImgStripHtml(zImgs, 'zoom', n.id);
         zStrip.querySelectorAll('[data-preview-src]').forEach(function (img) {
@@ -1370,7 +1497,8 @@
         zStrip.querySelectorAll('[data-img-rm-scope="zoom"]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
-            n.images.splice(Number(b.getAttribute('data-img-rm-idx')), 1);
+            if (!Array.isArray(n.imageIds)) return;
+            n.imageIds.splice(Number(b.getAttribute('data-img-rm-idx')), 1);
             n.updatedAt = Date.now();
             saveNow(); render(); renderZoomModal();
           });
@@ -1387,10 +1515,41 @@
         var list = orderedList(false);
         var body = $('wBody');
         if (!list.length) {
+          var curEmptyArea = $('wArea');
+          if (curEmptyArea && document.activeElement === curEmptyArea && !curEmptyArea.getAttribute('data-wid')) {
+            return;
+          }
           $('wIdxText').textContent = '0/0';
           $('wPrevBtn').disabled = true; $('wNextBtn').disabled = true;
-          $('wTitleHint').textContent = '暂无便签，上方输入回车秒建';
+          $('wTitleHint').textContent = '暂无便签';
           body.innerHTML = '<textarea class="w-area" id="wArea" placeholder="在此输入灵感或草稿…"></textarea>';
+          var draftNote = null;
+          $('wArea').addEventListener('input', function () {
+            var area = $('wArea');
+            if (!draftNote) {
+              draftNote = normalizeNote({
+                id: uid('n'),
+                title: '今日灵感',
+                content: area.value,
+                tint: 'plain',
+                pinned: false,
+                archived: false,
+                checklistMode: false,
+                span: 4,
+                updatedAt: Date.now()
+              });
+              notes.unshift(draftNote);
+              widgetIdx = 0;
+              area.setAttribute('data-wid', draftNote.id);
+              $('wIdxText').textContent = '1/1';
+              $('wTitleHint').textContent = draftNote.title;
+              renderFull(false);
+            } else {
+              draftNote.content = area.value;
+              draftNote.updatedAt = Date.now();
+            }
+            scheduleSave();
+          });
           return;
         }
         if (widgetIdx >= list.length) widgetIdx = 0;
@@ -1399,7 +1558,8 @@
         $('wIdxText').textContent = (widgetIdx + 1) + '/' + list.length;
         $('wPrevBtn').disabled = list.length <= 1;
         $('wNextBtn').disabled = list.length <= 1;
-        var imgHint = cur.images && cur.images.length ? (' · 🖼 ' + cur.images.length) : '';
+        var imgCount = getNoteImages(cur).length;
+        var imgHint = imgCount ? (' · 🖼 ' + imgCount) : '';
         $('wTitleHint').textContent = (cur.pinned ? '📌 ' : '') + (cur.title || '无标题便签') + imgHint;
         $('wQuickInput').placeholder = cur.checklistMode ? '输入新清单项，回车添加…' : '随手记一句，回车秒存…';
 
@@ -1413,7 +1573,7 @@
                     '<span class="check-text ' + (r.checked ? 'on' : '') + '">' + esc(r.text) + '</span>' +
                   '</div></div>';
                 }).join('')
-              : '<span class="muted" style="font-size:11.5px;">暂无清单项，上方输入回车添加</span>') +
+              : '<span class="muted" style="font-size:11.5px;">暂无清单项</span>') +
           '</div>';
           body.querySelectorAll('[data-wchk]').forEach(function (el) {
             el.addEventListener('click', function () {
@@ -1437,7 +1597,10 @@
         }
       }
 
-      function render() { renderFull(false); renderWidget(); }
+      function render() {
+        if (IS_WIDGET) renderWidget();
+        else renderFull(false);
+      }
 
       /* Quick Capture Actions */
       function expandCapture() {
@@ -1463,7 +1626,7 @@
         var content = raw;
         if (capChecklist && raw) {
           content = raw.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
-            return /^\s*-\s*\[[ xX]\]\s*/.test(l) ? l : ('- [ ] ' + l.trim());
+            return /^\s*-\s*\[[ xX]\]\s*/.test(l) ? l : ('- [ ] ' + l.trim().replace(/^(?:[-*]\s+|\[[ xX]\]\s+)/, ''));
           }).join('\n');
         }
         var n = normalizeNote({
@@ -1525,8 +1688,7 @@
         var files = Array.prototype.slice.call(e.target.files || []);
         var n = notes.find(function (x) { return x.id === zoomNoteId; });
         if (!files.length || !n) return;
-        if (!Array.isArray(n.images)) n.images = [];
-        appendFilesToList(files, n.images, function () {
+        appendFilesToNote(files, n, function () {
           n.updatedAt = Date.now();
           saveNow(); render(); renderZoomModal();
           api.toast('已添加图片', 'success');
@@ -1538,8 +1700,7 @@
         var n = notes.find(function (x) { return x.id === zoomNoteId; });
         if (!imgFiles.length || !n) return;
         e.preventDefault();
-        if (!Array.isArray(n.images)) n.images = [];
-        appendFilesToList(imgFiles, n.images, function () {
+        appendFilesToNote(imgFiles, n, function () {
           n.updatedAt = Date.now();
           saveNow(); render(); renderZoomModal();
           api.toast('已粘贴图片', 'success');
@@ -1565,10 +1726,7 @@
         activeTab = 'active';
         tintFilter = 'all';
         saveNow(); renderWidget(); renderFull(true);
-        var focusSel = isChecklist
-          ? '#notesGrid [data-chk-add="' + n.id + '"]'
-          : '#notesGrid [data-body="' + n.id + '"]';
-        var targetEl = document.querySelector(focusSel);
+        var targetEl = findElByAttr($('notesGrid'), isChecklist ? 'data-chk-add' : 'data-body', n.id);
         if (targetEl) targetEl.focus();
       }
 
@@ -1668,7 +1826,13 @@
 
       /* Backup */
       $('btnExportJson').addEventListener('click', function () {
-        var blob = new Blob([JSON.stringify({ app: 'desksill-scratchpad', version: 3, notes: notes }, null, 2)], { type: 'application/json;charset=utf-8' });
+        var exportNotes = notes.map(function (n) {
+          var copy = Object.assign({}, n);
+          copy.images = getNoteImages(n);
+          delete copy.imageIds;
+          return copy;
+        });
+        var blob = new Blob([JSON.stringify({ app: 'desksill-scratchpad', version: 3, notes: exportNotes }, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'desksill-scratchpad.json';
@@ -1684,12 +1848,21 @@
         r.onload = function () {
           try {
             var data = JSON.parse(String(r.result || '{}'));
-            var inc = Array.isArray(data) ? data : (Array.isArray(data.notes) ? data.notes : []);
+            var inc = Array.isArray(data)
+              ? data
+              : (data && typeof data === 'object' && Array.isArray(data.notes) ? data.notes : null);
+            if (!inc) {
+              api.toast('无效的备份格式', 'error');
+              e.target.value = '';
+              return;
+            }
             var ids = {};
             notes.forEach(function (n) { ids[n.id] = true; });
             var added = 0;
             inc.forEach(function (item) {
+              if (!item || typeof item !== 'object' || Array.isArray(item)) return;
               var nn = normalizeNote(item);
+              if (!nn) return;
               if (ids[nn.id]) nn.id = uid('n');
               ids[nn.id] = true;
               notes.push(nn); added += 1;
@@ -1710,10 +1883,18 @@
         $('undoBar').hidden = true;
       });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !$('modalZoom').hidden) {
-          flushSave(); $('modalZoom').hidden = true; zoomNoteId = null; render();
+        if (e.key === 'Escape') {
+          if (!$('imgLightbox').hidden) {
+            $('imgLightbox').hidden = true;
+          } else if (!$('modalZoom').hidden) {
+            flushSave(); $('modalZoom').hidden = true; zoomNoteId = null; render();
+          }
         }
       });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushSave();
+      });
+      window.addEventListener('pagehide', function () { flushSave(); });
 
       load();
     })();

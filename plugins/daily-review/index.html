@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>每日复盘</title>
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
@@ -350,7 +351,9 @@
     .w-mood.active { background: var(--accent-soft, #f0f9ff); border-color: var(--accent, #0284c7); }
     .w-tabs {
       display: flex; align-items: center; gap: 5px; flex: none;
-      overflow-x: auto; scrollbar-width: none; padding: 1px 0;
+      overflow-x: auto; scrollbar-width: none; padding: 1px 14px 1px 0;
+      -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 90%, transparent 100%);
     }
     .w-tabs::-webkit-scrollbar { display: none; }
     .w-tab {
@@ -385,9 +388,9 @@
     .w-cue.pending .w-cue-dot { background: #f59e0b; }
     .w-cue.done { background: rgba(16, 185, 129, .13); color: #047857; }
     .w-cue.done .w-cue-dot { background: #10b981; }
-    html[data-desksill-theme="dark"] .w-cue.pending { background: rgba(245, 158, 11, .18); color: #fcd34d; }
-    html[data-desksill-theme="dark"] .w-cue.done { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
-    html[data-desksill-theme="dark"] .muted { color: #94a3b8; }
+    html.dark .w-cue.pending { background: rgba(245, 158, 11, .18); color: #fcd34d; }
+    html.dark .w-cue.done { background: rgba(16, 185, 129, .18); color: #6ee7b7; }
+    html.dark .muted { color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -631,20 +634,22 @@
         return s.length > 8 ? s.slice(0, 8) + '…' : s;
       }
 
-      var todayStr = fmtDate(new Date());
+      function getTodayStr() { return fmtDate(new Date()); }
+      var lastSeenToday = getTodayStr();
       var state = {
         version: 3,
         defaultTemplateId: 'three',
         customTemplates: [],
         entries: {}
       };
-      var activeDate = todayStr;
+      var activeDate = lastSeenToday;
       var activeQTab = 0;
       var bottomTab = 'calendar';
       var histQuery = '';
       var histMood = 'all';
       var liveStats = { todayMinutes: 0, weekMinutes: 0, todayCount: 0, streak: 0 };
       var saveTimer = null;
+      var saveSeq = 0;
       var dirty = false;
       var undoFn = null;
       var undoTimer = null;
@@ -713,7 +718,7 @@
           entries: {}
         };
         if (!saved || typeof saved !== 'object') {
-          var yest = addDays(todayStr, -1);
+          var yest = addDays(getTodayStr(), -1);
           next.entries[yest] = {
             templateId: 'three',
             templateName: '睡前三问',
@@ -810,24 +815,51 @@
         undoTimer = setTimeout(function () { undoFn = null; $('undoBar').hidden = true; }, 5000);
       }
 
+      function persistState(seq) {
+        return api.storage.set('state', state).then(function () {
+          if (seq === saveSeq) {
+            dirty = false;
+            $('saveStateText').textContent = '已保存';
+          }
+        }).catch(function () {
+          dirty = true;
+          if (seq === saveSeq) {
+            $('saveStateText').textContent = '保存失败';
+          }
+          api.toast('保存失败，请重试', 'error');
+        });
+      }
       function scheduleSave() {
         dirty = true;
+        saveSeq += 1;
+        var seq = saveSeq;
         $('saveStateText').textContent = '保存中…';
         clearTimeout(saveTimer);
         saveTimer = setTimeout(function () {
-          dirty = false;
-          api.storage.set('state', state).then(function () {
-            $('saveStateText').textContent = '已保存';
-          });
+          persistState(seq);
         }, 260);
       }
-      async function saveNow() {
+      function saveNow() {
         clearTimeout(saveTimer);
-        dirty = false;
-        await api.storage.set('state', state);
-        $('saveStateText').textContent = '已保存';
+        dirty = true;
+        saveSeq += 1;
+        var seq = saveSeq;
+        $('saveStateText').textContent = '保存中…';
+        return persistState(seq);
       }
-      async function flushSave() { if (dirty) await saveNow(); }
+      function flushSave() {
+        if (dirty) return saveNow();
+        return Promise.resolve();
+      }
+      function checkDateRollover() {
+        var nowToday = getTodayStr();
+        if (nowToday !== lastSeenToday) {
+          var wasTrackingToday = activeDate === lastSeenToday;
+          lastSeenToday = nowToday;
+          if (wasTrackingToday) activeDate = nowToday;
+          render();
+        }
+      }
 
       function autoResize(ta) {
         if (!ta) return;
@@ -864,8 +896,25 @@
         var total = cur.items.length || 1;
         $('fullProgress').textContent = entryFilledCount(cur) + ' / ' + total;
         $('wordCountText').textContent = entryWordCount(cur) + ' 字';
-        var tCur = getViewEntry(todayStr);
-        $('wProgress').textContent = entryFilledCount(tCur) + ' / ' + (tCur.items.length || 1);
+        var tCur = getViewEntry(getTodayStr());
+        var wFilled = entryFilledCount(tCur);
+        $('wProgress').textContent = wFilled + ' / ' + (tCur.items.length || 1);
+        var wCue = $('wCue');
+        if (wCue) {
+          var isDone = wFilled > 0;
+          wCue.className = 'w-cue ' + (isDone ? 'done' : 'pending');
+          wCue.innerHTML = '<span class="w-cue-dot"></span><span>' + (isDone ? '已复盘' : '待复盘') + '</span>';
+        }
+        var wTabs = $('wTabs');
+        if (wTabs) {
+          tCur.items.forEach(function (it, i) {
+            var tabEl = wTabs.querySelector('[data-wt="' + i + '"]');
+            if (!tabEl) return;
+            var hasText = String(it.a || '').trim().length > 0;
+            tabEl.classList.toggle('done', hasText);
+            tabEl.textContent = (hasText ? '✓ ' : '') + 'Q' + (i + 1) + ' ' + shortLabel(it.q, i);
+          });
+        }
         renderStats();
       }
 
@@ -916,7 +965,7 @@
         var entry = getViewEntry(dateStr);
         var moodObj = MOODS.find(function (m) { return m.id === entry.mood; });
         var tplTag = entry.templateName || '每日复盘';
-        var metaLine = dateStr === todayStr
+        var metaLine = dateStr === getTodayStr()
           ? '> 模板：' + tplTag + ' · 专注：' + liveStats.todayMinutes + ' 分钟（' + liveStats.todayCount + ' 个番茄） · 连续签到：' + liveStats.streak + ' 天' + (moodObj ? ' · 状态：' + moodObj.emoji + ' ' + moodObj.label : '')
           : '> 日期：' + dateStr + ' · 模板：' + tplTag + (moodObj ? ' · 状态：' + moodObj.emoji + ' ' + moodObj.label : '');
         var body = entry.items.map(function (it, i) {
@@ -927,7 +976,8 @@
 
       function renderFull() {
         renderStats();
-        var isToday = activeDate === todayStr;
+        var today = getTodayStr();
+        var isToday = activeDate === today;
         $('activeDateLabel').textContent = activeDate + (isToday ? ' · 今天' : '');
         $('btnNextDate').disabled = isToday;
         $('btnToday').hidden = isToday;
@@ -997,7 +1047,7 @@
               e.items[idx].q = inp.value;
               e.updatedAt = Date.now();
               scheduleSave();
-              if (activeDate === todayStr) renderWidget();
+              if (activeDate === getTodayStr()) renderWidget();
             }
           });
           inp.addEventListener('keydown', function (ev) {
@@ -1036,7 +1086,7 @@
             }
             scheduleSave();
             updateProgressOnly();
-            if (activeDate === todayStr && idx === activeQTab && document.activeElement !== $('wInput')) {
+            if (activeDate === getTodayStr() && idx === activeQTab && document.activeElement !== $('wInput')) {
               $('wInput').value = ta.value;
             }
           });
@@ -1087,7 +1137,8 @@
         var text = String(item.a || '').trim();
         if (!text) { api.toast('先写下内容再转待办', 'error'); return; }
         var firstLine = text.split(/\r?\n/)[0].replace(/^[-*•\d.\s]+/, '').trim().slice(0, 80);
-        var due = activeDate === todayStr ? addDays(todayStr, 1) : todayStr;
+        var today = getTodayStr();
+        var due = activeDate === today ? addDays(today, 1) : today;
         try {
           await api.todosCreate({
             title: firstLine || text.slice(0, 80),
@@ -1096,7 +1147,7 @@
             priority: 'medium',
             due_date: due
           });
-          api.toast('已加入待办（' + (due === todayStr ? '今天' : '明天') + '）', 'success');
+          api.toast(due === today ? '已加入今日待办' : '已加入明日待办', 'success');
         } catch (err) {
           api.toast('加入待办失败：' + (err && err.message || err), 'error');
         }
@@ -1110,11 +1161,12 @@
         $('histPanel').hidden = bottomTab !== 'history';
 
         if (bottomTab === 'calendar') {
+          var today = getTodayStr();
           var doneDays = 0;
           var moodCounts = Object.create(null);
           var cells = '';
           for (var i = 27; i >= 0; i--) {
-            var dk = addDays(todayStr, -i);
+            var dk = addDays(today, -i);
             var e = state.entries[dk];
             var filled = entryFilledCount(e);
             var total = e && e.items ? e.items.length : 0;
@@ -1166,10 +1218,11 @@
             .sort(function (a, b) { return b.localeCompare(a); })
             .map(function (dk) { return { date: dk, entry: state.entries[dk] }; })
             .filter(function (row) {
-              if (entryFilledCount(row.entry) === 0) return false;
+              if (entryFilledCount(row.entry) === 0 && !row.entry.mood) return false;
               if (histMood !== 'all' && row.entry.mood !== histMood) return false;
               if (!kw) return true;
-              if (row.date.includes(kw) || String(row.entry.templateName || '').toLowerCase().includes(kw)) return true;
+              var mObj = row.entry.mood ? MOODS.find(function (m) { return m.id === row.entry.mood; }) : null;
+              if (row.date.includes(kw) || String(row.entry.templateName || '').toLowerCase().includes(kw) || (mObj && mObj.label.toLowerCase().includes(kw))) return true;
               return row.entry.items.some(function (it) {
                 return String(it.q || '').toLowerCase().includes(kw) || String(it.a || '').toLowerCase().includes(kw);
               });
@@ -1186,7 +1239,7 @@
             var hit = kw
               ? e.items.find(function (it) { return String(it.a || '').toLowerCase().includes(kw) || String(it.q || '').toLowerCase().includes(kw); })
               : e.items.find(function (it) { return String(it.a || '').trim().length > 0; });
-            var snippet = hit ? (hit.q + '：' + (hit.a || '')) : '';
+            var snippet = hit ? (hit.q + '：' + (hit.a || '')) : (moodObj ? '状态记录：' + moodObj.emoji + ' ' + moodObj.label : '');
             return '<button type="button" class="hist-row ' + (row.date === activeDate ? 'active' : '') + '" data-hdate="' + row.date + '">' +
               '<div class="hist-meta">' +
                 '<div class="row-tight">' +
@@ -1211,7 +1264,8 @@
       }
 
       function renderWidget() {
-        var entry = getViewEntry(todayStr);
+        var today = getTodayStr();
+        var entry = getViewEntry(today);
         var items = entry.items;
         if (activeQTab >= items.length) activeQTab = 0;
         var wFilled = entryFilledCount(entry);
@@ -1227,7 +1281,7 @@
         }).join('');
         $('wMoods').querySelectorAll('[data-wmood]').forEach(function (b) {
           b.addEventListener('click', function () {
-            var e = ensureEntry(todayStr);
+            var e = ensureEntry(getTodayStr());
             var nextMood = b.getAttribute('data-wmood');
             e.mood = e.mood === nextMood ? '' : nextMood;
             e.updatedAt = Date.now();
@@ -1250,7 +1304,13 @@
           });
         });
         var actTab = $('wTabs').querySelector('.w-tab.active');
-        if (actTab && actTab.scrollIntoView) actTab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        var wTabsEl = $('wTabs');
+        if (actTab && wTabsEl) {
+          var left = actTab.offsetLeft - wTabsEl.offsetLeft;
+          var right = left + actTab.offsetWidth;
+          if (left < wTabsEl.scrollLeft) wTabsEl.scrollLeft = left;
+          else if (right > wTabsEl.scrollLeft + wTabsEl.clientWidth) wTabsEl.scrollLeft = right - wTabsEl.clientWidth;
+        }
 
         if (document.activeElement !== $('wInput')) {
           $('wInput').value = (items[activeQTab] && items[activeQTab].a) || '';
@@ -1259,13 +1319,14 @@
       }
 
       function render() {
-        renderFull();
-        renderWidget();
+        if (IS_WIDGET) renderWidget();
+        else renderFull();
       }
 
       /* Datepicker */
       function closeDp() { $('dpPop').hidden = true; $('btnPickDate').classList.remove('open'); }
       function renderDpGrid() {
+        var today = getTodayStr();
         $('dpTitle').textContent = dpViewYear + '年' + (dpViewMonth + 1) + '月';
         var first = new Date(dpViewYear, dpViewMonth, 1);
         var lead = (first.getDay() + 6) % 7;
@@ -1274,11 +1335,11 @@
         for (var i = 0; i < 42; i++) {
           var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
           var ds = fmtDate(d);
-          var isFuture = ds > todayStr;
+          var isFuture = ds > today;
           var hasRec = state.entries[ds] && entryFilledCount(state.entries[ds]) > 0;
           var cls = 'wb-dp-day';
           if (d.getMonth() !== dpViewMonth) cls += ' out';
-          if (ds === todayStr) cls += ' today';
+          if (ds === today) cls += ' today';
           if (ds === activeDate) cls += ' sel';
           if (hasRec) cls += ' has-dot';
           html += '<button type="button" class="' + cls + '" data-dpdate="' + ds + '"' + (isFuture ? ' disabled' : '') + '>' + d.getDate() + '</button>';
@@ -1455,11 +1516,12 @@
 
       async function generateWeeklyReport() {
         await flushSave();
+        var today = getTodayStr();
         var lines = [];
         var moodCounts = {};
         var count = 0;
         for (var i = 6; i >= 0; i--) {
-          var dk = addDays(todayStr, -i);
+          var dk = addDays(today, -i);
           var e = state.entries[dk];
           if (!e || entryFilledCount(e) === 0) continue;
           count += 1;
@@ -1478,13 +1540,13 @@
           var obj = MOODS.find(function (m) { return m.id === k; });
           return (obj ? obj.emoji + obj.label : k) + ' × ' + moodCounts[k];
         }).join(' · ');
-        var header = '# 本周复盘周报（' + addDays(todayStr, -6) + ' ~ ' + todayStr + '）\n\n' +
+        var header = '# 本周复盘周报（' + addDays(today, -6) + ' ~ ' + today + '）\n\n' +
           '- 复盘天数：**' + count + ' / 7 天**\n' +
           '- 本周专注：**' + liveStats.weekMinutes + ' 分钟**\n' +
           '- 当前连签：**' + liveStats.streak + ' 天**\n' +
           (moodText ? '- 状态分布：' + moodText + '\n' : '') + '\n---\n\n';
         try {
-          await api.notesCreate({ folder: '每日复盘', title: '本周复盘周报 ' + todayStr, tags: ['复盘', '周报'], content: header + lines.join('\n') });
+          await api.notesCreate({ folder: '每日复盘', title: '本周复盘周报 ' + today, tags: ['复盘', '周报'], content: header + lines.join('\n') });
           api.toast('已生成本周周报并存入知识笔记', 'success');
         } catch (err) {
           api.toast('生成周报失败：' + (err && err.message || err), 'error');
@@ -1494,10 +1556,10 @@
       /* Wire Global Events */
       $('btnPrevDate').addEventListener('click', function () { flushSave(); activeDate = addDays(activeDate, -1); renderFull(); });
       $('btnNextDate').addEventListener('click', function () {
-        if (activeDate >= todayStr) return;
+        if (activeDate >= getTodayStr()) return;
         flushSave(); activeDate = addDays(activeDate, 1); renderFull();
       });
-      $('btnToday').addEventListener('click', function () { flushSave(); activeDate = todayStr; renderFull(); });
+      $('btnToday').addEventListener('click', function () { flushSave(); activeDate = getTodayStr(); renderFull(); });
       $('btnPickDate').addEventListener('click', function (e) {
         e.stopPropagation();
         if ($('dpPop').hidden) openDp(); else closeDp();
@@ -1506,7 +1568,7 @@
       $('dpNext').addEventListener('click', function (e) { e.stopPropagation(); dpViewMonth += 1; if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear += 1; } renderDpGrid(); });
       $('dpToday').addEventListener('click', function (e) {
         e.stopPropagation();
-        flushSave(); activeDate = todayStr; closeDp(); renderFull();
+        flushSave(); activeDate = getTodayStr(); closeDp(); renderFull();
       });
 
       $('btnAddQ').addEventListener('click', function () {
@@ -1524,7 +1586,7 @@
       $('btnManageTpl').addEventListener('click', function () { openTplModal(false); });
       $('btnSaveNote').addEventListener('click', function () { archiveDay(activeDate); });
       $('btnWeeklyReport').addEventListener('click', generateWeeklyReport);
-      $('wSaveBtn').addEventListener('click', function () { archiveDay(todayStr); });
+      $('wSaveBtn').addEventListener('click', function () { archiveDay(getTodayStr()); });
 
       $('btnCopyMd').addEventListener('click', function () {
         var entry = getViewEntry(activeDate);
@@ -1554,9 +1616,13 @@
           renderBottomPanel();
         });
       });
+      var histSearchTimer = 0;
       $('inpHistSearch').addEventListener('input', function () {
         histQuery = $('inpHistSearch').value;
-        renderBottomPanel();
+        clearTimeout(histSearchTimer);
+        histSearchTimer = setTimeout(function () {
+          renderBottomPanel();
+        }, 150);
       });
 
       /* Widget Input & Wheel Scroll */
@@ -1567,13 +1633,14 @@
         }
       }, { passive: false });
       $('wInput').addEventListener('input', function () {
-        var e = ensureEntry(todayStr);
+        var today = getTodayStr();
+        var e = ensureEntry(today);
         if (!e.items[activeQTab]) return;
         e.items[activeQTab].a = $('wInput').value;
         e.updatedAt = Date.now();
         scheduleSave();
         updateProgressOnly();
-        if (activeDate === todayStr) {
+        if (activeDate === today) {
           var ta = $('qList').querySelector('[data-qidx="' + activeQTab + '"]');
           if (ta && document.activeElement !== ta) { ta.value = $('wInput').value; autoResize(ta); }
         }
@@ -1582,7 +1649,7 @@
         if (ev.key !== 'Enter' || ev.isComposing) return;
         ev.preventDefault();
         flushSave();
-        var len = getViewEntry(todayStr).items.length || 1;
+        var len = getViewEntry(getTodayStr()).items.length || 1;
         activeQTab = (activeQTab + 1) % len;
         renderWidget();
         $('wInput').focus();
@@ -1628,7 +1695,7 @@
         var blob = new Blob([JSON.stringify({ app: 'desksill-daily-review', version: 3, state: state }, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = 'desksill-review-' + todayStr + '.json';
+        a.href = url; a.download = 'desksill-review-' + getTodayStr() + '.json';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         api.toast('已导出复盘备份', 'success');
@@ -1641,14 +1708,23 @@
         r.onload = function () {
           try {
             var parsed = JSON.parse(String(r.result || '{}'));
-            var incoming = parsed && parsed.state ? parsed.state : parsed;
-            if (!incoming || typeof incoming !== 'object' || !incoming.entries) {
+            var incoming = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.state ? parsed.state : parsed;
+            if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming) ||
+                !incoming.entries || typeof incoming.entries !== 'object' || Array.isArray(incoming.entries)) {
               throw new Error('格式不匹配');
             }
+            var prevSnapshot = JSON.parse(JSON.stringify(state));
             state = migrateState(incoming);
             saveNow();
             render();
-            var cnt = Object.keys(state.entries).filter(function (k) { return entryFilledCount(state.entries[k]) > 0; }).length;
+            var cnt = Object.keys(state.entries).filter(function (k) {
+              return entryFilledCount(state.entries[k]) > 0 || !!state.entries[k].mood;
+            }).length;
+            showUndo('已恢复 ' + cnt + ' 天复盘数据', function () {
+              state = prevSnapshot;
+              saveNow();
+              render();
+            });
             api.toast('已恢复 ' + cnt + ' 天复盘数据', 'success');
           } catch (err) {
             api.toast('导入失败：JSON 格式无效', 'error');
@@ -1674,6 +1750,12 @@
           else if (!$('modalTpl').hidden) $('modalTpl').hidden = true;
         }
       });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushSave();
+        else checkDateRollover();
+      });
+      window.addEventListener('pagehide', function () { flushSave(); });
+      setInterval(checkDateRollover, 60000);
 
       load();
     })();

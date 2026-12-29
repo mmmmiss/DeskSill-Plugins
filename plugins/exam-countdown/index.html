@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>考试与目标倒数日</title>
   <style>
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
@@ -711,10 +712,24 @@
       var api = {
         storage: {
           get: function (k, d) { return host && host.storage ? host.storage.get(k, d) : Promise.resolve(k in mem ? mem[k] : d); },
-          set: function (k, v) { return host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true)); }
+          set: function (k, v) { return host && host.storage ? host.storage.set(k, v) : Promise.resolve((mem[k] = v, true)); },
+          remove: function (k) {
+            if (host && host.storage) {
+              if (typeof host.storage.remove === 'function') return host.storage.remove(k);
+              return host.storage.set(k, '');
+            }
+            delete mem[k];
+            return Promise.resolve(true);
+          }
         },
         toast: function (m, kind) { return host && host.toast ? host.toast(m, kind || 'info').catch(function () {}) : Promise.resolve(); }
       };
+      var DATA_IMG_RE = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+      var MAX_BG_LEN = 2 * 1024 * 1024;
+      function sanitizeDataImage(s) {
+        return typeof s === 'string' && s.length <= MAX_BG_LEN && DATA_IMG_RE.test(s) ? s : '';
+      }
+      function bgStorageKey(id) { return 'bg_' + String(id || ''); }
 
       var DEFAULT_CATS = ['考试', '目标', '项目', '纪念日'];
       var ACCENTS = [
@@ -749,9 +764,15 @@
       }
       function addDays(offset) { var d = new Date(); d.setDate(d.getDate() + offset); return fmtDate(d); }
       function parseDate(s) {
-        var p = String(s || '').split('-').map(Number);
-        if (p.length !== 3 || !p[0]) return null;
-        return new Date(p[0], p[1] - 1, p[2]);
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+        if (!m) return null;
+        var y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+        var d = new Date(y, mo - 1, day);
+        if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
+        return d;
+      }
+      function lastDayOfMonth(y, mZeroBased) {
+        return new Date(y, mZeroBased + 1, 0).getDate();
       }
 
       /* Compact offline Chinese Lunar Calendar (1900-2100) */
@@ -792,26 +813,29 @@
         for (var i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
         return sum + lunarLeapDays(y);
       }
-      function lunarToSolar(y, m, d) {
+      function lunarToSolar(y, m, d, isLeap) {
         var yr = Math.max(1901, Math.min(2099, Number(y) || new Date().getFullYear()));
         var mo = Math.max(1, Math.min(12, Number(m) || 1));
-        var maxD = lunarMonthDays(yr, mo);
+        var lm = lunarLeapMonth(yr);
+        var useLeap = !!(isLeap && lm === mo);
+        var maxD = useLeap ? lunarLeapDays(yr) : lunarMonthDays(yr, mo);
         var dy = Math.max(1, Math.min(maxD, Number(d) || 1));
         var offset = 0;
         for (var i = 1900; i < yr; i++) offset += lunarYearDays(i);
-        var lm = lunarLeapMonth(yr);
         for (var j = 1; j < mo; j++) {
           offset += lunarMonthDays(yr, j);
           if (lm === j) offset += lunarLeapDays(yr);
         }
+        if (useLeap) offset += lunarMonthDays(yr, mo);
         offset += dy - 1;
         var dt = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
         return dt.toISOString().slice(0, 10);
       }
       function formatLunarLabel(ev) {
         if (!ev || ev.calendarType !== 'lunar') return '';
-        var mName = LUNAR_MONTH_NAMES[ev.lunarMonth] || '正月';
         var dName = LUNAR_DAY_NAMES[ev.lunarDay] || '初一';
+        if (ev.repeat === 'monthly') return '农历 每月' + dName;
+        var mName = LUNAR_MONTH_NAMES[ev.lunarMonth] || '正月';
         return '农历 ' + mName + dName;
       }
 
@@ -821,41 +845,52 @@
           if (ev.repeat === 'yearly') {
             var cy = today.getFullYear();
             for (var y = cy - 1; y <= cy + 2; y++) {
-              var cand = lunarToSolar(y, ev.lunarMonth, ev.lunarDay);
+              var cand = lunarToSolar(y, ev.lunarMonth, ev.lunarDay, false);
               var pd = parseDate(cand);
               if (pd && pd >= today) return cand;
             }
-            return lunarToSolar(cy, ev.lunarMonth, ev.lunarDay);
+            return lunarToSolar(cy, ev.lunarMonth, ev.lunarDay, false);
           }
           if (ev.repeat === 'monthly') {
             var cy2 = today.getFullYear();
             for (var y2 = cy2 - 1; y2 <= cy2 + 1; y2++) {
+              var lm2 = lunarLeapMonth(y2);
               for (var m2 = 1; m2 <= 12; m2++) {
-                var c2 = lunarToSolar(y2, m2, ev.lunarDay);
+                var c2 = lunarToSolar(y2, m2, ev.lunarDay, false);
                 var p2 = parseDate(c2);
                 if (p2 && p2 >= today) return c2;
+                if (lm2 === m2) {
+                  var c2Leap = lunarToSolar(y2, m2, ev.lunarDay, true);
+                  var p2Leap = parseDate(c2Leap);
+                  if (p2Leap && p2Leap >= today) return c2Leap;
+                }
               }
             }
           }
-          return lunarToSolar(ev.lunarYear || today.getFullYear(), ev.lunarMonth, ev.lunarDay);
+          return lunarToSolar(ev.lunarYear || today.getFullYear(), ev.lunarMonth, ev.lunarDay, false);
         }
         var base = parseDate(ev.targetDate);
         if (!base) return ev.targetDate;
         if (!ev.repeat || ev.repeat === 'none') return ev.targetDate;
-        var next = new Date(base.getFullYear(), base.getMonth(), base.getDate());
         if (ev.repeat === 'yearly') {
-          next.setFullYear(today.getFullYear());
-          if (next < today) next.setFullYear(today.getFullYear() + 1);
+          var sy = today.getFullYear();
+          var sm = base.getMonth();
+          var sd = base.getDate();
+          var next = new Date(sy, sm, Math.min(sd, lastDayOfMonth(sy, sm)));
+          if (next < today) {
+            sy += 1;
+            next = new Date(sy, sm, Math.min(sd, lastDayOfMonth(sy, sm)));
+          }
           return fmtDate(next);
         }
         if (ev.repeat === 'monthly') {
           var day = base.getDate();
-          var tryDate = new Date(today.getFullYear(), today.getMonth(), Math.min(day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()));
+          var tryDate = new Date(today.getFullYear(), today.getMonth(), Math.min(day, lastDayOfMonth(today.getFullYear(), today.getMonth())));
           if (tryDate < today) {
             var nm = today.getMonth() + 1;
             var ny = today.getFullYear() + (nm > 11 ? 1 : 0);
             nm = nm % 12;
-            tryDate = new Date(ny, nm, Math.min(day, new Date(ny, nm + 1, 0).getDate()));
+            tryDate = new Date(ny, nm, Math.min(day, lastDayOfMonth(ny, nm)));
           }
           return fmtDate(tryDate);
         }
@@ -908,6 +943,7 @@
       ];
 
       var events = [];
+      var persistedBg = Object.create(null);
       var catFilter = '全部';
       var widgetIdx = 0;
       var editingId = null;
@@ -943,17 +979,22 @@
       var dragGhost = null;
 
       function normalizeEv(ev) {
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return null;
         var span = Number(ev.span);
         if (span !== 4 && span !== 6 && span !== 12) span = 6;
         var rows = Number(ev.rows) === 2 ? 2 : 1;
         var repeat = ev.repeat === 'monthly' || ev.repeat === 'yearly' ? ev.repeat : 'none';
         var calType = ev.calendarType === 'lunar' ? 'lunar' : 'solar';
-        var lYear = Math.max(1901, Math.min(2099, Number(ev.lunarYear) || new Date().getFullYear()));
-        var lMonth = Math.max(1, Math.min(12, Number(ev.lunarMonth) || 1));
-        var lDay = Math.max(1, Math.min(30, Number(ev.lunarDay) || 1));
+        var rawLYear = Number(ev.lunarYear);
+        var lYear = Number.isFinite(rawLYear) ? Math.max(1901, Math.min(2099, Math.round(rawLYear))) : new Date().getFullYear();
+        var rawLMonth = Number(ev.lunarMonth);
+        var lMonth = Number.isFinite(rawLMonth) ? Math.max(1, Math.min(12, Math.round(rawLMonth))) : 1;
+        var maxLD = repeat === 'none' ? lunarMonthDays(lYear, lMonth) : 30;
+        var rawLDay = Number(ev.lunarDay);
+        var lDay = Number.isFinite(rawLDay) ? Math.max(1, Math.min(maxLD, Math.round(rawLDay))) : 1;
         var targetDate = calType === 'lunar'
-          ? lunarToSolar(lYear, lMonth, lDay)
-          : (/^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30));
+          ? lunarToSolar(lYear, lMonth, lDay, false)
+          : (parseDate(ev.targetDate) ? String(ev.targetDate) : addDays(30));
         var diff = diffDaysFromToday(effectiveTargetDate({
           calendarType: calType, lunarYear: lYear, lunarMonth: lMonth, lunarDay: lDay,
           targetDate: targetDate, repeat: repeat
@@ -961,6 +1002,11 @@
         var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || '';
         var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : defaultAccentForDiff(diff);
         var um = ev.unitMode === 'weeks' || ev.unitMode === 'hours' ? ev.unitMode : 'days';
+        var rawHours = Number(ev.dailyHours != null ? ev.dailyHours : 3);
+        var dailyHours = Number.isFinite(rawHours) ? Math.max(0, Math.min(12, rawHours)) : 3;
+        var rawDim = Number(ev.bgDim != null ? ev.bgDim : 0.46);
+        var bgDim = Number.isFinite(rawDim) ? Math.max(0.2, Math.min(0.78, rawDim)) : 0.46;
+        var cleanBg = sanitizeDataImage(ev.bgImage);
         return {
           id: String(ev.id || uid('ev')),
           title: String(ev.title || '未命名目标').trim(),
@@ -974,15 +1020,16 @@
           category: String(ev.category || '目标').trim() || '目标',
           icon: String(ev.icon || '⏳').trim() || '⏳',
           pinned: !!ev.pinned,
-          dailyHours: Math.max(0, Math.min(12, Number(ev.dailyHours != null ? ev.dailyHours : 3))),
+          dailyHours: dailyHours,
           accent: accent,
-          bgImage: typeof ev.bgImage === 'string' && ev.bgImage.indexOf('data:image/') === 0 ? ev.bgImage : '',
-          bgDim: Math.max(0.2, Math.min(0.78, Number(ev.bgDim != null ? ev.bgDim : 0.46))),
+          bgImage: cleanBg,
+          hasBg: !!(cleanBg || ev.hasBg),
+          bgDim: bgDim,
           span: span,
           rows: rows,
           unitMode: um,
           milestones: Array.isArray(ev.milestones)
-            ? ev.milestones.map(function (m) { return { id: String(m.id || uid('ms')), text: String(m.text || '').trim(), done: !!m.done }; }).filter(function (m) { return m.text; })
+            ? ev.milestones.filter(function (m) { return m && typeof m === 'object'; }).map(function (m) { return { id: String(m.id || uid('ms')), text: String(m.text || '').trim(), done: !!m.done }; }).filter(function (m) { return m.text; })
             : []
         };
       }
@@ -1076,14 +1123,62 @@
         var saved = await api.storage.get('events', null);
         var savedCats = await api.storage.get('customCats', []);
         if (Array.isArray(savedCats)) customCats = savedCats.filter(Boolean).map(String);
-        events = Array.isArray(saved) ? saved.map(normalizeEv).filter(function (e) { return e.title; }) : DEFAULT_EVENTS.map(normalizeEv);
+        events = Array.isArray(saved)
+          ? saved.map(normalizeEv).filter(function (e) { return e && e.title; })
+          : DEFAULT_EVENTS.map(normalizeEv).filter(Boolean);
+        persistedBg = Object.create(null);
+        var needsMigration = false;
+        await Promise.all(events.map(async function (ev) {
+          if (ev.bgImage) {
+            needsMigration = true;
+            ev.hasBg = true;
+            await api.storage.set(bgStorageKey(ev.id), ev.bgImage);
+            persistedBg[ev.id] = ev.bgImage;
+          } else if (ev.hasBg) {
+            var stored = sanitizeDataImage(await api.storage.get(bgStorageKey(ev.id), ''));
+            ev.bgImage = stored;
+            ev.hasBg = !!stored;
+            persistedBg[ev.id] = stored;
+          } else {
+            ev.bgImage = '';
+            ev.hasBg = false;
+            persistedBg[ev.id] = '';
+          }
+        }));
+        if (needsMigration) await save();
         render();
       }
       async function save() {
-        await Promise.all([
-          api.storage.set('events', events),
-          api.storage.set('customCats', customCats)
-        ]);
+        var activeIds = Object.create(null);
+        var tasks = [];
+        var stripped = events.map(function (ev) {
+          activeIds[ev.id] = true;
+          var cleanBg = sanitizeDataImage(ev.bgImage);
+          ev.bgImage = cleanBg;
+          ev.hasBg = !!cleanBg;
+          if (persistedBg[ev.id] !== cleanBg) {
+            if (cleanBg) tasks.push(api.storage.set(bgStorageKey(ev.id), cleanBg));
+            else tasks.push(api.storage.remove(bgStorageKey(ev.id)));
+            persistedBg[ev.id] = cleanBg;
+          }
+          var copy = Object.assign({}, ev);
+          copy.bgImage = '';
+          copy.hasBg = !!cleanBg;
+          return copy;
+        });
+        Object.keys(persistedBg).forEach(function (oldId) {
+          if (!activeIds[oldId]) {
+            if (persistedBg[oldId]) tasks.push(api.storage.remove(bgStorageKey(oldId)));
+            delete persistedBg[oldId];
+          }
+        });
+        tasks.push(api.storage.set('events', stripped));
+        tasks.push(api.storage.set('customCats', customCats));
+        try {
+          await Promise.all(tasks);
+        } catch (err) {
+          api.toast('保存失败，请重试', 'error');
+        }
       }
 
       function renderWidget() {
@@ -1116,7 +1211,8 @@
         var mp = msPct(ev);
         var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
         var lunarTag = formatLunarLabel(ev);
-        var meta = (lunarTag ? lunarTag + ' · ' : '') + effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+        var wRepeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' && ev.calendarType !== 'lunar' ? ' · 每月' : '');
+        var meta = (lunarTag ? lunarTag + ' · ' : '') + effDate + wRepeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
 
         var progHtml = '';
         var msHtml = '';
@@ -1166,7 +1262,12 @@
           b.addEventListener('click', function () { widgetIdx = Number(b.getAttribute('data-widx')) || 0; renderWidget(); });
         });
         var actChip = chips.querySelector('.w-chip.active');
-        if (actChip && actChip.scrollIntoView) actChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        if (actChip) {
+          var left = actChip.offsetLeft - chips.offsetLeft;
+          var right = left + actChip.offsetWidth;
+          if (left < chips.scrollLeft) chips.scrollLeft = left;
+          else if (right > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = right - chips.clientWidth;
+        }
       }
 
       function renderCardHtml(ev, groupKey, draggingId) {
@@ -1179,7 +1280,7 @@
         var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
         var rowLbl = ev.rows === 2 ? '展开' : '标准';
         var lunarLbl = formatLunarLabel(ev);
-        var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' ? ' · 每月' : '');
+        var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' && ev.calendarType !== 'lunar' ? ' · 每月' : '');
         var metaLine = (lunarLbl ? lunarLbl + ' · ' : '') + effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + ' 小时 · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
 
         var progHtml = '';
@@ -1210,7 +1311,7 @@
 
         return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '" data-group="' + groupKey + '">' +
           '<div class="cd-strip"></div>' +
-          (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + ev.bgImage + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
+          (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + esc(ev.bgImage) + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
           '<div class="cd-content">' +
             '<div class="cd-top">' +
               '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
@@ -1419,6 +1520,24 @@
         if (dragGhost && dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
         dragGhost = null;
       }
+      function findCardElById(id) {
+        var cards = $('groupsWrap').querySelectorAll('.cd-card');
+        for (var i = 0; i < cards.length; i++) {
+          if (cards[i].getAttribute('data-card-id') === id) return cards[i];
+        }
+        return null;
+      }
+      function finishDrag() {
+        if (!dragSession) return;
+        var wasActive = dragSession.active;
+        dragSession = null;
+        removeGhost();
+        if (wasActive) {
+          save();
+          renderWidget();
+          renderFull(false);
+        }
+      }
 
       window.addEventListener('pointermove', function (e) {
         if (!dragSession) return;
@@ -1427,7 +1546,7 @@
         if (!dragSession.active) {
           if (Math.hypot(dx, dy) < 6) return;
           dragSession.active = true;
-          var origin = $('groupsWrap').querySelector('[data-card-id="' + dragSession.id + '"]');
+          var origin = findCardElById(dragSession.id);
           if (origin) {
             dragGhost = origin.cloneNode(true);
             dragGhost.className = dragGhost.className.replace('is-ghost', '') + ' cd-drag-float';
@@ -1447,8 +1566,9 @@
         var now = performance.now();
         if (now - dragSession.lastSwapTime < 140) return;
         var hitId = null;
-        $('groupsWrap').querySelectorAll('.cd-card[data-group="' + dragSession.group + '"]').forEach(function (el) {
+        $('groupsWrap').querySelectorAll('.cd-card').forEach(function (el) {
           if (hitId) return;
+          if (el.getAttribute('data-group') !== dragSession.group) return;
           var id = el.getAttribute('data-card-id');
           if (id === dragSession.id) return;
           var r = el.getBoundingClientRect();
@@ -1467,11 +1587,8 @@
 
         var moved = list[fromIdx];
         var target = list[toIdx];
-        // Exchange pin status seamlessly when crossing pinned/unpinned boundary
         if (moved.pinned !== target.pinned) {
-          var tmpPin = moved.pinned;
           moved.pinned = target.pinned;
-          target.pinned = tmpPin;
         }
         list.splice(fromIdx, 1);
         list.splice(toIdx, 0, moved);
@@ -1482,17 +1599,9 @@
         renderFull(true);
       });
 
-      window.addEventListener('pointerup', function () {
-        if (!dragSession) return;
-        var wasActive = dragSession.active;
-        dragSession = null;
-        removeGhost();
-        if (wasActive) {
-          save();
-          renderWidget();
-          renderFull(false);
-        }
-      });
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
+      window.addEventListener('blur', finishDrag);
 
       function cycleUnit(id) {
         var ev = events.find(function (x) { return x.id === id; });
@@ -1632,10 +1741,13 @@
       function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); }
 
       function renderLunarPickers() {
+        var maxDay = selectedRepeat === 'none' ? lunarMonthDays(selectedLunarYear, selectedLunarMonth) : 30;
+        if (selectedLunarDay > maxDay) selectedLunarDay = maxDay;
         $('lunarMonthLbl').textContent = LUNAR_MONTH_NAMES[selectedLunarMonth] || '正月';
         $('lunarDayLbl').textContent = LUNAR_DAY_NAMES[selectedLunarDay] || '初一';
         $('inpLunarYear').value = String(selectedLunarYear);
         $('inpLunarYear').hidden = selectedRepeat !== 'none';
+        $('lunarMonthWrap').hidden = selectedRepeat === 'monthly';
         var mHtml = '';
         for (var m = 1; m <= 12; m++) {
           mHtml += '<button type="button" class="wb-select-opt ' + (m === selectedLunarMonth ? 'active' : '') + '" data-lm="' + m + '" role="option"><span>' + LUNAR_MONTH_NAMES[m] + '</span><span>' + (m === selectedLunarMonth ? '✓' : '') + '</span></button>';
@@ -1649,7 +1761,7 @@
           });
         });
         var dHtml = '';
-        for (var d = 1; d <= 30; d++) {
+        for (var d = 1; d <= maxDay; d++) {
           dHtml += '<button type="button" class="wb-select-opt ' + (d === selectedLunarDay ? 'active' : '') + '" data-ld="' + d + '" role="option"><span>' + LUNAR_DAY_NAMES[d] + '</span><span>' + (d === selectedLunarDay ? '✓' : '') + '</span></button>';
         }
         $('lunarDayMenu').innerHTML = dHtml;
@@ -1810,6 +1922,8 @@
       $('dpClear').addEventListener('click', function (e) {
         e.stopPropagation();
         targetDateVal = ''; $('lblInpTarget').textContent = '选择日期';
+        maybeAutoAccent();
+        renderPreview();
         closeDp();
       });
       $('dpToday').addEventListener('click', function (e) {
@@ -1828,13 +1942,25 @@
           renderPreview();
         });
       });
+      function commitLunarYear() {
+        var raw = Number($('inpLunarYear').value);
+        selectedLunarYear = Number.isFinite(raw) ? Math.max(1901, Math.min(2099, Math.round(raw))) : new Date().getFullYear();
+        $('inpLunarYear').value = String(selectedLunarYear);
+        renderLunarPickers();
+        maybeAutoAccent();
+        renderPreview();
+      }
       $('inpLunarYear').addEventListener('input', function () {
         var v = Number($('inpLunarYear').value);
-        if (v >= 1901 && v <= 2099) {
+        if (Number.isFinite(v) && v >= 1901 && v <= 2099) {
           selectedLunarYear = Math.round(v);
-          maybeAutoAccent(); renderPreview();
+          renderLunarPickers();
+          maybeAutoAccent();
+          renderPreview();
         }
       });
+      $('inpLunarYear').addEventListener('change', commitLunarYear);
+      $('inpLunarYear').addEventListener('blur', commitLunarYear);
       $('lunarMonthBtn').addEventListener('click', function (e) {
         e.stopPropagation(); closeCatMenu(); closeIconPop(); closeDp();
         $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open');
@@ -1851,12 +1977,6 @@
         $('lunarDayMenu').hidden = !willOpen;
         $('lunarDayBtn').classList.toggle('open', willOpen);
       });
-      $('wChips').addEventListener('wheel', function (e) {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          $('wChips').scrollLeft += e.deltaY;
-          e.preventDefault();
-        }
-      }, { passive: false });
       $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
         b.addEventListener('click', function () {
           selectedRepeat = b.getAttribute('data-repeat') || 'none';
@@ -1877,15 +1997,19 @@
         var f = e.target.files && e.target.files[0];
         if (!f) return;
         var reader = new FileReader();
+        reader.onerror = function () { api.toast('图片读取失败', 'error'); };
         reader.onload = function () {
           var img = new Image();
+          img.onerror = function () { api.toast('图片加载失败', 'error'); };
           img.onload = function () {
-            var maxW = 760, scale = img.width > maxW ? maxW / img.width : 1;
+            var maxDim = 760;
+            var maxSide = Math.max(img.width, img.height);
+            var scale = maxSide > maxDim ? maxDim / maxSide : 1;
             var canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            selectedBgImage = canvas.toDataURL('image/jpeg', 0.78);
+            selectedBgImage = sanitizeDataImage(canvas.toDataURL('image/jpeg', 0.78));
             renderPreview();
           };
           img.src = String(reader.result || '');
@@ -1898,6 +2022,8 @@
         b.addEventListener('click', function () {
           var p = PRESETS[b.getAttribute('data-tpl')];
           if (!p) return;
+          closeDp(); closeLunarMenus();
+          selectedCalType = 'solar';
           selectedIcon = p.icon; $('btnPickIcon').textContent = p.icon;
           selectedCat = p.cat; $('inpCatLabel').textContent = p.cat;
           $('inpTitle').value = p.title; $('inpQuote').value = p.quote || '';
@@ -1916,10 +2042,11 @@
       $('btnSaveGoal').addEventListener('click', function () {
         var title = $('inpTitle').value.trim();
         var resolvedTarget = selectedCalType === 'lunar'
-          ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay)
+          ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay, false)
           : targetDateVal;
         if (!title || !parseDate(resolvedTarget)) { api.toast('请填写名称和日期', 'error'); return; }
         var existing = editingId ? events.find(function (x) { return x.id === editingId; }) : null;
+        var parsedHours = Number($('inpHours').value);
         var ev = normalizeEv({
           id: editingId || uid('ev'),
           title: title,
@@ -1932,7 +2059,7 @@
           lunarDay: selectedLunarDay,
           targetDate: resolvedTarget,
           repeat: selectedRepeat,
-          dailyHours: Number($('inpHours').value) || 0,
+          dailyHours: Number.isFinite(parsedHours) ? parsedHours : 0,
           accent: selectedAccent,
           bgImage: selectedBgImage,
           bgDim: selectedBgDim,
@@ -1967,6 +2094,7 @@
           if (!$('dpPop').hidden) closeDp();
           else if (!$('iconPop').hidden) closeIconPop();
           else if (!$('inpCatMenu').hidden) closeCatMenu();
+          else if (!$('lunarMonthMenu').hidden || !$('lunarDayMenu').hidden) closeLunarMenus();
           else if (!$('modalGoal').hidden) $('modalGoal').hidden = true;
         }
       });
@@ -1988,10 +2116,35 @@
         r.onload = function () {
           try {
             var data = JSON.parse(String(r.result || '{}'));
-            var inc = Array.isArray(data) ? data : (Array.isArray(data.events) ? data.events : []);
-            if (Array.isArray(data.customCats)) customCats = data.customCats.filter(Boolean).map(String);
-            events = inc.map(normalizeEv).filter(function (x) { return x.title; });
+            var rawList = Array.isArray(data)
+              ? data
+              : (data && typeof data === 'object' && Array.isArray(data.events) ? data.events : null);
+            if (!rawList) {
+              api.toast('无效的备份格式', 'error');
+              e.target.value = '';
+              return;
+            }
+            var parsed = rawList
+              .filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); })
+              .map(normalizeEv)
+              .filter(function (x) { return x && x.title; });
+            if (!parsed.length) {
+              api.toast('备份中没有有效目标', 'error');
+              e.target.value = '';
+              return;
+            }
+            var prevEvents = events.slice();
+            var prevCats = customCats.slice();
+            if (data && typeof data === 'object' && Array.isArray(data.customCats)) {
+              customCats = data.customCats.filter(Boolean).map(String);
+            }
+            events = parsed;
             save(); render();
+            showUndo('已恢复 ' + events.length + ' 项目标', function () {
+              events = prevEvents;
+              customCats = prevCats;
+              save(); render();
+            });
             api.toast('已恢复 ' + events.length + ' 项', 'success');
           } catch (err) {
             api.toast('JSON 解析失败', 'error');

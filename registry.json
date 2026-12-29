@@ -2,8 +2,33 @@
   "schemaVersion": 1,
   "sdkVersion": "1.1",
   "repo": "https://github.com/mmmmiss/DeskSill-Plugins",
-  "pluginCount": 4,
+  "pluginCount": 6,
   "plugins": [
+    {
+      "id": "daily-micro-habits",
+      "name": "每日喝水与微习惯",
+      "version": "2.1.0",
+      "description": "饮水进度追踪、微习惯打卡与待办同步",
+      "author": "DeskSill Official",
+      "icon": "💧",
+      "widget": {
+        "defaultSpan": 6,
+        "defaultRows": 1
+      },
+      "permissions": [
+        "storage",
+        "toast",
+        "theme",
+        "todos:write"
+      ],
+      "bundlePath": "plugins/daily-micro-habits/bundle.json",
+      "zipPath": "dist/daily-micro-habits.zip",
+      "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-micro-habits/bundle.json",
+      "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-micro-habits.zip",
+      "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-micro-habits.zip",
+      "sha256": "c55e4f137fe54bcd7c92f375ffbe6e97285c5b48b3e5822560384f95f3ea7de4",
+      "sizeBytes": 14133
+    },
     {
       "id": "daily-review",
       "name": "每日复盘",
@@ -29,8 +54,35 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "dfab1c909471fada3f7021d08d030bf7e2be89d393b1f14497261c3c6a8f8db0",
-      "sizeBytes": 19301
+      "sha256": "f3c5a34c28d766e82a9df4ebf34d20b421374f0fa7d60736165e990116f4c8f3",
+      "sizeBytes": 20031
+    },
+    {
+      "id": "ebbinghaus-flashcards",
+      "name": "艾宾浩斯闪卡",
+      "version": "2.1.0",
+      "description": "遗忘曲线闪卡、挖空填空与笔记联动",
+      "author": "DeskSill Official",
+      "icon": "🃏",
+      "widget": {
+        "defaultSpan": 6,
+        "defaultRows": 1
+      },
+      "permissions": [
+        "storage",
+        "toast",
+        "theme",
+        "navigate",
+        "notes:read",
+        "notes:write"
+      ],
+      "bundlePath": "plugins/ebbinghaus-flashcards/bundle.json",
+      "zipPath": "dist/ebbinghaus-flashcards.zip",
+      "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/ebbinghaus-flashcards/bundle.json",
+      "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/ebbinghaus-flashcards.zip",
+      "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/ebbinghaus-flashcards.zip",
+      "sha256": "580e46e31f4ac9f1433bffa1cabc0c3ebe1ebd2b6f54447f8f503f87cf2fa04c",
+      "sizeBytes": 17251
     },
     {
       "id": "exam-countdown",
@@ -53,8 +105,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "25e990e04a43efbdd40e00b565191e061284c10de273dc7a3ee88df3a84082e5",
-      "sizeBytes": 23759
+      "sha256": "e44d08560807d39aa7dcab9156121662db728196852ff3e63e3ddd18e173522e",
+      "sizeBytes": 25250
     },
     {
       "id": "quick-scratchpad",
@@ -79,8 +131,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "614a2609c1f740d5cd7e98a7f5d35ef689d927902758483d349f61d4c92911b4",
-      "sizeBytes": 18017
+      "sha256": "1ca4f0f15c04c165f379c94fb1f38efede12ee0cdd23336616319e2a5bf072a4",
+      "sizeBytes": 19350
     },
     {
       "id": "vocab-notebook",
@@ -103,8 +155,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "5982ce0a3e1f2b1131de6c1acde971e24e0bf4f603b3a659b5dd342dc64eaba7",
-      "sizeBytes": 32209
+      "sha256": "704dfd818bfe68c0cb1c58415197a1957e7eea82a8c76a7093d11cf5481a5093",
+      "sizeBytes": 33028
     }
   ]
 }
