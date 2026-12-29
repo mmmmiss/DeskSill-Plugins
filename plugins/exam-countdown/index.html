@@ -25,11 +25,11 @@
     ::-webkit-scrollbar-track { background: var(--bg-app, #f7f8fa); }
     button, [role="button"], input, textarea { outline: none; font-family: inherit; }
     button:focus-visible, [role="button"]:focus-visible {
-      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.38);
+      box-shadow: 0 0 0 2px rgb(var(--accent-rgb, 2 132 199) / 0.35);
     }
 
     .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .title-row { display: flex; align-items: center; gap: 11px; }
     .logo {
       width: 40px; height: 40px; border-radius: 13px; flex: none;
@@ -49,17 +49,16 @@
       color: var(--text-primary, #171a23);
       padding: 6px 12px; border-radius: 10px;
       font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
     .btn:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent, #0284c7); border-color: var(--accent, #0284c7); color: #fff; }
     .btn-primary:hover { background: var(--accent, #0284c7); filter: brightness(0.94); }
-    .btn-soft { background: var(--accent-soft, #f0f9ff); border-color: transparent; color: var(--accent, #0284c7); }
     .btn-danger { color: #ef4444; border-color: rgba(239,68,68,.3); background: rgba(239,68,68,.08); }
     html.dark .btn-danger { color: #f87171; }
     .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
-    .btn-xs { padding: 3px 7px; font-size: 10.5px; border-radius: 7px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 7px; }
 
     /* Unified segmented control */
     .seg {
@@ -74,55 +73,13 @@
     .seg-btn:hover { color: var(--text-primary, #171a23); }
     .seg-btn.active { background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
 
-    /* 7 Atmospheric Skins */
-    .skin-minimal {
-      --card-bg: var(--bg-card, #ffffff);
-      --card-fg: var(--text-primary, #171a23);
-      --card-sub: var(--text-secondary, #4b5563);
-      --card-muted: var(--text-muted, #8a94a6);
-      --card-chip-bg: var(--bg-elevated, #f2f4f7);
-      --card-chip-bd: var(--border-subtle, #e6e8ee);
-      --card-bar-track: var(--bg-elevated, #f2f4f7);
-      --card-bar-fill: var(--accent, #0284c7);
-      --card-accent: var(--accent, #0284c7);
-      --card-border: var(--border-subtle, #e6e8ee);
-    }
-    .skin-ocean {
-      --card-bg: radial-gradient(circle at 88% 12%, rgba(56,189,248,0.48), transparent 46%),
-                 linear-gradient(135deg, #075985 0%, #0284c7 48%, #0e7490 100%);
-    }
-    .skin-sunset {
-      --card-bg: radial-gradient(circle at 85% 15%, rgba(253,186,116,0.52), transparent 46%),
-                 linear-gradient(135deg, #9a3412 0%, #ea580c 46%, #db2777 100%);
-    }
-    .skin-aurora {
-      --card-bg: radial-gradient(circle at 18% 82%, rgba(52,211,153,0.42), transparent 48%),
-                 radial-gradient(circle at 86% 18%, rgba(129,140,248,0.52), transparent 46%),
-                 linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #0f766e 100%);
-    }
-    .skin-forest {
-      --card-bg: radial-gradient(circle at 82% 20%, rgba(110,231,183,0.34), transparent 46%),
-                 linear-gradient(135deg, #064e3b 0%, #047857 52%, #0f766e 100%);
-    }
-    .skin-sakura {
-      --card-bg: radial-gradient(circle at 88% 14%, rgba(254,205,211,0.55), transparent 44%),
-                 linear-gradient(135deg, #9d174d 0%, #db2777 48%, #f43f5e 100%);
-    }
-    .skin-gold {
-      --card-bg: radial-gradient(circle at 84% 16%, rgba(253,224,71,0.42), transparent 46%),
-                 linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%);
-    }
-    .skin-rich {
-      --card-fg: #ffffff;
-      --card-sub: rgba(255,255,255,0.88);
-      --card-muted: rgba(255,255,255,0.72);
-      --card-chip-bg: rgba(255,255,255,0.18);
-      --card-chip-bd: rgba(255,255,255,0.28);
-      --card-bar-track: rgba(255,255,255,0.22);
-      --card-bar-fill: #ffffff;
-      --card-accent: #ffffff;
-      --card-border: rgba(255,255,255,0.18);
-    }
+    /* Subtle Days Matter accent colors */
+    .acc-sky { --dm-accent: var(--accent, #0284c7); --dm-soft: var(--accent-soft, #f0f9ff); }
+    .acc-emerald { --dm-accent: #10b981; --dm-soft: rgba(16,185,129,0.12); }
+    .acc-amber { --dm-accent: #f59e0b; --dm-soft: rgba(245,158,11,0.12); }
+    .acc-rose { --dm-accent: #f43f5e; --dm-soft: rgba(244,63,94,0.11); }
+    .acc-indigo { --dm-accent: #6366f1; --dm-soft: rgba(99,102,241,0.12); }
+    .acc-slate { --dm-accent: #64748b; --dm-soft: rgba(100,116,139,0.12); }
 
     /* 12-Column Bento Grid */
     .bento-grid {
@@ -134,170 +91,241 @@
     .cd-card {
       position: relative;
       grid-column: span 6;
-      min-height: 176px;
-      border-radius: 20px;
-      padding: 18px 20px;
-      background: var(--card-bg);
-      color: var(--card-fg);
-      border: 1px solid var(--card-border);
-      box-shadow: 0 10px 28px -14px rgba(15,23,42,0.18);
+      min-height: 168px;
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.03);
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       overflow: hidden;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.16s ease;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color 0.16s ease, box-shadow 0.18s ease, opacity 0.16s ease;
     }
+    .cd-card:active { cursor: grabbing; }
     .cd-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 36px -14px rgba(15,23,42,0.26);
+      border-color: var(--border-strong, #d0d5dd);
+      box-shadow: 0 6px 20px -8px rgba(15,23,42,0.12);
     }
-    .cd-card.dragging { opacity: 0.45; transform: scale(0.98); }
-    .cd-card.drag-over { box-shadow: 0 0 0 2.5px var(--accent, #0284c7), 0 18px 36px -14px rgba(15,23,42,0.28); }
-    .cd-card.pinned.skin-minimal { border-color: rgb(var(--accent-rgb, 2 132 199) / 0.55); }
+    .cd-card.pinned {
+      border-color: color-mix(in srgb, var(--dm-accent, #0284c7) 42%, var(--border-subtle, #e6e8ee));
+    }
     .cd-card.span-4 { grid-column: span 4; }
     .cd-card.span-6 { grid-column: span 6; }
     .cd-card.span-12 { grid-column: span 12; }
-    .cd-card.rows-2 { min-height: 312px; }
+    .cd-card.rows-2 { min-height: 304px; }
 
-    /* Photo overlay layer */
+    /* Top delicate accent strip (Days Matter touch) */
+    .cd-strip {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--dm-accent, #0284c7); opacity: 0.88; z-index: 2; pointer-events: none;
+    }
+
+    /* Ghost placeholder during pointer drag */
+    .cd-card.is-ghost {
+      opacity: 0.26;
+      border: 1.5px dashed var(--accent, #0284c7);
+      background: var(--accent-soft, #f0f9ff);
+      box-shadow: none;
+    }
+
+    /* Floating drag clone (matches DeskSill wb-drag-float) */
+    .cd-drag-float {
+      position: fixed; top: 0; left: 0; z-index: 160; pointer-events: none;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent, #0284c7);
+      background: var(--bg-card, #ffffff);
+      box-shadow: 0 26px 60px -12px rgba(15,23,42,0.26), 0 8px 20px -6px rgba(15,23,42,0.14);
+      transform-origin: center center;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    /* Photo background mode (only when user uploads a photo) */
+    .cd-card.has-photo { color: #ffffff; border-color: rgba(255,255,255,0.18); }
     .cd-bg-photo {
       position: absolute; inset: 0; background-size: cover; background-position: center;
-      z-index: 0; pointer-events: none; transition: transform 0.4s ease;
+      z-index: 0; pointer-events: none;
     }
-    .cd-card:hover .cd-bg-photo { transform: scale(1.03); }
-    .cd-bg-scrim {
-      position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    }
+    .cd-bg-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
     .cd-content {
       position: relative; z-index: 1; display: flex; flex-direction: column;
       justify-content: space-between; gap: 10px; height: 100%;
     }
 
-    /* Card top & hover floating toolbar */
+    /* Top bar & unified single pin button */
     .cd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .cd-badges { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
-    .cd-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 650; padding: 3px 9px; border-radius: 999px;
-      background: var(--card-chip-bg); border: 1px solid var(--card-chip-bd);
-      color: var(--card-fg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    .cd-cat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      background: var(--dm-soft); color: var(--dm-accent);
       white-space: nowrap;
     }
-    .cd-actions {
-      display: inline-flex; align-items: center; gap: 3px;
-      padding: 3px; border-radius: 10px;
-      background: var(--card-chip-bg); border: 1px solid var(--card-chip-bd);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      opacity: 0; transform: translateY(-2px); pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
+    .has-photo .cd-cat-pill {
+      background: rgba(255,255,255,0.2); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
-    .cd-card:hover .cd-actions, .cd-card:focus-within .cd-actions {
-      opacity: 1; transform: translateY(0); pointer-events: auto;
-    }
-    .cd-act {
-      height: 22px; padding: 0 6px; border: 0; border-radius: 7px; cursor: pointer;
-      background: transparent; color: var(--card-fg); font-size: 11px; font-weight: 650;
-      display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-      transition: background 0.12s ease;
-    }
-    .cd-act:hover { background: rgba(127,127,127,0.22); }
-    .cd-act.active { background: var(--accent, #0284c7); color: #fff; }
-    .skin-rich .cd-act.active { background: rgba(255,255,255,0.92); color: #0f172a; }
-    .cd-act.danger:hover { background: rgba(239,68,68,0.85); color: #fff; }
+    .cd-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; opacity: 0.85; }
 
-    /* Main visual block */
-    .cd-main {
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 14px;
+    .cd-right-tools { display: inline-flex; align-items: center; gap: 4px; }
+    .cd-hover-tools {
+      display: inline-flex; align-items: center; gap: 2px;
+      opacity: 0; pointer-events: none; transform: translateX(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
     }
+    .cd-card:hover .cd-hover-tools, .cd-card:focus-within .cd-hover-tools {
+      opacity: 1; pointer-events: auto; transform: translateX(0);
+    }
+    .cd-tool-btn {
+      height: 24px; padding: 0 7px; border-radius: 7px; border: 1px solid transparent;
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-secondary, #4b5563);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .cd-tool-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); border-color: var(--border-subtle, #e6e8ee); }
+    .cd-tool-btn.danger:hover { background: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.25); }
+    .has-photo .cd-tool-btn {
+      background: rgba(255,255,255,0.2); color: #ffffff; border-color: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-tool-btn:hover { background: rgba(255,255,255,0.32); }
+
+    /* Single clickable pin toggle */
+    .cd-pin-btn {
+      height: 24px; min-width: 24px; padding: 0 6px; border-radius: 7px; cursor: pointer;
+      border: 1px solid transparent; background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-muted, #8a94a6); font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .cd-card:hover .cd-pin-btn, .cd-card:focus-within .cd-pin-btn { opacity: 1; pointer-events: auto; }
+    .cd-pin-btn.is-pinned {
+      opacity: 1; pointer-events: auto;
+      background: var(--dm-soft); color: var(--dm-accent);
+      border-color: color-mix(in srgb, var(--dm-accent, #0284c7) 35%, transparent);
+    }
+    .cd-pin-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .cd-pin-btn.is-pinned:hover { filter: brightness(0.95); }
+    .has-photo .cd-pin-btn {
+      background: rgba(255,255,255,0.22); color: #ffffff;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .has-photo .cd-pin-btn.is-pinned {
+      background: rgba(255,255,255,0.92); color: #0f172a; border-color: transparent;
+    }
+
+    /* Main block (Days Matter typography) */
+    .cd-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .cd-info { min-width: 0; flex: 1; }
     .cd-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .cd-icon { font-size: 22px; line-height: 1; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.16)); }
+    .cd-icon { font-size: 21px; line-height: 1; flex: none; }
     .cd-title {
-      font-size: 18px; font-weight: 780; line-height: 1.25; letter-spacing: -0.015em;
+      font-size: 17px; font-weight: 750; line-height: 1.28; letter-spacing: -0.015em;
       word-break: break-word;
     }
-    .span-12 .cd-title { font-size: 22px; }
-    .span-4 .cd-title { font-size: 15.5px; }
+    .span-12 .cd-title { font-size: 20px; }
+    .span-4 .cd-title { font-size: 15px; }
     .cd-quote {
-      font-size: 12.5px; color: var(--card-sub); margin-top: 4px; line-height: 1.45;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 12px; color: var(--text-secondary, #4b5563); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .cd-meta { font-size: 11.5px; color: var(--card-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .has-photo .cd-quote { color: rgba(255,255,255,0.88); }
+    .cd-meta { font-size: 11.5px; color: var(--text-muted, #8a94a6); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .has-photo .cd-meta { color: rgba(255,255,255,0.78); }
 
     .cd-counter {
-      text-align: right; flex: none; cursor: pointer; user-select: none;
-      padding: 4px 8px; border-radius: 12px; margin: -4px -8px;
-      transition: background 0.14s ease, transform 0.14s ease;
+      text-align: right; flex: none; cursor: pointer;
+      padding: 6px 10px; border-radius: 12px; margin: -6px -10px -6px 0;
+      transition: background 0.14s ease, transform 0.12s ease;
     }
-    .cd-counter:hover { background: var(--card-chip-bg); }
+    .cd-counter:hover { background: var(--bg-hover, #eef1f6); }
+    .has-photo .cd-counter:hover { background: rgba(255,255,255,0.16); }
     .cd-counter:active { transform: scale(0.96); }
     .cd-num {
-      font-size: 40px; font-weight: 850; line-height: 0.96; color: var(--card-accent);
+      font-size: 38px; font-weight: 800; line-height: 1; color: var(--dm-accent);
       font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
     }
-    .span-12 .cd-num { font-size: 52px; }
-    .span-4 .cd-num { font-size: 32px; }
-    .cd-unit { font-size: 11.5px; font-weight: 650; color: var(--card-sub); margin-top: 3px; white-space: nowrap; }
+    .has-photo .cd-num { color: #ffffff; }
+    .span-12 .cd-num { font-size: 46px; }
+    .span-4 .cd-num { font-size: 31px; }
+    .cd-unit { font-size: 11px; font-weight: 600; color: var(--text-muted, #8a94a6); margin-top: 3px; white-space: nowrap; }
+    .has-photo .cd-unit { color: rgba(255,255,255,0.86); }
 
     /* Progress bar */
     .cd-prog { display: flex; flex-direction: column; gap: 4px; }
-    .cd-prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--card-muted); }
-    .cd-prog-track { height: 6px; border-radius: 999px; background: var(--card-bar-track); overflow: hidden; }
-    .cd-prog-fill { height: 100%; border-radius: 999px; background: var(--card-bar-fill); transition: width 0.3s ease; }
+    .cd-prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
+    .has-photo .cd-prog-meta { color: rgba(255,255,255,0.8); }
+    .cd-prog-track { height: 5px; border-radius: 999px; background: var(--bg-elevated, #f2f4f7); overflow: hidden; }
+    .has-photo .cd-prog-track { background: rgba(255,255,255,0.24); }
+    .cd-prog-fill { height: 100%; border-radius: 999px; background: var(--dm-accent); transition: width 0.28s ease; }
+    .has-photo .cd-prog-fill { background: #ffffff; }
 
-    /* Milestones inside Bento card */
+    /* Milestones */
     .cd-ms {
       display: flex; flex-direction: column; gap: 5px;
-      padding-top: 9px; border-top: 1px dashed var(--card-chip-bd);
+      padding-top: 9px; border-top: 1px dashed var(--border-subtle, #e6e8ee);
     }
-    .ms-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--card-sub); }
+    .has-photo .cd-ms { border-top-color: rgba(255,255,255,0.26); }
+    .ms-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary, #4b5563); }
+    .has-photo .ms-row { color: rgba(255,255,255,0.92); }
     .ms-chk {
       width: 15px; height: 15px; border-radius: 5px; flex: none; cursor: pointer;
-      border: 1.5px solid var(--card-chip-bd); background: rgba(255,255,255,0.14);
+      border: 1.5px solid var(--border-strong, #d0d5dd); background: var(--bg-card, #ffffff);
       color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
     }
-    .skin-minimal .ms-chk { border-color: var(--border-strong, #d0d5dd); background: var(--bg-card, #ffffff); }
+    .has-photo .ms-chk { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.45); }
     .ms-chk.on { background: #10b981; border-color: #10b981; }
     .ms-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ms-txt.on { text-decoration: line-through; opacity: 0.56; }
     .ms-del {
-      border: 0; background: transparent; color: var(--card-muted); cursor: pointer;
-      font-size: 13px; line-height: 1; padding: 0 3px; opacity: 0.6;
+      border: 0; background: transparent; color: var(--text-muted, #8a94a6); cursor: pointer;
+      font-size: 13px; line-height: 1; padding: 0 3px; opacity: 0.65;
     }
     .ms-del:hover { opacity: 1; color: #ef4444; }
     .ms-add {
       width: 100%; padding: 6px 10px; border-radius: 9px; font-size: 12px;
-      border: 1px solid var(--card-chip-bd);
-      background: var(--card-chip-bg); color: var(--card-fg);
+      border: 1px solid var(--border-subtle, #e6e8ee);
+      background: var(--bg-elevated, #f2f4f7); color: var(--text-primary, #171a23);
     }
-    .ms-add::placeholder { color: var(--card-muted); }
+    .ms-add:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
+    .has-photo .ms-add { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.28); color: #fff; }
+    .has-photo .ms-add::placeholder { color: rgba(255,255,255,0.72); }
 
     .empty-state {
       grid-column: 1 / -1; text-align: center; padding: 48px 16px;
-      border-radius: 20px; border: 1.5px dashed var(--border-strong, #d0d5dd);
+      border-radius: 16px; border: 1.5px dashed var(--border-strong, #d0d5dd);
       background: var(--bg-card, #ffffff); display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
 
     /* Modal */
     .modal-mask {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(10, 14, 24, 0.54); backdrop-filter: blur(4px);
+      background: rgba(10, 14, 24, 0.5); backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-mask[hidden] { display: none; }
     .modal {
-      width: min(560px, 100%); max-height: 92vh; overflow-y: auto;
-      background: var(--bg-card, #ffffff); border: 1px solid var(--border-strong, #d0d5dd);
-      border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 26px 64px -18px rgba(0,0,0,0.48);
+      width: min(540px, 100%); max-height: 92vh; overflow-y: auto;
+      background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e6e8ee);
+      border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 13px;
+      box-shadow: 0 24px 60px -18px rgba(0,0,0,0.38);
     }
     .preview-card {
-      position: relative; border-radius: 16px; padding: 14px 16px; overflow: hidden;
-      min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--card-bg); color: var(--card-fg); border: 1px solid var(--card-border);
+      position: relative; border-radius: 16px; padding: 15px 16px; overflow: hidden;
+      min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
+      border: 1px solid var(--border-subtle, #e6e8ee);
     }
+    .preview-card.has-photo { color: #ffffff; border-color: transparent; }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 11.5px; font-weight: 650; color: var(--text-secondary, #4b5563); }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary, #4b5563); }
     .inp {
       width: 100%; padding: 8px 10px; border-radius: 10px;
       border: 1px solid var(--border-subtle, #e6e8ee);
@@ -306,16 +334,16 @@
     }
     .inp:focus { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
 
-    /* Swatches */
-    .swatch-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .skin-swatch {
-      width: 28px; height: 28px; border-radius: 9px; cursor: pointer;
+    /* Accent color dots */
+    .swatch-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 24px; height: 24px; border-radius: 999px; cursor: pointer;
       border: 2px solid transparent; transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .skin-swatch:hover { transform: scale(1.08); }
-    .skin-swatch.active { box-shadow: 0 0 0 2px var(--bg-card, #ffffff), 0 0 0 4px var(--accent, #0284c7); }
+    .color-dot:hover { transform: scale(1.1); }
+    .color-dot.active { box-shadow: 0 0 0 2px var(--bg-card, #ffffff), 0 0 0 4px var(--text-primary, #171a23); }
 
-    /* Custom themed select, icon picker & datepicker */
+    /* Custom select, icon picker & datepicker */
     .wb-select { position: relative; flex: 1; min-width: 0; }
     .wb-select-trigger, .wb-dp-trigger, .wb-icon-trigger {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
@@ -326,16 +354,16 @@
       transition: border-color 0.14s ease, background 0.14s ease;
     }
     .wb-select-trigger, .wb-dp-trigger { width: 100%; }
-    .wb-icon-trigger { width: 46px; justify-content: center; font-size: 18px; flex: none; padding: 5px 0; }
+    .wb-icon-trigger { width: 44px; justify-content: center; font-size: 18px; flex: none; padding: 5px 0; }
     .wb-select-trigger:hover, .wb-dp-trigger:hover, .wb-icon-trigger:hover { border-color: var(--border-strong, #d0d5dd); background: var(--bg-hover, #eef1f6); }
     .wb-select-trigger.open, .wb-dp-trigger.open, .wb-icon-trigger.open { border-color: var(--accent, #0284c7); background: var(--bg-card, #ffffff); }
 
     .wb-select-menu {
-      position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 160;
-      padding: 5px; border-radius: 12px; min-width: 190px;
+      position: absolute; top: calc(100% + 5px); left: 0; right: 0; z-index: 170;
+      padding: 5px; border-radius: 12px; min-width: 186px;
       border: 1px solid var(--border-subtle, #e6e8ee);
       background: var(--bg-card, #ffffff);
-      box-shadow: 0 16px 36px -8px rgba(15,23,42,0.24);
+      box-shadow: 0 16px 36px -8px rgba(15,23,42,0.22);
       display: flex; flex-direction: column; gap: 2px;
     }
     .wb-select-menu[hidden] { display: none; }
@@ -347,21 +375,18 @@
     }
     .wb-select-opt:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
     .wb-select-opt.active { background: var(--accent-soft, #f0f9ff); color: var(--accent, #0284c7); font-weight: 600; }
-    .cat-add-row {
-      display: flex; gap: 5px; padding-top: 5px; margin-top: 3px;
-      border-top: 1px solid var(--border-subtle, #e6e8ee);
-    }
+    .cat-add-row { display: flex; gap: 5px; padding-top: 5px; margin-top: 3px; border-top: 1px solid var(--border-subtle, #e6e8ee); }
 
     .wb-icon-pop, .wb-dp-pop {
-      position: fixed; z-index: 190; padding: 11px; border-radius: 14px;
+      position: fixed; z-index: 195; padding: 11px; border-radius: 14px;
       border: 1px solid var(--border-subtle, #e6e8ee);
       background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
-      box-shadow: 0 20px 44px -10px rgba(15,23,42,0.3);
+      box-shadow: 0 20px 44px -10px rgba(15,23,42,0.26);
       display: flex; flex-direction: column; gap: 8px;
     }
     .wb-icon-pop[hidden], .wb-dp-pop[hidden] { display: none; }
     .wb-icon-pop { width: 292px; max-height: 310px; overflow-y: auto; }
-    .icon-grp-label { font-size: 10.5px; font-weight: 650; color: var(--text-muted, #8a94a6); margin-bottom: 3px; }
+    .icon-grp-label { font-size: 10.5px; font-weight: 600; color: var(--text-muted, #8a94a6); margin-bottom: 3px; }
     .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
     .icon-cell {
       height: 30px; border: 0; border-radius: 8px; background: transparent;
@@ -383,46 +408,31 @@
     .wb-dp-week span { font-size: 10.5px; font-weight: 600; color: var(--text-muted, #8a94a6); padding: 2px 0; }
     .wb-dp-day {
       height: 30px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
-      font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
-      color: var(--text-primary, #171a23);
+      font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-primary, #171a23);
     }
     .wb-dp-day:hover { background: var(--bg-hover, #eef1f6); }
-    .wb-dp-day.out { color: var(--text-muted, #8a94a6); opacity: 0.52; }
+    .wb-dp-day.out { color: var(--text-muted, #8a94a6); opacity: 0.5; }
     .wb-dp-day.today { box-shadow: inset 0 0 0 1px var(--accent, #0284c7); color: var(--accent, #0284c7); font-weight: 700; }
     .wb-dp-day.sel { background: var(--accent, #0284c7); color: #fff; font-weight: 700; }
-    .wb-dp-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-top: 6px; border-top: 1px solid var(--border-subtle, #e6e8ee);
-    }
-    .wb-dp-link {
-      border: 0; background: transparent; color: var(--accent, #0284c7);
-      font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px;
-    }
+    .wb-dp-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--border-subtle, #e6e8ee); }
+    .wb-dp-link { border: 0; background: transparent; color: var(--accent, #0284c7); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
     .wb-dp-link:hover { background: var(--accent-soft, #f0f9ff); }
 
     .undo-bar {
-      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 200;
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 210;
       display: flex; align-items: center; gap: 12px;
       padding: 9px 14px; border-radius: 12px;
       background: var(--text-primary, #171a23); color: var(--bg-card, #ffffff);
-      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px -8px rgba(0,0,0,0.42);
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 12px 28px -8px rgba(0,0,0,0.4);
     }
     .undo-bar[hidden] { display: none; }
-    .undo-btn {
-      border: 0; border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 700;
-      background: var(--accent, #0284c7); color: #ffffff; cursor: pointer;
-    }
+    .undo-btn { border: 0; border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 700; background: var(--accent, #0284c7); color: #fff; cursor: pointer; }
 
     .widget-only { display: none; }
-    @media (max-width: 860px) {
-      .cd-card.span-4, .cd-card.span-6 { grid-column: span 12; }
-    }
-    @media (max-width: 640px) {
-      body { padding: 14px; }
-      .form-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 860px) { .cd-card.span-4, .cd-card.span-6 { grid-column: span 12; } }
+    @media (max-width: 640px) { body { padding: 14px; } .form-grid { grid-template-columns: 1fr; } }
 
-    /* Bento Widget Mode (inherits active target atmosphere + full paging) */
+    /* Bento Widget Mode */
     html[data-desksill-mode="widget"],
     html[data-desksill-mode="widget"] body {
       height: 100%; min-height: 100%;
@@ -432,48 +442,43 @@
     }
     html[data-desksill-mode="widget"] ::-webkit-scrollbar-track { background: transparent; }
     html[data-desksill-mode="widget"] body { padding: 0; }
-    html[data-desksill-mode="widget"] .wrap {
-      max-width: none; gap: 0; height: 100vh; padding: 0; box-sizing: border-box;
-    }
+    html[data-desksill-mode="widget"] .wrap { max-width: none; gap: 0; height: 100vh; padding: 0; }
     html[data-desksill-mode="widget"] .full-only { display: none !important; }
     html[data-desksill-mode="widget"] .widget-only {
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
       gap: 6px; height: 100%; padding: 10px 12px; overflow: hidden;
-      background: var(--card-bg, var(--bg-card, #ffffff));
-      color: var(--card-fg, var(--text-primary, #171a23));
+      background: var(--bg-card, #ffffff); color: var(--text-primary, #171a23);
     }
+    html[data-desksill-mode="widget"] .widget-only.has-photo { color: #ffffff; }
     .w-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; justify-content: space-between; }
     .w-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .w-name { font-size: 16px; font-weight: 780; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .w-quote { font-size: 11px; color: var(--card-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-    .w-days { font-size: 34px; font-weight: 850; line-height: 1; color: var(--card-accent); font-variant-numeric: tabular-nums; cursor: pointer; }
-    .w-ms-list { display: none; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; border-top: 1px dashed var(--card-chip-bd); }
-    @media (min-height: 240px) {
-      .w-ms-list { display: flex; }
-    }
-    .w-foot {
-      position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; flex: none;
-    }
+    .w-name { font-size: 16px; font-weight: 750; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .w-quote { font-size: 11px; color: var(--text-muted, #8a94a6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .has-photo .w-quote { color: rgba(255,255,255,0.85); }
+    .w-days { font-size: 34px; font-weight: 800; line-height: 1; color: var(--dm-accent); font-variant-numeric: tabular-nums; cursor: pointer; }
+    .has-photo .w-days { color: #ffffff; }
+    .w-ms-list { display: none; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; border-top: 1px dashed var(--border-subtle, #e6e8ee); }
+    .has-photo .w-ms-list { border-top-color: rgba(255,255,255,0.28); }
+    @media (min-height: 240px) { .w-ms-list { display: flex; } }
+    .w-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; flex: none; }
     .w-nav-btn {
       width: 24px; height: 24px; flex: none; border-radius: 999px; cursor: pointer;
-      border: 1px solid var(--card-chip-bd); background: var(--card-chip-bg);
-      color: var(--card-fg); font-size: 13px; display: grid; place-items: center;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle, #e6e8ee); background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-secondary, #4b5563); font-size: 13px; display: grid; place-items: center;
     }
-    .w-nav-btn:hover { filter: brightness(1.08); }
-    .w-chips {
-      flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px;
-      overflow-x: auto; scrollbar-width: none; padding: 1px 0;
-    }
+    .w-nav-btn:hover { background: var(--bg-hover, #eef1f6); color: var(--text-primary, #171a23); }
+    .has-photo .w-nav-btn { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .w-chips { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 1px 0; }
     .w-chips::-webkit-scrollbar { display: none; }
     .w-chip {
       flex-shrink: 0; max-width: 150px; display: inline-flex; align-items: center; gap: 3px;
       padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--card-chip-bd); background: var(--card-chip-bg); color: var(--card-sub);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle, #e6e8ee); background: var(--bg-elevated, #f2f4f7);
+      color: var(--text-secondary, #4b5563);
     }
-    .w-chip.active { background: var(--card-fg); color: #0f172a; border-color: transparent; }
-    .skin-minimal .w-chip.active { background: var(--accent, #0284c7); color: #fff; }
+    .w-chip.active { background: var(--dm-soft); border-color: var(--dm-accent); color: var(--dm-accent); }
+    .has-photo .w-chip { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.9); }
+    .has-photo .w-chip.active { background: rgba(255,255,255,0.94); color: #0f172a; border-color: transparent; }
     .w-chip-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .w-chip-d { flex-shrink: 0; opacity: 0.85; font-variant-numeric: tabular-nums; }
   </style>
@@ -485,7 +490,7 @@
         <div class="logo">⏳</div>
         <div>
           <div class="title">考试与目标倒数日</div>
-          <div class="muted">可调宽窄与高矮 · 氛围渐变/照片背景 · 图标选择器 · 多项置顶 · 自定义分类</div>
+          <div class="muted">倒数纪念 · 重复周期 · 里程碑进度</div>
         </div>
       </div>
       <div class="row-tight">
@@ -504,14 +509,15 @@
     <div class="full-only bento-grid" id="bentoGrid"></div>
 
     <!-- Widget Mode -->
-    <div class="widget-only skin-minimal" id="widgetShell">
+    <div class="widget-only acc-sky" id="widgetShell">
+      <div class="cd-strip"></div>
       <div class="cd-bg-photo" id="wBgPhoto" hidden></div>
       <div class="cd-bg-scrim" id="wBgScrim" hidden></div>
       <div class="w-body" id="wBody"></div>
       <div class="w-foot">
-        <button type="button" class="w-nav-btn" id="wPrevBtn" title="上一个目标">‹</button>
+        <button type="button" class="w-nav-btn" id="wPrevBtn" title="上一个">‹</button>
         <div class="w-chips" id="wChips"></div>
-        <button type="button" class="w-nav-btn" id="wNextBtn" title="下一个目标">›</button>
+        <button type="button" class="w-nav-btn" id="wNextBtn" title="下一个">›</button>
       </div>
     </div>
   </div>
@@ -520,38 +526,39 @@
   <div class="modal-mask" id="modalGoal" hidden>
     <div class="modal" role="dialog" aria-modal="true">
       <div class="row">
-        <h3 style="font-size:16px;font-weight:750;" id="modalTitle">新建倒数目标</h3>
+        <h3 style="font-size:16px;font-weight:750;" id="modalTitle">新建目标</h3>
         <button class="btn btn-sm" id="btnCloseModal" type="button">关闭</button>
       </div>
 
-      <div class="preview-card skin-minimal" id="modalPreview">
+      <div class="preview-card acc-sky" id="modalPreview">
+        <div class="cd-strip"></div>
         <div class="cd-bg-photo" id="pvPhoto" hidden></div>
         <div class="cd-bg-scrim" id="pvScrim" hidden></div>
         <div style="position:relative;z-index:1;min-width:0;flex:1;">
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:7px;">
             <span id="pvIcon" style="font-size:18px;">⏳</span>
             <span id="pvTitle" style="font-size:15px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">目标预览</span>
           </div>
-          <div id="pvQuote" style="font-size:11.5px;color:var(--card-sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击右侧数字可切换 天 / 周 / 小时</div>
+          <div id="pvQuote" style="font-size:11.5px;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
         </div>
         <div style="position:relative;z-index:1;text-align:right;flex:none;">
-          <div id="pvDays" style="font-size:28px;font-weight:850;line-height:1;color:var(--card-accent);">60</div>
-          <div style="font-size:10.5px;color:var(--card-sub);">天后</div>
+          <div id="pvDays" style="font-size:28px;font-weight:800;line-height:1;color:var(--dm-accent);">60</div>
+          <div id="pvUnit" style="font-size:10.5px;opacity:.72;">天后</div>
         </div>
       </div>
 
       <div class="row-tight" id="presetBar">
-        <span class="muted">模板：</span>
+        <span class="muted">模板</span>
         <button class="btn btn-xs" data-tpl="kaoyan" type="button">🎓 考研</button>
         <button class="btn btn-xs" data-tpl="cet" type="button">📘 四六级</button>
         <button class="btn btn-xs" data-tpl="project" type="button">🚀 项目</button>
         <button class="btn btn-xs" data-tpl="anniv" type="button">🌸 纪念日</button>
-        <button class="btn btn-xs" data-tpl="travel" type="button">✈️ 旅行</button>
+        <button class="btn btn-xs" data-tpl="birthday" type="button">🎂 生日</button>
       </div>
 
       <div class="form-grid">
         <div class="field"><label>目标名称</label><input class="inp" id="inpTitle" maxlength="40" placeholder="例如：考研初试冲刺" /></div>
-        <div class="field"><label>图标 & 分类（可自定义）</label>
+        <div class="field"><label>图标与分类</label>
           <div style="display:flex;gap:6px;">
             <button type="button" class="wb-icon-trigger" id="btnPickIcon" title="选择图标">⏳</button>
             <div class="wb-select" id="inpCatWrap">
@@ -563,43 +570,50 @@
             </div>
           </div>
         </div>
-        <div class="field"><label>目标日期（过去日期自动正数）</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
-        <div class="field"><label>起始日期（计算时间进度）</label><button type="button" class="wb-dp-trigger" id="btnInpStart"><span id="lblInpStart">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
-        <div class="field full"><label>一句话氛围寄语（可选）</label><input class="inp" id="inpQuote" maxlength="60" placeholder="例如：稳住节奏，每天向前推进一点点" /></div>
-        <div class="field"><label>日均可用学习小时（0–12h）</label><input class="inp" id="inpHours" type="number" min="0" max="12" step="0.5" value="3" /></div>
-        <div class="field"><label>默认卡片尺寸</label>
+        <div class="field"><label>目标日期</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
+        <div class="field"><label>起始日期</label><button type="button" class="wb-dp-trigger" id="btnInpStart"><span id="lblInpStart">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
+        <div class="field"><label>重复周期</label>
+          <div class="seg" id="repeatSeg" style="width:100%;">
+            <button type="button" class="seg-btn active" data-repeat="none" style="flex:1;padding:5px 6px;">不重复</button>
+            <button type="button" class="seg-btn" data-repeat="monthly" style="flex:1;padding:5px 6px;">每月</button>
+            <button type="button" class="seg-btn" data-repeat="yearly" style="flex:1;padding:5px 6px;">每年</button>
+          </div>
+        </div>
+        <div class="field"><label>日均学时</label><input class="inp" id="inpHours" type="number" min="0" max="12" step="0.5" value="3" /></div>
+        <div class="field full"><label>寄语</label><input class="inp" id="inpQuote" maxlength="60" placeholder="写一句给自己的话" /></div>
+        <div class="field"><label>卡片尺寸</label>
           <div style="display:flex;gap:6px;">
-            <div class="seg" id="spanSeg" style="flex:1;justify-content:center;">
-              <button type="button" class="seg-btn" data-span="4" style="padding:4px 8px;">1/3</button>
-              <button type="button" class="seg-btn active" data-span="6" style="padding:4px 8px;">半宽</button>
-              <button type="button" class="seg-btn" data-span="12" style="padding:4px 8px;">整行</button>
+            <div class="seg" id="spanSeg" style="flex:1;">
+              <button type="button" class="seg-btn" data-span="4" style="flex:1;padding:4px 6px;">1/3</button>
+              <button type="button" class="seg-btn active" data-span="6" style="flex:1;padding:4px 6px;">半宽</button>
+              <button type="button" class="seg-btn" data-span="12" style="flex:1;padding:4px 6px;">整行</button>
             </div>
             <div class="seg" id="rowsSeg">
-              <button type="button" class="seg-btn active" data-rows="1" style="padding:4px 8px;">标准</button>
-              <button type="button" class="seg-btn" data-rows="2" style="padding:4px 8px;">展开</button>
+              <button type="button" class="seg-btn active" data-rows="1" style="padding:4px 7px;">标准</button>
+              <button type="button" class="seg-btn" data-rows="2" style="padding:4px 7px;">展开</button>
             </div>
           </div>
         </div>
-        <div class="field full"><label>卡片氛围主题 / 自定义背景图片</label>
-          <div class="row" style="gap:10px;">
-            <div class="swatch-row" id="skinSwatches"></div>
+        <div class="field"><label>点缀色</label><div class="swatch-row" id="accentSwatches" style="height:34px;"></div></div>
+        <div class="field full"><label>背景图片</label>
+          <div class="row" style="gap:8px;">
             <div class="row-tight">
-              <button type="button" class="btn btn-sm" id="btnUploadBg">🖼 上传背景图</button>
-              <button type="button" class="btn btn-sm btn-danger" id="btnClearBg" hidden>移除图片</button>
+              <button type="button" class="btn btn-sm" id="btnUploadBg">上传图片</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnClearBg" hidden>移除</button>
               <input id="inpBgFile" type="file" accept="image/*" hidden />
             </div>
-          </div>
-          <div id="dimRow" hidden style="display:none;align-items:center;gap:8px;margin-top:6px;">
-            <span class="muted">遮罩浓度</span>
-            <input id="inpBgDim" type="range" min="0.2" max="0.78" step="0.02" value="0.46" style="flex:1;accent-color:var(--accent,#0284c7);" />
-            <span class="muted" id="lblBgDim" style="width:36px;text-align:right;">46%</span>
+            <div id="dimRow" hidden style="display:none;align-items:center;gap:8px;flex:1;max-width:260px;">
+              <span class="muted">遮罩</span>
+              <input id="inpBgDim" type="range" min="0.2" max="0.78" step="0.02" value="0.46" style="flex:1;accent-color:var(--accent,#0284c7);" />
+              <span class="muted" id="lblBgDim" style="width:34px;text-align:right;">46%</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="row" style="justify-content:flex-end;padding-top:4px;">
         <button class="btn" id="btnCancelModal" type="button">取消</button>
-        <button class="btn btn-primary" id="btnSaveGoal" type="button">保存目标</button>
+        <button class="btn btn-primary" id="btnSaveGoal" type="button">保存</button>
       </div>
     </div>
   </div>
@@ -640,27 +654,30 @@
       };
 
       var DEFAULT_CATS = ['考试', '目标', '项目', '纪念日'];
-      var SKINS = [
-        { id: 'minimal', label: '极简', swatch: 'linear-gradient(135deg,#e2e8f0,#f8fafc)' },
-        { id: 'ocean', label: '海屿晴蓝', swatch: 'linear-gradient(135deg,#075985,#0ea5e9)' },
-        { id: 'sunset', label: '落日余晖', swatch: 'linear-gradient(135deg,#ea580c,#db2777)' },
-        { id: 'aurora', label: '极光星河', swatch: 'linear-gradient(135deg,#1e1b4b,#0f766e)' },
-        { id: 'forest', label: '森语翠绿', swatch: 'linear-gradient(135deg,#064e3b,#10b981)' },
-        { id: 'sakura', label: '樱花暮粉', swatch: 'linear-gradient(135deg,#9d174d,#f43f5e)' },
-        { id: 'gold', label: '琥珀暖阳', swatch: 'linear-gradient(135deg,#78350f,#f59e0b)' }
+      var ACCENTS = [
+        { id: 'sky', label: '晴蓝', color: '#0284c7' },
+        { id: 'indigo', label: '靛蓝', color: '#6366f1' },
+        { id: 'emerald', label: '翠绿', color: '#10b981' },
+        { id: 'amber', label: '琥珀', color: '#f59e0b' },
+        { id: 'rose', label: '玫红', color: '#f43f5e' },
+        { id: 'slate', label: '石墨', color: '#64748b' }
       ];
+      var LEGACY_ACCENT_MAP = {
+        ocean: 'sky', aurora: 'indigo', forest: 'emerald',
+        gold: 'amber', sunset: 'rose', sakura: 'rose', minimal: 'sky'
+      };
       var ICON_GROUPS = [
         { label: '学业考试', icons: ['🎓', '📘', '📚', '✍️', '📝', '🧮', '🔬', '🏆'] },
         { label: '项目目标', icons: ['🚀', '🎯', '💻', '⚡', '🔥', '📈', '🛠️', '🧩'] },
-        { label: '浪漫纪念', icons: ['🌸', '❤️', '🌙', '✨', '🌱', '💍', '🎂', '🕊️'] },
+        { label: '纪念日常', icons: ['🌸', '❤️', '🌙', '✨', '🌱', '💍', '🎂', '🕊️'] },
         { label: '生活旅行', icons: ['✈️', '🏖️', '⛰️', '🏃', '🎵', '☕', '📷', '⏳'] }
       ];
       var PRESETS = {
-        kaoyan: { icon: '🎓', cat: '考试', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点', offset: 100, hours: 5.5, theme: 'aurora', span: 12, rows: 1, ms: ['英语词汇二刷', '数学真题套卷', '专业课框架背诵'] },
-        cet: { icon: '📘', cat: '考试', title: '英语六级考试', quote: '每天精听半小时，考场从容不迫', offset: 80, hours: 2.5, theme: 'ocean', span: 6, rows: 2, ms: ['听力真题 10 套', '阅读精析', '写作模板整理'] },
-        project: { icon: '🚀', cat: '项目', title: '作品集上线发布', quote: '打磨每一个让人眼前一亮的细节', offset: 21, hours: 3, theme: 'sunset', span: 6, rows: 2, ms: ['核心功能收尾', '真机体验验收', '文档与截图'] },
-        anniv: { icon: '🌸', cat: '纪念日', title: '坚持自律学习', quote: '记录每一个认真生活的日子', offset: -30, hours: 0, theme: 'sakura', span: 6, rows: 1, ms: [] },
-        travel: { icon: '✈️', cat: '生活', title: '毕业海边旅行', quote: '攒够期待，出发看海', offset: 45, hours: 0, theme: 'gold', span: 6, rows: 1, ms: ['订机票与酒店', '列拍照打卡清单'] }
+        kaoyan: { icon: '🎓', cat: '考试', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点', offset: 100, hours: 5.5, repeat: 'none', accent: 'indigo', span: 12, rows: 1, ms: ['英语词汇二刷', '数学真题套卷', '专业课框架背诵'] },
+        cet: { icon: '📘', cat: '考试', title: '英语六级考试', quote: '每天精听半小时，考场从容不迫', offset: 80, hours: 2.5, repeat: 'none', accent: 'sky', span: 6, rows: 2, ms: ['听力真题 10 套', '阅读精析', '写作模板整理'] },
+        project: { icon: '🚀', cat: '项目', title: '作品集上线发布', quote: '把每个细节打磨到自己满意', offset: 21, hours: 3, repeat: 'none', accent: 'amber', span: 6, rows: 2, ms: ['核心功能收尾', '真机体验验收', '文档与截图'] },
+        anniv: { icon: '🌸', cat: '纪念日', title: '坚持自律学习', quote: '记录每一个认真生活的日子', offset: -30, hours: 0, repeat: 'none', accent: 'rose', span: 6, rows: 1, ms: [] },
+        birthday: { icon: '🎂', cat: '纪念日', title: '生日倒数', quote: '愿新的一岁平安喜乐', offset: 45, hours: 0, repeat: 'yearly', accent: 'emerald', span: 6, rows: 1, ms: [] }
       };
 
       function $(id) { return document.getElementById(id); }
@@ -672,6 +689,30 @@
         var p = String(s || '').split('-').map(Number);
         if (p.length !== 3 || !p[0]) return null;
         return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function effectiveTargetDate(ev) {
+        var base = parseDate(ev.targetDate);
+        if (!base) return ev.targetDate;
+        if (!ev.repeat || ev.repeat === 'none') return ev.targetDate;
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var next = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+        if (ev.repeat === 'yearly') {
+          next.setFullYear(today.getFullYear());
+          if (next < today) next.setFullYear(today.getFullYear() + 1);
+          return fmtDate(next);
+        }
+        if (ev.repeat === 'monthly') {
+          var day = base.getDate();
+          var tryDate = new Date(today.getFullYear(), today.getMonth(), Math.min(day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()));
+          if (tryDate < today) {
+            var nm = today.getMonth() + 1;
+            var ny = today.getFullYear() + (nm > 11 ? 1 : 0);
+            nm = nm % 12;
+            tryDate = new Date(ny, nm, Math.min(day, new Date(ny, nm + 1, 0).getDate()));
+          }
+          return fmtDate(tryDate);
+        }
+        return ev.targetDate;
       }
       function diffDaysFromToday(dateStr) {
         var t = new Date(); t.setHours(0, 0, 0, 0);
@@ -689,9 +730,9 @@
       var DEFAULT_EVENTS = [
         {
           id: 'ev1', title: '考研初试冲刺', quote: '稳住节奏，每天向前推进一点点',
-          targetDate: addDays(98), startDate: addDays(-22),
+          targetDate: addDays(98), startDate: addDays(-22), repeat: 'none',
           category: '考试', icon: '🎓', pinned: true, dailyHours: 5.5,
-          theme: 'aurora', bgImage: '', bgDim: 0.46, span: 12, rows: 1, unitMode: 'days',
+          accent: 'indigo', bgImage: '', bgDim: 0.46, span: 12, rows: 1, unitMode: 'days',
           milestones: [
             { id: 'm1', text: '高频核心词二刷', done: true },
             { id: 'm2', text: '高数错题本梳理', done: true },
@@ -700,9 +741,9 @@
         },
         {
           id: 'ev2', title: '课程设计答辩', quote: '宁缺毋滥，打磨到自己满意',
-          targetDate: addDays(21), startDate: addDays(-9),
+          targetDate: addDays(21), startDate: addDays(-9), repeat: 'none',
           category: '项目', icon: '🚀', pinned: true, dailyHours: 3,
-          theme: 'ocean', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
+          accent: 'sky', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
           milestones: [
             { id: 'm4', text: '演示 Demo 联调', done: true },
             { id: 'm5', text: '答辩 PPT 定稿', done: false }
@@ -710,9 +751,9 @@
         },
         {
           id: 'ev3', title: '坚持自律学习打卡', quote: '记录每一个认真生活的日子',
-          targetDate: addDays(-42), startDate: addDays(-42),
+          targetDate: addDays(-42), startDate: addDays(-42), repeat: 'none',
           category: '纪念日', icon: '🌸', pinned: false, dailyHours: 0,
-          theme: 'sakura', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
+          accent: 'rose', bgImage: '', bgDim: 0.46, span: 6, rows: 2, unitMode: 'days',
           milestones: []
         }
       ];
@@ -722,7 +763,6 @@
       var widgetIdx = 0;
       var editingId = null;
       var pendingPresetMs = [];
-      var dragFromId = null;
       var undoFn = null;
       var undoTimer = null;
 
@@ -731,7 +771,8 @@
       var selectedCat = '考试';
       var targetDateVal = addDays(60);
       var startDateVal = addDays(0);
-      var selectedTheme = 'ocean';
+      var selectedRepeat = 'none';
+      var selectedAccent = 'sky';
       var selectedBgImage = '';
       var selectedBgDim = 0.46;
       var selectedSpan = 6;
@@ -743,11 +784,19 @@
       var dpViewYear = new Date().getFullYear();
       var dpViewMonth = new Date().getMonth();
 
+      // Apple-silky FLIP + Pointer Drag state
+      var prevRects = new Map();
+      var flipTimers = new Map();
+      var dragSession = null;
+      var dragGhost = null;
+
       function normalizeEv(ev) {
         var span = Number(ev.span);
         if (span !== 4 && span !== 6 && span !== 12) span = 6;
         var rows = Number(ev.rows) === 2 ? 2 : 1;
-        var theme = SKINS.some(function (s) { return s.id === ev.theme; }) ? ev.theme : 'minimal';
+        var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || 'sky';
+        var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : 'sky';
+        var repeat = ev.repeat === 'monthly' || ev.repeat === 'yearly' ? ev.repeat : 'none';
         var um = ev.unitMode === 'weeks' || ev.unitMode === 'hours' ? ev.unitMode : 'days';
         return {
           id: String(ev.id || uid('ev')),
@@ -755,11 +804,12 @@
           quote: String(ev.quote || '').trim(),
           targetDate: /^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30),
           startDate: /^\d{4}-\d{2}-\d{2}$/.test(String(ev.startDate || '')) ? ev.startDate : addDays(0),
+          repeat: repeat,
           category: String(ev.category || '目标').trim() || '目标',
           icon: String(ev.icon || '⏳').trim() || '⏳',
           pinned: !!ev.pinned,
           dailyHours: Math.max(0, Math.min(12, Number(ev.dailyHours != null ? ev.dailyHours : 3))),
-          theme: theme,
+          accent: accent,
           bgImage: typeof ev.bgImage === 'string' && ev.bgImage.indexOf('data:image/') === 0 ? ev.bgImage : '',
           bgDim: Math.max(0.2, Math.min(0.78, Number(ev.bgDim != null ? ev.bgDim : 0.46))),
           span: span,
@@ -780,18 +830,11 @@
         return list;
       }
 
-      function skinClasses(theme, hasPhoto) {
-        if (hasPhoto) return 'skin-rich';
-        if (!theme || theme === 'minimal') return 'skin-minimal';
-        return 'skin-' + theme + ' skin-rich';
-      }
-
       function formatCounter(diff, mode) {
         var abs = Math.abs(diff);
-        if (diff === 0) return { num: '0', unit: '就是今天 🎉' };
+        if (diff === 0) return { num: '0', unit: '就是今天' };
         if (mode === 'weeks') {
-          var w = Math.floor(abs / 7);
-          var d = abs % 7;
+          var w = Math.floor(abs / 7), d = abs % 7;
           return { num: w + 'w', unit: (d ? d + '天 · ' : '') + (diff > 0 ? '后' : '已过') };
         }
         if (mode === 'hours') {
@@ -800,8 +843,8 @@
         return { num: String(abs), unit: diff > 0 ? '天后' : '天已坚持' };
       }
 
-      function timePct(ev) {
-        var s = parseDate(ev.startDate), e = parseDate(ev.targetDate);
+      function timePct(ev, effDate) {
+        var s = parseDate(ev.startDate), e = parseDate(effDate);
         var t = new Date(); t.setHours(0, 0, 0, 0);
         if (!s || !e || e.getTime() <= s.getTime()) return 0;
         return Math.max(0, Math.min(100, Math.round(((t.getTime() - s.getTime()) / (e.getTime() - s.getTime())) * 100)));
@@ -810,11 +853,10 @@
         if (!ev.milestones || !ev.milestones.length) return null;
         return Math.round((ev.milestones.filter(function (m) { return m.done; }).length / ev.milestones.length) * 100);
       }
-      function sortedEvents() {
-        return events.slice().sort(function (a, b) {
-          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-          return 0; // preserve user drag order within pinned / unpinned groups
-        });
+      function orderedEvents() {
+        var pinned = events.filter(function (e) { return e.pinned; });
+        var rest = events.filter(function (e) { return !e.pinned; });
+        return pinned.concat(rest);
       }
       function showUndo(msg, fn) {
         if (undoTimer) clearTimeout(undoTimer);
@@ -822,6 +864,50 @@
         $('undoText').textContent = msg;
         $('undoBar').hidden = false;
         undoTimer = setTimeout(function () { undoFn = null; $('undoBar').hidden = true; }, 5000);
+      }
+
+      function captureFlipRects() {
+        var rects = new Map();
+        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+          rects.set(el.getAttribute('data-card-id'), el.getBoundingClientRect());
+        });
+        prevRects = rects;
+      }
+      function playFlip() {
+        if (!prevRects.size) return;
+        var draggedId = dragSession && dragSession.active ? dragSession.id : null;
+        var toAnim = [];
+        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+          var id = el.getAttribute('data-card-id');
+          if (id === draggedId) return;
+          var prev = prevRects.get(id);
+          if (!prev) return;
+          var next = el.getBoundingClientRect();
+          var dx = prev.left - next.left;
+          var dy = prev.top - next.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          if (flipTimers.has(id)) { clearTimeout(flipTimers.get(id)); flipTimers.delete(id); }
+          el.style.transition = 'none';
+          el.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+          el.style.zIndex = '5';
+          toAnim.push({ el: el, id: id });
+        });
+        prevRects = new Map();
+        if (!toAnim.length) return;
+        void document.body.offsetHeight;
+        requestAnimationFrame(function () {
+          toAnim.forEach(function (item) {
+            item.el.style.transition = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)';
+            item.el.style.transform = 'translate3d(0,0,0)';
+            var t = setTimeout(function () {
+              item.el.style.transition = '';
+              item.el.style.transform = '';
+              item.el.style.zIndex = '';
+              flipTimers.delete(item.id);
+            }, 360);
+            flipTimers.set(item.id, t);
+          });
+        });
       }
 
       async function load() {
@@ -839,14 +925,14 @@
       }
 
       function renderWidget() {
-        var list = sortedEvents();
+        var list = orderedEvents();
         var shell = $('widgetShell');
         var body = $('wBody');
         var chips = $('wChips');
         if (!list.length) {
-          shell.className = 'widget-only skin-minimal';
+          shell.className = 'widget-only acc-sky';
           $('wBgPhoto').hidden = true; $('wBgScrim').hidden = true;
-          body.innerHTML = '<div style="margin:auto;text-align:center;"><div style="font-size:13px;font-weight:700;">暂无倒数目标</div><div class="muted">打开完整页创建你的第一个氛围卡片</div></div>';
+          body.innerHTML = '<div style="margin:auto;text-align:center;"><div style="font-size:13px;font-weight:700;">暂无目标</div></div>';
           chips.innerHTML = '';
           $('wPrevBtn').disabled = true; $('wNextBtn').disabled = true;
           return;
@@ -855,21 +941,19 @@
         if (widgetIdx < 0) widgetIdx = list.length - 1;
         var ev = list[widgetIdx];
         var hasPhoto = !!ev.bgImage;
-        shell.className = 'widget-only ' + skinClasses(ev.theme, hasPhoto);
+        shell.className = 'widget-only acc-' + ev.accent + (hasPhoto ? ' has-photo' : '');
         if (hasPhoto) {
-          $('wBgPhoto').hidden = false;
-          $('wBgPhoto').style.backgroundImage = 'url("' + ev.bgImage + '")';
-          $('wBgScrim').hidden = false;
-          $('wBgScrim').style.background = 'rgba(10,14,24,' + ev.bgDim + ')';
+          $('wBgPhoto').hidden = false; $('wBgPhoto').style.backgroundImage = 'url("' + ev.bgImage + '")';
+          $('wBgScrim').hidden = false; $('wBgScrim').style.background = 'rgba(10,14,24,' + ev.bgDim + ')';
         } else {
           $('wBgPhoto').hidden = true; $('wBgScrim').hidden = true;
         }
-
-        var diff = diffDaysFromToday(ev.targetDate);
+        var effDate = effectiveTargetDate(ev);
+        var diff = diffDaysFromToday(effDate);
         var c = formatCounter(diff, ev.unitMode);
-        var tp = timePct(ev);
+        var tp = timePct(ev, effDate);
         var mp = msPct(ev);
-        var meta = ev.targetDate + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+        var meta = effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + 'h' : '');
 
         var msHtml = '';
         if (ev.milestones.length) {
@@ -881,28 +965,26 @@
         body.innerHTML =
           '<div class="w-hero-top">' +
             '<div style="min-width:0;flex:1;">' +
-              '<div class="cd-badges" style="margin-bottom:3px;">' +
-                '<span class="cd-badge">' + esc(ev.icon) + ' ' + esc(ev.category) + (ev.pinned ? ' · 置顶' : '') + '</span>' +
-                '<span class="cd-badge">' + (widgetIdx + 1) + ' / ' + list.length + '</span>' +
+              '<div class="row-tight" style="margin-bottom:3px;">' +
+                '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
+                '<span class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.78);' : '') + '">' + (widgetIdx + 1) + ' / ' + list.length + '</span>' +
               '</div>' +
-              '<div class="w-name">' + esc(ev.title) + '</div>' +
-              (ev.quote ? '<div class="w-quote">' + esc(ev.quote) + '</div>' : '<div class="w-quote">' + esc(meta) + '</div>') +
+              '<div class="w-name">' + esc(ev.icon) + ' ' + esc(ev.title) + '</div>' +
+              '<div class="w-quote">' + esc(ev.quote || meta) + '</div>' +
             '</div>' +
             '<div style="text-align:right;flex:none;">' +
-              '<div class="w-days" id="wCounterBtn" title="点击切换 天 / 周 / 小时">' + esc(c.num) + '</div>' +
-              '<div style="font-size:10.5px;color:var(--card-sub);font-weight:600;">' + esc(c.unit) + '</div>' +
+              '<div class="w-days" id="wCounterBtn">' + esc(c.num) + '</div>' +
+              '<div style="font-size:10.5px;opacity:.75;font-weight:600;">' + esc(c.unit) + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="cd-prog">' +
-            '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '时间已过 ' + tp + '%' : '已坚持 ' + Math.abs(diff) + ' 天') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : esc(meta)) + '</span></div>' +
+            '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '进度 ' + tp + '%' : '已坚持 ' + Math.abs(diff) + ' 天') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : esc(meta)) + '</span></div>' +
             '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + (diff >= 0 ? tp : 100) + '%;"></div></div>' +
           '</div>' +
           msHtml;
 
         var counterBtn = $('wCounterBtn');
-        if (counterBtn) {
-          counterBtn.addEventListener('click', function () { cycleUnit(ev.id); });
-        }
+        if (counterBtn) counterBtn.addEventListener('click', function () { cycleUnit(ev.id); });
         body.querySelectorAll('[data-wms]').forEach(function (b) {
           b.addEventListener('click', function () { toggleMilestone(b.getAttribute('data-wev'), b.getAttribute('data-wms')); });
         });
@@ -910,59 +992,57 @@
         $('wPrevBtn').disabled = list.length <= 1;
         $('wNextBtn').disabled = list.length <= 1;
         chips.innerHTML = list.map(function (item, idx) {
-          var d = diffDaysFromToday(item.targetDate);
+          var d = diffDaysFromToday(effectiveTargetDate(item));
           var badge = d === 0 ? '今天' : (d > 0 ? d + 'd' : '+' + Math.abs(d) + 'd');
-          return '<button type="button" class="w-chip ' + (idx === widgetIdx ? 'active' : '') + '" data-widx="' + idx + '" title="' + esc(item.title) + '"><span class="w-chip-t">' + esc(item.icon) + ' ' + esc(item.title) + '</span><span class="w-chip-d">· ' + badge + '</span></button>';
+          return '<button type="button" class="w-chip ' + (idx === widgetIdx ? 'active' : '') + '" data-widx="' + idx + '"><span class="w-chip-t">' + esc(item.icon) + ' ' + esc(item.title) + '</span><span class="w-chip-d">· ' + badge + '</span></button>';
         }).join('');
         chips.querySelectorAll('[data-widx]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            widgetIdx = Number(b.getAttribute('data-widx')) || 0;
-            renderWidget();
-          });
+          b.addEventListener('click', function () { widgetIdx = Number(b.getAttribute('data-widx')) || 0; renderWidget(); });
         });
         var actChip = chips.querySelector('.w-chip.active');
-        if (actChip && actChip.scrollIntoView) {
-          actChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-        }
+        if (actChip && actChip.scrollIntoView) actChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
       }
 
-      function renderFull() {
-        var list = sortedEvents();
+      function renderFull(useFlip) {
+        var list = orderedEvents();
         var cats = ['全部'].concat(allCategories());
         if (cats.indexOf(catFilter) === -1) catFilter = '全部';
         $('catPills').innerHTML = cats.map(function (c) {
           return '<button type="button" class="seg-btn ' + (c === catFilter ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
         }).join('');
         $('catPills').querySelectorAll('[data-cat]').forEach(function (b) {
-          b.addEventListener('click', function () { catFilter = b.getAttribute('data-cat'); renderFull(); });
+          b.addEventListener('click', function () { catFilter = b.getAttribute('data-cat'); renderFull(false); });
         });
 
         var filtered = list.filter(function (e) { return catFilter === '全部' || e.category === catFilter; });
-        var pinnedCount = list.filter(function (e) { return e.pinned; }).length;
-        $('summaryText').textContent = '共 ' + filtered.length + ' 个目标' + (pinnedCount ? ' · 已置顶 ' + pinnedCount : '') + ' · 拖拽卡片可排序';
+        $('summaryText').textContent = '共 ' + filtered.length + ' 项';
 
         if (!filtered.length) {
           $('bentoGrid').innerHTML =
             '<div class="empty-state">' +
               '<div style="font-size:32px;">⏳</div>' +
               '<div style="font-size:15px;font-weight:750;">还没有倒数目标</div>' +
-              '<div class="muted">选一个氛围渐变或上传纪念照片，让时间变得有温度</div>' +
-              '<button type="button" class="btn btn-primary" id="btnEmptyAdd">+ 新建第一个目标</button>' +
+              '<button type="button" class="btn btn-primary" id="btnEmptyAdd">+ 新建目标</button>' +
             '</div>';
           var eb = $('btnEmptyAdd');
           if (eb) eb.addEventListener('click', function () { openModal(null); });
           return;
         }
 
+        if (useFlip) captureFlipRects();
+
+        var draggingId = dragSession && dragSession.active ? dragSession.id : null;
         $('bentoGrid').innerHTML = filtered.map(function (ev) {
-          var diff = diffDaysFromToday(ev.targetDate);
+          var effDate = effectiveTargetDate(ev);
+          var diff = diffDaysFromToday(effDate);
           var c = formatCounter(diff, ev.unitMode);
-          var tp = timePct(ev);
+          var tp = timePct(ev, effDate);
           var mp = msPct(ev);
           var hasPhoto = !!ev.bgImage;
           var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
           var rowLbl = ev.rows === 2 ? '展开' : '标准';
-          var metaLine = ev.targetDate + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + 'h · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+          var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' ? ' · 每月' : '');
+          var metaLine = effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + 'h · 约 ' + Math.round(diff * ev.dailyHours) + 'h' : '');
 
           var visibleMs = ev.rows === 2 ? ev.milestones : ev.milestones.slice(0, 2);
           var hiddenMsCount = ev.milestones.length - visibleMs.length;
@@ -977,25 +1057,25 @@
                     '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
                   '</div>';
                 }).join('') +
-                (hiddenMsCount > 0 ? '<div class="muted" style="color:var(--card-muted);font-size:11px;">还有 ' + hiddenMsCount + ' 项（悬停点「展开」查看全部）</div>' : '') +
-                (ev.rows === 2 ? '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑，按 Enter 添加" />' : '') +
+                (hiddenMsCount > 0 ? '<div class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.72);' : '') + '">其余 ' + hiddenMsCount + ' 项</div>' : '') +
+                (ev.rows === 2 ? '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' : '') +
               '</div>';
           }
 
-          return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' ' + skinClasses(ev.theme, hasPhoto) + (ev.pinned ? ' pinned' : '') + '" draggable="true" data-card-id="' + esc(ev.id) + '">' +
+          return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '">' +
+            '<div class="cd-strip"></div>' +
             (hasPhoto ? '<div class="cd-bg-photo" style="background-image:url(\'' + ev.bgImage + '\');"></div><div class="cd-bg-scrim" style="background:rgba(10,14,24,' + ev.bgDim + ');"></div>' : '') +
             '<div class="cd-content">' +
               '<div class="cd-top">' +
-                '<div class="cd-badges">' +
-                  '<span class="cd-badge">' + esc(ev.category) + '</span>' +
-                  (ev.pinned ? '<span class="cd-badge">📌 置顶</span>' : '') +
-                '</div>' +
-                '<div class="cd-actions">' +
-                  '<button type="button" class="cd-act" data-span-id="' + esc(ev.id) + '" title="切换宽度（1/3 / 半宽 / 整行）">↔ ' + spanLbl + '</button>' +
-                  '<button type="button" class="cd-act" data-row-id="' + esc(ev.id) + '" title="切换高度（标准 / 展开）">↕ ' + rowLbl + '</button>' +
-                  '<button type="button" class="cd-act ' + (ev.pinned ? 'active' : '') + '" data-pin-id="' + esc(ev.id) + '" title="置顶 / 取消置顶（支持多个）">📌</button>' +
-                  '<button type="button" class="cd-act" data-edit-id="' + esc(ev.id) + '" title="编辑">✎</button>' +
-                  '<button type="button" class="cd-act danger" data-del-id="' + esc(ev.id) + '" title="删除">×</button>' +
+                '<span class="cd-cat-pill"><span class="cd-dot"></span>' + esc(ev.category) + '</span>' +
+                '<div class="cd-right-tools">' +
+                  '<div class="cd-hover-tools">' +
+                    '<button type="button" class="cd-tool-btn" data-span-id="' + esc(ev.id) + '">' + spanLbl + '</button>' +
+                    '<button type="button" class="cd-tool-btn" data-row-id="' + esc(ev.id) + '">' + rowLbl + '</button>' +
+                    '<button type="button" class="cd-tool-btn" data-edit-id="' + esc(ev.id) + '" title="编辑">编辑</button>' +
+                    '<button type="button" class="cd-tool-btn danger" data-del-id="' + esc(ev.id) + '" title="删除">×</button>' +
+                  '</div>' +
+                  '<button type="button" class="cd-pin-btn ' + (ev.pinned ? 'is-pinned' : '') + '" data-pin-id="' + esc(ev.id) + '" title="' + (ev.pinned ? '取消置顶' : '置顶') + '">📌' + (ev.pinned ? ' 已置顶' : '') + '</button>' +
                 '</div>' +
               '</div>' +
               '<div class="cd-main">' +
@@ -1004,14 +1084,14 @@
                   (ev.quote ? '<div class="cd-quote">' + esc(ev.quote) + '</div>' : '') +
                   '<div class="cd-meta">' + esc(metaLine) + '</div>' +
                 '</div>' +
-                '<div class="cd-counter" data-unit-id="' + esc(ev.id) + '" title="点击切换 天数 / 周+天 / 小时">' +
+                '<div class="cd-counter" data-unit-id="' + esc(ev.id) + '">' +
                   '<div class="cd-num">' + esc(c.num) + '</div>' +
                   '<div class="cd-unit">' + esc(c.unit) + '</div>' +
                 '</div>' +
               '</div>' +
               '<div style="display:flex;flex-direction:column;gap:8px;">' +
                 '<div class="cd-prog">' +
-                  '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '时间已过 ' + tp + '%' : '正数纪念 · 已坚持') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : '') + '</span></div>' +
+                  '<div class="cd-prog-meta"><span>' + (diff >= 0 ? '进度 ' + tp + '%' : '已坚持 ' + Math.abs(diff) + ' 天') + '</span><span>' + (mp != null ? '里程碑 ' + mp + '%' : '') + '</span></div>' +
                   '<div class="cd-prog-track"><div class="cd-prog-fill" style="width:' + (diff >= 0 ? tp : 100) + '%;"></div></div>' +
                 '</div>' +
                 msHtml +
@@ -1020,6 +1100,7 @@
           '</div>';
         }).join('');
 
+        if (useFlip) playFlip();
         bindCardEvents();
       }
 
@@ -1034,7 +1115,7 @@
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-span-id'); });
             if (!ev) return;
             ev.span = ev.span === 4 ? 6 : (ev.span === 6 ? 12 : 4);
-            save(); render();
+            save(); renderWidget(); renderFull(true);
           });
         });
         grid.querySelectorAll('[data-row-id]').forEach(function (b) {
@@ -1043,7 +1124,7 @@
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-row-id'); });
             if (!ev) return;
             ev.rows = ev.rows === 2 ? 1 : 2;
-            save(); render();
+            save(); renderWidget(); renderFull(true);
           });
         });
         grid.querySelectorAll('[data-pin-id]').forEach(function (b) {
@@ -1052,8 +1133,8 @@
             var ev = events.find(function (x) { return x.id === b.getAttribute('data-pin-id'); });
             if (!ev) return;
             ev.pinned = !ev.pinned;
-            save(); render();
-            api.toast(ev.pinned ? '已置顶（支持同时置顶多个）' : '已取消置顶', 'info');
+            save(); renderWidget(); renderFull(true);
+            api.toast(ev.pinned ? '已置顶' : '已取消置顶', 'info');
           });
         });
         grid.querySelectorAll('[data-edit-id]').forEach(function (b) {
@@ -1071,10 +1152,10 @@
             if (idx < 0) return;
             var removed = events[idx];
             events = events.filter(function (x) { return x.id !== id; });
-            save(); render();
+            save(); renderWidget(); renderFull(true);
             showUndo('已删除「' + removed.title + '」', function () {
               events.splice(Math.min(idx, events.length), 0, removed);
-              save(); render();
+              save(); renderWidget(); renderFull(true);
             });
           });
         });
@@ -1106,38 +1187,107 @@
           });
         });
 
-        // Drag-and-drop reorder
+        // Pointer drag with 60fps floating clone + live FLIP swap + pin exchange
         grid.querySelectorAll('.cd-card').forEach(function (card) {
-          card.addEventListener('dragstart', function (e) {
-            if (e.target && e.target.tagName === 'INPUT') { e.preventDefault(); return; }
-            dragFromId = card.getAttribute('data-card-id');
-            card.classList.add('dragging');
-            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-          });
-          card.addEventListener('dragend', function () {
-            dragFromId = null;
-            grid.querySelectorAll('.cd-card').forEach(function (c) { c.classList.remove('dragging', 'drag-over'); });
-          });
-          card.addEventListener('dragover', function (e) {
-            e.preventDefault();
-            var targetId = card.getAttribute('data-card-id');
-            if (dragFromId && dragFromId !== targetId) card.classList.add('drag-over');
-          });
-          card.addEventListener('dragleave', function () { card.classList.remove('drag-over'); });
-          card.addEventListener('drop', function (e) {
-            e.preventDefault();
-            card.classList.remove('drag-over');
-            var toId = card.getAttribute('data-card-id');
-            if (!dragFromId || !toId || dragFromId === toId) return;
-            var fromIdx = events.findIndex(function (x) { return x.id === dragFromId; });
-            var toIdx = events.findIndex(function (x) { return x.id === toId; });
-            if (fromIdx < 0 || toIdx < 0) return;
-            var moved = events.splice(fromIdx, 1)[0];
-            events.splice(toIdx, 0, moved);
-            save(); render();
+          card.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            if (e.target.closest('button, input, textarea, [data-unit-id]')) return;
+            var id = card.getAttribute('data-card-id');
+            var rect = card.getBoundingClientRect();
+            dragSession = {
+              id: id,
+              startX: e.clientX,
+              startY: e.clientY,
+              offsetX: e.clientX - rect.left,
+              offsetY: e.clientY - rect.top,
+              width: rect.width,
+              height: rect.height,
+              active: false,
+              lastSwapTarget: null,
+              lastSwapTime: 0
+            };
           });
         });
       }
+
+      function removeGhost() {
+        if (dragGhost && dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
+        dragGhost = null;
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragSession) return;
+        var dx = e.clientX - dragSession.startX;
+        var dy = e.clientY - dragSession.startY;
+        if (!dragSession.active) {
+          if (Math.hypot(dx, dy) < 6) return;
+          dragSession.active = true;
+          var origin = $('bentoGrid').querySelector('[data-card-id="' + dragSession.id + '"]');
+          if (origin) {
+            dragGhost = origin.cloneNode(true);
+            dragGhost.className = dragGhost.className.replace('is-ghost', '') + ' cd-drag-float';
+            dragGhost.style.width = dragSession.width + 'px';
+            dragGhost.style.height = dragSession.height + 'px';
+            document.body.appendChild(dragGhost);
+            origin.classList.add('is-ghost');
+          }
+        }
+        if (dragGhost) {
+          var tx = e.clientX - dragSession.offsetX;
+          var ty = e.clientY - dragSession.offsetY;
+          dragGhost.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(1.02)';
+        }
+
+        // Hit-test cards with 12% inset & 140ms cooldown
+        var now = performance.now();
+        if (now - dragSession.lastSwapTime < 140) return;
+        var hitId = null;
+        $('bentoGrid').querySelectorAll('.cd-card').forEach(function (el) {
+          if (hitId) return;
+          var id = el.getAttribute('data-card-id');
+          if (id === dragSession.id) return;
+          var r = el.getBoundingClientRect();
+          var padX = Math.min(28, r.width * 0.12);
+          var padY = Math.min(24, r.height * 0.12);
+          if (e.clientX >= r.left + padX && e.clientX <= r.right - padX && e.clientY >= r.top + padY && e.clientY <= r.bottom - padY) {
+            hitId = id;
+          }
+        });
+        if (!hitId || (hitId === dragSession.lastSwapTarget && now - dragSession.lastSwapTime < 220)) return;
+
+        var list = orderedEvents();
+        var fromIdx = list.findIndex(function (x) { return x.id === dragSession.id; });
+        var toIdx = list.findIndex(function (x) { return x.id === hitId; });
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+
+        var moved = list[fromIdx];
+        var target = list[toIdx];
+        // Exchange pin status seamlessly when crossing pinned/unpinned boundary
+        if (moved.pinned !== target.pinned) {
+          var tmpPin = moved.pinned;
+          moved.pinned = target.pinned;
+          target.pinned = tmpPin;
+        }
+        list.splice(fromIdx, 1);
+        list.splice(toIdx, 0, moved);
+        events = list;
+
+        dragSession.lastSwapTarget = hitId;
+        dragSession.lastSwapTime = now;
+        renderFull(true);
+      });
+
+      window.addEventListener('pointerup', function () {
+        if (!dragSession) return;
+        var wasActive = dragSession.active;
+        dragSession = null;
+        removeGhost();
+        if (wasActive) {
+          save();
+          renderWidget();
+          renderFull(false);
+        }
+      });
 
       function cycleUnit(id) {
         var ev = events.find(function (x) { return x.id === id; });
@@ -1152,17 +1302,17 @@
         if (m) m.done = !m.done;
         save(); render();
       }
-      function render() { renderWidget(); renderFull(); }
+      function render() { renderWidget(); renderFull(false); }
 
-      /* Widget Paging + Wheel Horizontal Scroll */
+      /* Widget paging */
       $('wPrevBtn').addEventListener('click', function () {
-        var list = sortedEvents();
+        var list = orderedEvents();
         if (list.length <= 1) return;
         widgetIdx = (widgetIdx - 1 + list.length) % list.length;
         renderWidget();
       });
       $('wNextBtn').addEventListener('click', function () {
-        var list = sortedEvents();
+        var list = orderedEvents();
         if (list.length <= 1) return;
         widgetIdx = (widgetIdx + 1) % list.length;
         renderWidget();
@@ -1174,41 +1324,38 @@
         }
       }, { passive: false });
 
-      /* Modal Preview & Controls */
+      /* Modal preview & controls */
       function renderPreview() {
         var hasPhoto = !!selectedBgImage;
-        $('modalPreview').className = 'preview-card ' + skinClasses(selectedTheme, hasPhoto);
+        $('modalPreview').className = 'preview-card acc-' + selectedAccent + (hasPhoto ? ' has-photo' : '');
         if (hasPhoto) {
-          $('pvPhoto').hidden = false;
-          $('pvPhoto').style.backgroundImage = 'url("' + selectedBgImage + '")';
-          $('pvScrim').hidden = false;
-          $('pvScrim').style.background = 'rgba(10,14,24,' + selectedBgDim + ')';
+          $('pvPhoto').hidden = false; $('pvPhoto').style.backgroundImage = 'url("' + selectedBgImage + '")';
+          $('pvScrim').hidden = false; $('pvScrim').style.background = 'rgba(10,14,24,' + selectedBgDim + ')';
           $('btnClearBg').hidden = false;
-          $('dimRow').hidden = false;
-          $('dimRow').style.display = 'flex';
+          $('dimRow').hidden = false; $('dimRow').style.display = 'flex';
         } else {
           $('pvPhoto').hidden = true; $('pvScrim').hidden = true;
           $('btnClearBg').hidden = true;
-          $('dimRow').hidden = true;
-          $('dimRow').style.display = 'none';
+          $('dimRow').hidden = true; $('dimRow').style.display = 'none';
         }
         $('lblBgDim').textContent = Math.round(selectedBgDim * 100) + '%';
         $('pvIcon').textContent = selectedIcon || '⏳';
         $('pvTitle').textContent = ($('inpTitle').value || '').trim() || '目标预览';
-        $('pvQuote').textContent = ($('inpQuote').value || '').trim() || '点击右侧数字可切换 天 / 周 / 小时';
-        var diff = diffDaysFromToday(targetDateVal);
-        $('pvDays').textContent = String(Math.abs(diff));
+        $('pvQuote').textContent = ($('inpQuote').value || '').trim();
+        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        var c = formatCounter(diff, 'days');
+        $('pvDays').textContent = c.num;
+        $('pvUnit').textContent = c.unit;
       }
 
-      function renderSkinSwatches() {
-        $('skinSwatches').innerHTML = SKINS.map(function (s) {
-          return '<button type="button" class="skin-swatch ' + (s.id === selectedTheme && !selectedBgImage ? 'active' : '') + '" data-skin="' + s.id + '" title="' + esc(s.label) + '" style="background:' + s.swatch + ';"></button>';
+      function renderAccentSwatches() {
+        $('accentSwatches').innerHTML = ACCENTS.map(function (a) {
+          return '<button type="button" class="color-dot ' + (a.id === selectedAccent ? 'active' : '') + '" data-acc="' + a.id + '" title="' + esc(a.label) + '" style="background:' + a.color + ';"></button>';
         }).join('');
-        $('skinSwatches').querySelectorAll('[data-skin]').forEach(function (b) {
+        $('accentSwatches').querySelectorAll('[data-acc]').forEach(function (b) {
           b.addEventListener('click', function () {
-            selectedTheme = b.getAttribute('data-skin');
-            selectedBgImage = '';
-            renderSkinSwatches();
+            selectedAccent = b.getAttribute('data-acc');
+            renderAccentSwatches();
             renderPreview();
           });
         });
@@ -1222,10 +1369,9 @@
           return '<button type="button" class="wb-select-opt ' + (act ? 'active' : '') + '" data-val="' + esc(c) + '" role="option"><span>' + esc(c) + '</span><span>' + (act ? '✓' : '') + '</span></button>';
         }).join('') +
         '<div class="cat-add-row">' +
-          '<input class="inp" id="inpNewCat" placeholder="自定义分类…" maxlength="10" style="padding:5px 8px;font-size:12px;" />' +
+          '<input class="inp" id="inpNewCat" placeholder="新分类" maxlength="10" style="padding:5px 8px;font-size:12px;" />' +
           '<button type="button" class="btn btn-sm btn-primary" id="btnAddCat">添加</button>' +
         '</div>';
-
         $('inpCatMenu').querySelectorAll('.wb-select-opt').forEach(function (opt) {
           opt.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -1242,30 +1388,15 @@
           $('inpCatLabel').textContent = selectedCat;
           renderCatMenu();
           closeCatMenu();
-          api.toast('已添加分类「' + name + '」', 'success');
         };
         $('btnAddCat').addEventListener('click', function (e) { e.stopPropagation(); addNewCat(); });
         $('inpNewCat').addEventListener('click', function (e) { e.stopPropagation(); });
-        $('inpNewCat').addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addNewCat(); }
-        });
+        $('inpNewCat').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addNewCat(); } });
       }
 
-      function closeCatMenu() {
-        $('inpCatMenu').hidden = true;
-        $('inpCatBtn').classList.remove('open');
-        $('inpCatBtn').setAttribute('aria-expanded', 'false');
-      }
-      function closeIconPop() {
-        $('iconPop').hidden = true;
-        $('btnPickIcon').classList.remove('open');
-      }
-      function closeDp() {
-        $('dpPop').hidden = true;
-        $('btnInpTarget').classList.remove('open');
-        $('btnInpStart').classList.remove('open');
-        activeDpField = null;
-      }
+      function closeCatMenu() { $('inpCatMenu').hidden = true; $('inpCatBtn').classList.remove('open'); $('inpCatBtn').setAttribute('aria-expanded', 'false'); }
+      function closeIconPop() { $('iconPop').hidden = true; $('btnPickIcon').classList.remove('open'); }
+      function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); $('btnInpStart').classList.remove('open'); activeDpField = null; }
 
       function openIconPop() {
         closeCatMenu(); closeDp();
@@ -1274,21 +1405,18 @@
           return '<div><div class="icon-grp-label">' + esc(g.label) + '</div><div class="icon-grid">' +
             g.icons.map(function (ic) {
               return '<button type="button" class="icon-cell ' + (ic === selectedIcon ? 'active' : '') + '" data-ic="' + esc(ic) + '">' + esc(ic) + '</button>';
-            }).join('') +
-          '</div></div>';
+            }).join('') + '</div></div>';
         }).join('') +
         '<div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--border-subtle,#e6e8ee);">' +
-          '<input class="inp" id="inpCustomIcon" value="' + esc(selectedIcon) + '" maxlength="4" placeholder="任意 Emoji" style="padding:5px 8px;font-size:12px;" />' +
+          '<input class="inp" id="inpCustomIcon" value="' + esc(selectedIcon) + '" maxlength="4" placeholder="Emoji" style="padding:5px 8px;font-size:12px;" />' +
           '<button type="button" class="btn btn-sm btn-primary" id="btnUseCustomIcon">使用</button>' +
         '</div>';
-
         pop.querySelectorAll('[data-ic]').forEach(function (b) {
           b.addEventListener('click', function (e) {
             e.stopPropagation();
             selectedIcon = b.getAttribute('data-ic');
             $('btnPickIcon').textContent = selectedIcon;
-            renderPreview();
-            closeIconPop();
+            renderPreview(); closeIconPop();
           });
         });
         $('btnUseCustomIcon').addEventListener('click', function (e) {
@@ -1298,15 +1426,11 @@
           closeIconPop();
         });
         $('inpCustomIcon').addEventListener('click', function (e) { e.stopPropagation(); });
-
-        pop.hidden = false;
-        $('btnPickIcon').classList.add('open');
+        pop.hidden = false; $('btnPickIcon').classList.add('open');
         var r = $('btnPickIcon').getBoundingClientRect();
-        var top = r.bottom + 6;
-        if (top + 310 > window.innerHeight) top = Math.max(8, r.top - 316);
-        var left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 300));
+        var top = r.bottom + 6; if (top + 310 > window.innerHeight) top = Math.max(8, r.top - 316);
         pop.style.top = top + 'px';
-        pop.style.left = left + 'px';
+        pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 300)) + 'px';
       }
 
       function renderDpGrid() {
@@ -1333,8 +1457,7 @@
             var picked = b.getAttribute('data-date');
             if (activeDpField === 'target') { targetDateVal = picked; $('lblInpTarget').textContent = picked; }
             else if (activeDpField === 'start') { startDateVal = picked; $('lblInpStart').textContent = picked; }
-            renderPreview();
-            closeDp();
+            renderPreview(); closeDp();
           });
         });
       }
@@ -1342,22 +1465,21 @@
         closeCatMenu(); closeIconPop();
         activeDpField = field;
         var base = parseDate(field === 'target' ? targetDateVal : startDateVal) || new Date();
-        dpViewYear = base.getFullYear();
-        dpViewMonth = base.getMonth();
+        dpViewYear = base.getFullYear(); dpViewMonth = base.getMonth();
         renderDpGrid();
-        var pop = $('dpPop');
-        pop.hidden = false;
+        var pop = $('dpPop'); pop.hidden = false;
         $('btnInpTarget').classList.toggle('open', field === 'target');
         $('btnInpStart').classList.toggle('open', field === 'start');
         var r = btn.getBoundingClientRect();
-        var top = r.bottom + 6;
-        if (top + 290 > window.innerHeight) top = Math.max(8, r.top - 296);
-        var left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 264));
+        var top = r.bottom + 6; if (top + 290 > window.innerHeight) top = Math.max(8, r.top - 296);
         pop.style.top = top + 'px';
-        pop.style.left = left + 'px';
+        pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 264)) + 'px';
       }
 
-      function syncSizeSegs() {
+      function syncModalSegs() {
+        $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-repeat') === selectedRepeat);
+        });
         $('spanSeg').querySelectorAll('[data-span]').forEach(function (b) {
           b.classList.toggle('active', Number(b.getAttribute('data-span')) === selectedSpan);
         });
@@ -1370,33 +1492,26 @@
         closeCatMenu(); closeIconPop(); closeDp();
         editingId = ev ? ev.id : null;
         pendingPresetMs = [];
-        $('modalTitle').textContent = ev ? '编辑倒数目标' : '新建氛围倒数目标';
+        $('modalTitle').textContent = ev ? '编辑目标' : '新建目标';
         $('presetBar').style.display = ev ? 'none' : 'flex';
         $('inpTitle').value = ev ? ev.title : '';
         $('inpQuote').value = ev ? ev.quote : '';
-        selectedIcon = ev ? ev.icon : '⏳';
-        $('btnPickIcon').textContent = selectedIcon;
-        selectedCat = ev ? ev.category : '考试';
-        renderCatMenu();
-        targetDateVal = ev ? ev.targetDate : addDays(60);
-        startDateVal = ev ? ev.startDate : addDays(0);
-        $('lblInpTarget').textContent = targetDateVal;
-        $('lblInpStart').textContent = startDateVal;
+        selectedIcon = ev ? ev.icon : '⏳'; $('btnPickIcon').textContent = selectedIcon;
+        selectedCat = ev ? ev.category : '考试'; renderCatMenu();
+        targetDateVal = ev ? ev.targetDate : addDays(60); $('lblInpTarget').textContent = targetDateVal;
+        startDateVal = ev ? ev.startDate : addDays(0); $('lblInpStart').textContent = startDateVal;
+        selectedRepeat = ev ? ev.repeat : 'none';
         $('inpHours').value = ev ? String(ev.dailyHours) : '3';
-        selectedTheme = ev ? ev.theme : 'ocean';
+        selectedAccent = ev ? ev.accent : 'sky';
         selectedBgImage = ev ? ev.bgImage : '';
-        selectedBgDim = ev ? ev.bgDim : 0.46;
-        $('inpBgDim').value = String(selectedBgDim);
+        selectedBgDim = ev ? ev.bgDim : 0.46; $('inpBgDim').value = String(selectedBgDim);
         selectedSpan = ev ? ev.span : 6;
         selectedRows = ev ? ev.rows : 1;
-        syncSizeSegs();
-        renderSkinSwatches();
-        renderPreview();
+        syncModalSegs(); renderAccentSwatches(); renderPreview();
         $('modalGoal').hidden = false;
         setTimeout(function () { $('inpTitle').focus(); }, 30);
       }
 
-      /* Bind modal events */
       $('btnNewGoal').addEventListener('click', function () { openModal(null); });
       $('inpTitle').addEventListener('input', renderPreview);
       $('inpQuote').addEventListener('input', renderPreview);
@@ -1427,14 +1542,17 @@
         else if (activeDpField === 'start') { startDateVal = t; $('lblInpStart').textContent = t; }
         renderPreview(); closeDp();
       });
+      $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
+        b.addEventListener('click', function () { selectedRepeat = b.getAttribute('data-repeat') || 'none'; syncModalSegs(); renderPreview(); });
+      });
       $('spanSeg').querySelectorAll('[data-span]').forEach(function (b) {
-        b.addEventListener('click', function () { selectedSpan = Number(b.getAttribute('data-span')) || 6; syncSizeSegs(); });
+        b.addEventListener('click', function () { selectedSpan = Number(b.getAttribute('data-span')) || 6; syncModalSegs(); });
       });
       $('rowsSeg').querySelectorAll('[data-rows]').forEach(function (b) {
-        b.addEventListener('click', function () { selectedRows = Number(b.getAttribute('data-rows')) === 2 ? 2 : 1; syncSizeSegs(); });
+        b.addEventListener('click', function () { selectedRows = Number(b.getAttribute('data-rows')) === 2 ? 2 : 1; syncModalSegs(); });
       });
       $('btnUploadBg').addEventListener('click', function () { $('inpBgFile').click(); });
-      $('btnClearBg').addEventListener('click', function () { selectedBgImage = ''; renderSkinSwatches(); renderPreview(); });
+      $('btnClearBg').addEventListener('click', function () { selectedBgImage = ''; renderPreview(); });
       $('inpBgFile').addEventListener('change', function (e) {
         var f = e.target.files && e.target.files[0];
         if (!f) return;
@@ -1442,17 +1560,13 @@
         reader.onload = function () {
           var img = new Image();
           img.onload = function () {
-            var maxW = 760;
-            var scale = img.width > maxW ? maxW / img.width : 1;
+            var maxW = 760, scale = img.width > maxW ? maxW / img.width : 1;
             var canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(img.width * scale));
             canvas.height = Math.max(1, Math.round(img.height * scale));
-            var ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             selectedBgImage = canvas.toDataURL('image/jpeg', 0.78);
-            renderSkinSwatches();
             renderPreview();
-            api.toast('已应用背景图片', 'success');
           };
           img.src = String(reader.result || '');
         };
@@ -1466,21 +1580,21 @@
           if (!p) return;
           selectedIcon = p.icon; $('btnPickIcon').textContent = p.icon;
           selectedCat = p.cat; $('inpCatLabel').textContent = p.cat;
-          $('inpTitle').value = p.title;
-          $('inpQuote').value = p.quote || '';
+          $('inpTitle').value = p.title; $('inpQuote').value = p.quote || '';
           targetDateVal = addDays(p.offset); $('lblInpTarget').textContent = targetDateVal;
           startDateVal = p.offset < 0 ? addDays(p.offset) : addDays(0); $('lblInpStart').textContent = startDateVal;
+          selectedRepeat = p.repeat || 'none';
           $('inpHours').value = String(p.hours);
-          selectedTheme = p.theme; selectedBgImage = '';
+          selectedAccent = p.accent || 'sky'; selectedBgImage = '';
           selectedSpan = p.span; selectedRows = p.rows;
           pendingPresetMs = p.ms.slice();
-          syncSizeSegs(); renderSkinSwatches(); renderPreview();
+          syncModalSegs(); renderAccentSwatches(); renderPreview();
         });
       });
 
       $('btnSaveGoal').addEventListener('click', function () {
         var title = $('inpTitle').value.trim();
-        if (!title || !parseDate(targetDateVal)) { api.toast('请填写名称和有效目标日期', 'error'); return; }
+        if (!title || !parseDate(targetDateVal)) { api.toast('请填写名称和日期', 'error'); return; }
         var existing = editingId ? events.find(function (x) { return x.id === editingId; }) : null;
         var ev = normalizeEv({
           id: editingId || uid('ev'),
@@ -1490,8 +1604,9 @@
           category: selectedCat || '目标',
           targetDate: targetDateVal,
           startDate: startDateVal || addDays(0),
+          repeat: selectedRepeat,
           dailyHours: Number($('inpHours').value) || 0,
-          theme: selectedTheme,
+          accent: selectedAccent,
           bgImage: selectedBgImage,
           bgDim: selectedBgDim,
           span: selectedSpan,
@@ -1505,8 +1620,8 @@
         catFilter = '全部';
         closeCatMenu(); closeIconPop(); closeDp();
         $('modalGoal').hidden = true;
-        save(); render();
-        api.toast(editingId ? '已更新目标' : '已添加倒数目标', 'success');
+        save(); renderWidget(); renderFull(true);
+        api.toast(editingId ? '已更新' : '已添加', 'success');
       });
 
       ['btnCloseModal', 'btnCancelModal'].forEach(function (id) {
@@ -1528,13 +1643,13 @@
       });
 
       $('btnExportJson').addEventListener('click', function () {
-        var blob = new Blob([JSON.stringify({ app: 'desksill-countdown', version: 3, customCats: customCats, events: events }, null, 2)], { type: 'application/json;charset=utf-8' });
+        var blob = new Blob([JSON.stringify({ app: 'desksill-countdown', version: 4, customCats: customCats, events: events }, null, 2)], { type: 'application/json;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'desksill-countdown.json';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        api.toast('已导出倒数日备份', 'success');
+        api.toast('已导出备份', 'success');
       });
       $('btnImportJson').addEventListener('click', function () { $('inpFile').click(); });
       $('inpFile').addEventListener('change', function (e) {
@@ -1548,7 +1663,7 @@
             if (Array.isArray(data.customCats)) customCats = data.customCats.filter(Boolean).map(String);
             events = inc.map(normalizeEv).filter(function (x) { return x.title; });
             save(); render();
-            api.toast('已恢复 ' + events.length + ' 个目标', 'success');
+            api.toast('已恢复 ' + events.length + ' 项', 'success');
           } catch (err) {
             api.toast('JSON 解析失败', 'error');
           }

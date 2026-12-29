@@ -1,8 +1,8 @@
 {
   "id": "exam-countdown",
   "name": "考试与目标倒数日",
-  "version": "2.1.0",
-  "description": "12 列 Bento 自由画布（可调宽窄/高矮/拖拽排序）· 7 套氛围渐变与自定义图片背景 · 图标选择器 · 多项置顶 · 自定义分类 · 首页小组件全量翻页",
+  "version": "2.2.0",
+  "description": "Days Matter 风格纯白 Bento 倒数日，支持丝滑拖拽排序、置顶交换、重复周期、图标选择、自定义分类与照片背景。",
   "author": "DeskSill Official",
   "icon": "⏳",
   "entry": "index.html",
