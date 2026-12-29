@@ -7,7 +7,7 @@
     {
       "id": "daily-review",
       "name": "每日复盘",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "自由问答复盘模板、情绪日历与历史检索",
       "author": "DeskSill Official",
       "icon": "🌙",
@@ -29,13 +29,13 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "bd6ae6b80a67ca39a32aab4cc67ae29b1f4c3efd07900b6af05aa42d968cd8cc",
-      "sizeBytes": 18769
+      "sha256": "dfab1c909471fada3f7021d08d030bf7e2be89d393b1f14497261c3c6a8f8db0",
+      "sizeBytes": 19301
     },
     {
       "id": "exam-countdown",
       "name": "考试与目标倒数日",
-      "version": "2.3.0",
+      "version": "2.4.0",
       "description": "简洁倒数与纪念日看板，含里程碑进度与自定义封面",
       "author": "DeskSill Official",
       "icon": "⏳",
@@ -53,13 +53,13 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "a4454a3f6251ad17248dc84e2d6c746afb1eb2c1b2990309d265d8b7cf7b9881",
-      "sizeBytes": 20894
+      "sha256": "25e990e04a43efbdd40e00b565191e061284c10de273dc7a3ee88df3a84082e5",
+      "sizeBytes": 23759
     },
     {
       "id": "quick-scratchpad",
       "name": "桌面便签",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "顶部速记便签、交互清单与桌面小组件同步",
       "author": "DeskSill Official",
       "icon": "📌",
@@ -79,13 +79,13 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "4c1ccf86e74c9636dd1f074d3e8fcaf29f5fce3d8e4fcd7b9928dc2dd8e68c32",
-      "sizeBytes": 15979
+      "sha256": "614a2609c1f740d5cd7e98a7f5d35ef689d927902758483d349f61d4c92911b4",
+      "sizeBytes": 18017
     },
     {
       "id": "vocab-notebook",
       "name": "生词本与听写默写",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "乱序艾宾浩斯背词、听音默写与开源词书导入",
       "author": "DeskSill Official",
       "icon": "📖",
@@ -103,8 +103,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "32df8e8e82e82d33d6ccc1218d58238e36458171bfb7c1a3c2742d471e3f8e9c",
-      "sizeBytes": 31702
+      "sha256": "5982ce0a3e1f2b1131de6c1acde971e24e0bf4f603b3a659b5dd342dc64eaba7",
+      "sizeBytes": 32209
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "vocab-notebook",
   "name": "生词本与听写默写",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "乱序艾宾浩斯背词、听音默写与开源词书导入",
   "author": "DeskSill Official",
   "icon": "📖",

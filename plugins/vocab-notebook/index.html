@@ -409,6 +409,26 @@
       .ww-mean { -webkit-line-clamp: 3; font-size: 13.5px; }
       .ww-ex { display: block; }
     }
+    .qs-wrap {
+      width: 100%; max-width: 680px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 620px) { .qs-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .qs-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px; text-align: left; cursor: pointer;
+      border: 1px solid var(--border-subtle, #e6e8ee); background: var(--bg-card, #ffffff);
+      color: var(--text-primary, #171a23); transition: all .15s ease;
+    }
+    .qs-card:hover:not(:disabled) { border-color: var(--accent, #0284c7); background: var(--accent-soft, #e0f2fe); }
+    .qs-card:disabled { opacity: .65; cursor: wait; }
+    .qs-name { font-size: 13px; font-weight: 700; }
+    .qs-cnt { font-size: 11px; color: var(--text-muted, #8a94a6); margin-top: 2px; }
+    .qs-bar {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle, #e6e8ee);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .qs-bar[hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -1631,15 +1651,17 @@
             ? '<span class="muted"><span class="kbd">1</span> 忘记</span>' +
               '<span class="muted"><span class="kbd">2</span> 模糊</span>' +
               '<span class="muted"><span class="kbd">3</span> 认识</span>' +
-              '<span class="muted"><span class="kbd">4</span> 已熟知</span>' +
+              '<span class="muted"><span class="kbd">4</span> / <span class="kbd">K</span> 已熟知</span>' +
               '<span class="muted"><span class="kbd">R</span> 朗读</span>'
             : '<span class="muted"><span class="kbd">Space</span> 显示释义</span>' +
+              '<span class="muted"><span class="kbd">K</span> 已熟知</span>' +
               '<span class="muted"><span class="kbd">R</span> 朗读</span>';
         } else if (quizMode === 'choice') {
           $('quizKbdHints').innerHTML = quizChoicePicked
             ? '<span class="muted"><span class="kbd">Enter</span> 下一题</span>' +
               '<span class="muted"><span class="kbd">R</span> 朗读</span>'
             : '<span class="muted"><span class="kbd">1</span>–<span class="kbd">4</span> 选择释义</span>' +
+              '<span class="muted"><span class="kbd">K</span> 已熟知</span>' +
               '<span class="muted"><span class="kbd">R</span> 朗读</span>';
         } else {
           $('quizKbdHints').innerHTML =
@@ -1662,10 +1684,29 @@
             return;
           }
           if (summary.total === 0) {
+            $('quizKbdHints').innerHTML = '';
+            var featuredIds = ['gaokao', 'cet4', 'cet6', 'kaoyan', 'ielts', 'itwords'];
+            var featured = featuredIds.map(function (id) {
+              return GITHUB_CATALOG.find(function (c) { return c.id === id; });
+            }).filter(Boolean);
             stage.innerHTML =
-              '<div style="font-size:17px;font-weight:750;">当前词书还没有单词</div>' +
-              '<div class="muted">去词书中心一键导入高考、四六级、考研等开源词书</div>' +
-              '<button type="button" class="btn btn-primary" id="btnGoCatalog" style="margin-top:6px;">前往词书与导入</button>';
+              '<div style="font-size:17px;font-weight:750;">选择一本词书立即开背</div>' +
+              '<div class="qs-wrap">' +
+                featured.map(function (item) {
+                  var st = downloadingIds[item.id] || '';
+                  return '<button type="button" class="qs-card" data-qs-id="' + esc(item.id) + '" ' + (st ? 'disabled' : '') + '>' +
+                    '<div><div class="qs-name">' + esc(item.name) + '</div><div class="qs-cnt">' + (st ? esc(st) : (item.count + ' 词')) + '</div></div>' +
+                    '<span class="badge">' + (st ? '…' : '导入') + '</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+              '<button type="button" class="btn btn-sm" id="btnGoCatalog" style="margin-top:8px;">更多词书与自定义导入</button>';
+            stage.querySelectorAll('[data-qs-id]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var item = GITHUB_CATALOG.find(function (c) { return c.id === btn.getAttribute('data-qs-id'); });
+                if (item && !downloadingIds[item.id]) importCatalogBook(item);
+              });
+            });
             $('btnGoCatalog').addEventListener('click', function () { activeTab = 'packs'; render(); });
             return;
           }
@@ -1970,7 +2011,9 @@
             '<div class="w-acts">' +
               '<button type="button" class="btn btn-sm btn-ghost" data-spk="' + esc(w.w) + '" title="朗读">' + SPK_SVG + '</button>' +
               '<div class="w-hover-acts">' +
-                (!isMastered(p) ? '<button type="button" class="btn btn-sm btn-ok" data-know="' + esc(w.w) + '" title="标为已熟知">熟知</button>' : '') +
+                (isMastered(p)
+                  ? '<button type="button" class="btn btn-sm" data-unknow="' + esc(w.w) + '" title="恢复到待学复习">重置</button>'
+                  : '<button type="button" class="btn btn-sm btn-ok" data-know="' + esc(w.w) + '" title="标为已熟知">熟知</button>') +
                 '<button type="button" class="btn btn-sm" data-edit-b="' + esc(w.bookId) + '" data-edit-w="' + esc(w.w) + '">改</button>' +
                 '<button type="button" class="btn btn-sm btn-danger" data-del-b="' + esc(w.bookId) + '" data-del-w="' + esc(w.w) + '">删</button>' +
               '</div>' +
@@ -2002,6 +2045,20 @@
             render();
             showUndo('已将「' + w + '」标为熟知', function () {
               if (prev) progress[k] = prev; else delete progress[k];
+              saveProgress(); render();
+            });
+          });
+        });
+        el.querySelectorAll('[data-unknow]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var w = b.getAttribute('data-unknow');
+            var k = w.toLowerCase();
+            var prev = progress[k] ? Object.assign({}, progress[k]) : null;
+            delete progress[k];
+            saveProgress();
+            render();
+            showUndo('已将「' + w + '」恢复学习', function () {
+              if (prev) progress[k] = prev;
               saveProgress(); render();
             });
           });
@@ -2150,19 +2207,21 @@
 
       async function importCatalogBook(item) {
         downloadingIds[item.id] = '拉取中…';
-        renderPacks();
+        render();
         try {
           var rawText = await fetchWithMirrors(buildCatalogMirrorUrls(item.file), function (st) {
             downloadingIds[item.id] = st.replace('正在拉取词书 ', '节点 ');
-            renderPacks();
+            if (activeTab === 'packs') renderPacks(); else render();
           });
           var parsed = parseUniversalImport(rawText);
           delete downloadingIds[item.id];
           var res = await createOrMergeBook(item.name, parsed, 'github', item.id);
+          activeTab = 'quiz';
+          render();
           api.toast('已导入「' + item.name + '」' + res.added + ' 词', 'success');
         } catch (err) {
           delete downloadingIds[item.id];
-          renderPacks();
+          render();
           api.toast('拉取失败：' + (err && err.message ? err.message : '请检查网络'), 'error');
         }
       }
@@ -2726,6 +2785,11 @@
 
         hasUserInteracted = true;
         if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speak(quizActive.w, false); return; }
+        if ((e.key === 'k' || e.key === 'K') && (quizMode === 'en2zh' || quizMode === 'choice')) {
+          e.preventDefault();
+          rateWord(quizActive, 'master');
+          return;
+        }
         if (quizMode === 'en2zh') {
           if (e.code === 'Space' || e.key === 'Enter') {
             if (!quizReveal) { e.preventDefault(); quizReveal = true; render(); return; }

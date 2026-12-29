@@ -1,7 +1,7 @@
 {
   "id": "exam-countdown",
   "name": "考试与目标倒数日",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "简洁倒数与纪念日看板，含里程碑进度与自定义封面",
   "author": "DeskSill Official",
   "icon": "⏳",

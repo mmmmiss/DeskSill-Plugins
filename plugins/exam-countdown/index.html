@@ -165,7 +165,7 @@
       justify-content: flex-start; gap: 12px; flex: 1; min-height: 0;
     }
     .cd-foot {
-      display: flex; flex-direction: column; gap: 8px; margin-top: auto;
+      display: flex; flex-direction: column; gap: 8px; margin-top: 2px;
     }
 
     /* Top bar & unified single pin button */
@@ -610,7 +610,31 @@
             </div>
           </div>
         </div>
-        <div class="field"><label>日期</label><button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button></div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <label style="margin:0;">日期</label>
+            <div class="seg" id="calTypeSeg" style="padding:2px;">
+              <button type="button" class="seg-btn active" data-cal="solar" style="padding:2px 8px;font-size:11px;">公历</button>
+              <button type="button" class="seg-btn" data-cal="lunar" style="padding:2px 8px;font-size:11px;">农历</button>
+            </div>
+          </div>
+          <button type="button" class="wb-dp-trigger" id="btnInpTarget"><span id="lblInpTarget">选择日期</span><span style="opacity:.6;font-size:12px;">📅</span></button>
+          <div id="lunarRow" hidden style="display:flex;gap:5px;align-items:center;">
+            <input class="inp" id="inpLunarYear" type="number" min="1901" max="2099" style="width:74px;padding:7px 8px;text-align:center;" />
+            <div class="wb-select" id="lunarMonthWrap" style="flex:1;">
+              <button type="button" class="wb-select-trigger" id="lunarMonthBtn" aria-haspopup="listbox" aria-expanded="false" style="padding:7px 8px;">
+                <span id="lunarMonthLbl">正月</span><span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="lunarMonthMenu" role="listbox" hidden style="max-height:190px;overflow-y:auto;"></div>
+            </div>
+            <div class="wb-select" id="lunarDayWrap" style="flex:1;">
+              <button type="button" class="wb-select-trigger" id="lunarDayBtn" aria-haspopup="listbox" aria-expanded="false" style="padding:7px 8px;">
+                <span id="lunarDayLbl">初一</span><span style="font-size:10px;opacity:.65;">▾</span>
+              </button>
+              <div class="wb-select-menu" id="lunarDayMenu" role="listbox" hidden style="max-height:190px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
         <div class="field"><label>重复周期</label>
           <div class="seg" id="repeatSeg" style="width:100%;">
             <button type="button" class="seg-btn active" data-repeat="none" style="flex:1;padding:5px 6px;">不重复</button>
@@ -729,11 +753,95 @@
         if (p.length !== 3 || !p[0]) return null;
         return new Date(p[0], p[1] - 1, p[2]);
       }
+
+      /* Compact offline Chinese Lunar Calendar (1900-2100) */
+      var LUNAR_INFO = [
+        0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+        0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+        0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+        0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+        0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+        0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+        0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+        0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+        0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+        0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+        0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+        0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+        0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+        0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+        0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+        0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+        0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+        0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+        0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+        0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+        0x0d520
+      ];
+      var LUNAR_MONTH_NAMES = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+      var LUNAR_DAY_NAMES = [
+        '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+        '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+        '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+      ];
+      function lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+      function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+      function lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+      function lunarYearDays(y) {
+        var sum = 348;
+        for (var i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+        return sum + lunarLeapDays(y);
+      }
+      function lunarToSolar(y, m, d) {
+        var yr = Math.max(1901, Math.min(2099, Number(y) || new Date().getFullYear()));
+        var mo = Math.max(1, Math.min(12, Number(m) || 1));
+        var maxD = lunarMonthDays(yr, mo);
+        var dy = Math.max(1, Math.min(maxD, Number(d) || 1));
+        var offset = 0;
+        for (var i = 1900; i < yr; i++) offset += lunarYearDays(i);
+        var lm = lunarLeapMonth(yr);
+        for (var j = 1; j < mo; j++) {
+          offset += lunarMonthDays(yr, j);
+          if (lm === j) offset += lunarLeapDays(yr);
+        }
+        offset += dy - 1;
+        var dt = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
+        return dt.toISOString().slice(0, 10);
+      }
+      function formatLunarLabel(ev) {
+        if (!ev || ev.calendarType !== 'lunar') return '';
+        var mName = LUNAR_MONTH_NAMES[ev.lunarMonth] || '正月';
+        var dName = LUNAR_DAY_NAMES[ev.lunarDay] || '初一';
+        return '农历 ' + mName + dName;
+      }
+
       function effectiveTargetDate(ev) {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        if (ev && ev.calendarType === 'lunar' && ev.lunarMonth && ev.lunarDay) {
+          if (ev.repeat === 'yearly') {
+            var cy = today.getFullYear();
+            for (var y = cy - 1; y <= cy + 2; y++) {
+              var cand = lunarToSolar(y, ev.lunarMonth, ev.lunarDay);
+              var pd = parseDate(cand);
+              if (pd && pd >= today) return cand;
+            }
+            return lunarToSolar(cy, ev.lunarMonth, ev.lunarDay);
+          }
+          if (ev.repeat === 'monthly') {
+            var cy2 = today.getFullYear();
+            for (var y2 = cy2 - 1; y2 <= cy2 + 1; y2++) {
+              for (var m2 = 1; m2 <= 12; m2++) {
+                var c2 = lunarToSolar(y2, m2, ev.lunarDay);
+                var p2 = parseDate(c2);
+                if (p2 && p2 >= today) return c2;
+              }
+            }
+          }
+          return lunarToSolar(ev.lunarYear || today.getFullYear(), ev.lunarMonth, ev.lunarDay);
+        }
         var base = parseDate(ev.targetDate);
         if (!base) return ev.targetDate;
         if (!ev.repeat || ev.repeat === 'none') return ev.targetDate;
-        var today = new Date(); today.setHours(0, 0, 0, 0);
         var next = new Date(base.getFullYear(), base.getMonth(), base.getDate());
         if (ev.repeat === 'yearly') {
           next.setFullYear(today.getFullYear());
@@ -810,7 +918,11 @@
       // Modal form state
       var selectedIcon = '⏳';
       var selectedCat = '考试';
+      var selectedCalType = 'solar';
       var targetDateVal = addDays(60);
+      var selectedLunarYear = new Date().getFullYear();
+      var selectedLunarMonth = 1;
+      var selectedLunarDay = 1;
       var selectedRepeat = 'none';
       var selectedAccent = 'sky';
       var accentManual = false;
@@ -835,8 +947,17 @@
         if (span !== 4 && span !== 6 && span !== 12) span = 6;
         var rows = Number(ev.rows) === 2 ? 2 : 1;
         var repeat = ev.repeat === 'monthly' || ev.repeat === 'yearly' ? ev.repeat : 'none';
-        var targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30);
-        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDate, repeat: repeat }));
+        var calType = ev.calendarType === 'lunar' ? 'lunar' : 'solar';
+        var lYear = Math.max(1901, Math.min(2099, Number(ev.lunarYear) || new Date().getFullYear()));
+        var lMonth = Math.max(1, Math.min(12, Number(ev.lunarMonth) || 1));
+        var lDay = Math.max(1, Math.min(30, Number(ev.lunarDay) || 1));
+        var targetDate = calType === 'lunar'
+          ? lunarToSolar(lYear, lMonth, lDay)
+          : (/^\d{4}-\d{2}-\d{2}$/.test(String(ev.targetDate || '')) ? ev.targetDate : addDays(30));
+        var diff = diffDaysFromToday(effectiveTargetDate({
+          calendarType: calType, lunarYear: lYear, lunarMonth: lMonth, lunarDay: lDay,
+          targetDate: targetDate, repeat: repeat
+        }));
         var rawAccent = ev.accent || LEGACY_ACCENT_MAP[ev.theme] || '';
         var accent = ACCENTS.some(function (a) { return a.id === rawAccent; }) ? rawAccent : defaultAccentForDiff(diff);
         var um = ev.unitMode === 'weeks' || ev.unitMode === 'hours' ? ev.unitMode : 'days';
@@ -844,6 +965,10 @@
           id: String(ev.id || uid('ev')),
           title: String(ev.title || '未命名目标').trim(),
           quote: String(ev.quote || '').trim(),
+          calendarType: calType,
+          lunarYear: lYear,
+          lunarMonth: lMonth,
+          lunarDay: lDay,
           targetDate: targetDate,
           repeat: repeat,
           category: String(ev.category || '目标').trim() || '目标',
@@ -990,7 +1115,8 @@
         var c = formatCounter(diff, ev.unitMode);
         var mp = msPct(ev);
         var doneCount = ev.milestones.filter(function (m) { return m.done; }).length;
-        var meta = effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+        var lunarTag = formatLunarLabel(ev);
+        var meta = (lunarTag ? lunarTag + ' · ' : '') + effDate + (ev.repeat !== 'none' ? ' · ' + (ev.repeat === 'yearly' ? '每年' : '每月') : '') + (diff > 0 && ev.dailyHours > 0 ? ' · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
 
         var progHtml = '';
         var msHtml = '';
@@ -1052,8 +1178,9 @@
         var hasPhoto = !!ev.bgImage;
         var spanLbl = ev.span === 4 ? '1/3' : (ev.span === 12 ? '整行' : '半宽');
         var rowLbl = ev.rows === 2 ? '展开' : '标准';
+        var lunarLbl = formatLunarLabel(ev);
         var repeatLbl = ev.repeat === 'yearly' ? ' · 每年' : (ev.repeat === 'monthly' ? ' · 每月' : '');
-        var metaLine = effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + ' 小时 · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
+        var metaLine = (lunarLbl ? lunarLbl + ' · ' : '') + effDate + repeatLbl + (diff > 0 && ev.dailyHours > 0 ? ' · 日均 ' + ev.dailyHours + ' 小时 · 约 ' + Math.round(diff * ev.dailyHours) + ' 小时' : '');
 
         var progHtml = '';
         if (ev.milestones.length > 0) {
@@ -1403,9 +1530,21 @@
       }, { passive: false });
 
       /* Modal preview & controls */
+      function currentModalTargetEv() {
+        return {
+          calendarType: selectedCalType,
+          lunarYear: selectedLunarYear,
+          lunarMonth: selectedLunarMonth,
+          lunarDay: selectedLunarDay,
+          targetDate: selectedCalType === 'lunar'
+            ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay)
+            : targetDateVal,
+          repeat: selectedRepeat
+        };
+      }
       function maybeAutoAccent() {
         if (accentManual) return;
-        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        var diff = diffDaysFromToday(effectiveTargetDate(currentModalTargetEv()));
         selectedAccent = defaultAccentForDiff(diff);
         renderAccentSwatches();
       }
@@ -1426,8 +1565,11 @@
         $('lblBgDim').textContent = Math.round(selectedBgDim * 100) + '%';
         $('pvIcon').textContent = selectedIcon || '⏳';
         $('pvTitle').textContent = ($('inpTitle').value || '').trim() || '目标预览';
-        $('pvQuote').textContent = ($('inpQuote').value || '').trim();
-        var diff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        var curEv = currentModalTargetEv();
+        var effD = effectiveTargetDate(curEv);
+        var qText = ($('inpQuote').value || '').trim();
+        $('pvQuote').textContent = qText || (selectedCalType === 'lunar' ? (formatLunarLabel(curEv) + ' · ' + effD) : effD);
+        var diff = diffDaysFromToday(effD);
         var c = formatCounter(diff, 'days');
         $('pvPrefix').textContent = c.prefix;
         $('pvDays').textContent = c.num;
@@ -1482,8 +1624,43 @@
       }
 
       function closeCatMenu() { $('inpCatMenu').hidden = true; $('inpCatBtn').classList.remove('open'); $('inpCatBtn').setAttribute('aria-expanded', 'false'); }
+      function closeLunarMenus() {
+        $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open'); $('lunarMonthBtn').setAttribute('aria-expanded', 'false');
+        $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open'); $('lunarDayBtn').setAttribute('aria-expanded', 'false');
+      }
       function closeIconPop() { $('iconPop').hidden = true; $('btnPickIcon').classList.remove('open'); }
       function closeDp() { $('dpPop').hidden = true; $('btnInpTarget').classList.remove('open'); }
+
+      function renderLunarPickers() {
+        $('lunarMonthLbl').textContent = LUNAR_MONTH_NAMES[selectedLunarMonth] || '正月';
+        $('lunarDayLbl').textContent = LUNAR_DAY_NAMES[selectedLunarDay] || '初一';
+        $('inpLunarYear').value = String(selectedLunarYear);
+        $('inpLunarYear').hidden = selectedRepeat !== 'none';
+        var mHtml = '';
+        for (var m = 1; m <= 12; m++) {
+          mHtml += '<button type="button" class="wb-select-opt ' + (m === selectedLunarMonth ? 'active' : '') + '" data-lm="' + m + '" role="option"><span>' + LUNAR_MONTH_NAMES[m] + '</span><span>' + (m === selectedLunarMonth ? '✓' : '') + '</span></button>';
+        }
+        $('lunarMonthMenu').innerHTML = mHtml;
+        $('lunarMonthMenu').querySelectorAll('[data-lm]').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedLunarMonth = Number(opt.getAttribute('data-lm')) || 1;
+            closeLunarMenus(); renderLunarPickers(); maybeAutoAccent(); renderPreview();
+          });
+        });
+        var dHtml = '';
+        for (var d = 1; d <= 30; d++) {
+          dHtml += '<button type="button" class="wb-select-opt ' + (d === selectedLunarDay ? 'active' : '') + '" data-ld="' + d + '" role="option"><span>' + LUNAR_DAY_NAMES[d] + '</span><span>' + (d === selectedLunarDay ? '✓' : '') + '</span></button>';
+        }
+        $('lunarDayMenu').innerHTML = dHtml;
+        $('lunarDayMenu').querySelectorAll('[data-ld]').forEach(function (opt) {
+          opt.addEventListener('click', function (e) {
+            e.stopPropagation();
+            selectedLunarDay = Number(opt.getAttribute('data-ld')) || 1;
+            closeLunarMenus(); renderLunarPickers(); maybeAutoAccent(); renderPreview();
+          });
+        });
+      }
 
       function openIconPop() {
         closeCatMenu(); closeDp();
@@ -1562,6 +1739,12 @@
       }
 
       function syncModalSegs() {
+        $('calTypeSeg').querySelectorAll('[data-cal]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-cal') === selectedCalType);
+        });
+        $('btnInpTarget').hidden = selectedCalType === 'lunar';
+        $('lunarRow').hidden = selectedCalType !== 'lunar';
+        $('lunarRow').style.display = selectedCalType === 'lunar' ? 'flex' : 'none';
         $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-repeat') === selectedRepeat);
         });
@@ -1571,10 +1754,11 @@
         $('rowsSeg').querySelectorAll('[data-rows]').forEach(function (b) {
           b.classList.toggle('active', Number(b.getAttribute('data-rows')) === selectedRows);
         });
+        if (selectedCalType === 'lunar') renderLunarPickers();
       }
 
       function openModal(ev) {
-        closeCatMenu(); closeIconPop(); closeDp();
+        closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp();
         editingId = ev ? ev.id : null;
         pendingPresetMs = [];
         $('modalTitle').textContent = ev ? '编辑目标' : '新建目标';
@@ -1583,10 +1767,14 @@
         $('inpQuote').value = ev ? ev.quote : '';
         selectedIcon = ev ? ev.icon : '⏳'; $('btnPickIcon').textContent = selectedIcon;
         selectedCat = ev ? ev.category : '考试'; renderCatMenu();
+        selectedCalType = ev && ev.calendarType === 'lunar' ? 'lunar' : 'solar';
+        selectedLunarYear = ev && ev.lunarYear ? ev.lunarYear : new Date().getFullYear();
+        selectedLunarMonth = ev && ev.lunarMonth ? ev.lunarMonth : 1;
+        selectedLunarDay = ev && ev.lunarDay ? ev.lunarDay : 1;
         targetDateVal = ev ? ev.targetDate : addDays(60); $('lblInpTarget').textContent = targetDateVal;
         selectedRepeat = ev ? ev.repeat : 'none';
         $('inpHours').value = ev ? String(ev.dailyHours) : '3';
-        var initDiff = diffDaysFromToday(effectiveTargetDate({ targetDate: targetDateVal, repeat: selectedRepeat }));
+        var initDiff = diffDaysFromToday(effectiveTargetDate(currentModalTargetEv()));
         if (ev) {
           selectedAccent = ev.accent;
           accentManual = ev.accent !== defaultAccentForDiff(initDiff);
@@ -1631,6 +1819,44 @@
         maybeAutoAccent();
         renderPreview(); closeDp();
       });
+      $('calTypeSeg').querySelectorAll('[data-cal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          closeDp(); closeLunarMenus();
+          selectedCalType = b.getAttribute('data-cal') === 'lunar' ? 'lunar' : 'solar';
+          syncModalSegs();
+          maybeAutoAccent();
+          renderPreview();
+        });
+      });
+      $('inpLunarYear').addEventListener('input', function () {
+        var v = Number($('inpLunarYear').value);
+        if (v >= 1901 && v <= 2099) {
+          selectedLunarYear = Math.round(v);
+          maybeAutoAccent(); renderPreview();
+        }
+      });
+      $('lunarMonthBtn').addEventListener('click', function (e) {
+        e.stopPropagation(); closeCatMenu(); closeIconPop(); closeDp();
+        $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open');
+        var willOpen = $('lunarMonthMenu').hidden;
+        if (willOpen) renderLunarPickers();
+        $('lunarMonthMenu').hidden = !willOpen;
+        $('lunarMonthBtn').classList.toggle('open', willOpen);
+      });
+      $('lunarDayBtn').addEventListener('click', function (e) {
+        e.stopPropagation(); closeCatMenu(); closeIconPop(); closeDp();
+        $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open');
+        var willOpen = $('lunarDayMenu').hidden;
+        if (willOpen) renderLunarPickers();
+        $('lunarDayMenu').hidden = !willOpen;
+        $('lunarDayBtn').classList.toggle('open', willOpen);
+      });
+      $('wChips').addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          $('wChips').scrollLeft += e.deltaY;
+          e.preventDefault();
+        }
+      }, { passive: false });
       $('repeatSeg').querySelectorAll('[data-repeat]').forEach(function (b) {
         b.addEventListener('click', function () {
           selectedRepeat = b.getAttribute('data-repeat') || 'none';
@@ -1689,7 +1915,10 @@
 
       $('btnSaveGoal').addEventListener('click', function () {
         var title = $('inpTitle').value.trim();
-        if (!title || !parseDate(targetDateVal)) { api.toast('请填写名称和日期', 'error'); return; }
+        var resolvedTarget = selectedCalType === 'lunar'
+          ? lunarToSolar(selectedLunarYear, selectedLunarMonth, selectedLunarDay)
+          : targetDateVal;
+        if (!title || !parseDate(resolvedTarget)) { api.toast('请填写名称和日期', 'error'); return; }
         var existing = editingId ? events.find(function (x) { return x.id === editingId; }) : null;
         var ev = normalizeEv({
           id: editingId || uid('ev'),
@@ -1697,7 +1926,11 @@
           quote: $('inpQuote').value.trim(),
           icon: selectedIcon || '⏳',
           category: selectedCat || '目标',
-          targetDate: targetDateVal,
+          calendarType: selectedCalType,
+          lunarYear: selectedLunarYear,
+          lunarMonth: selectedLunarMonth,
+          lunarDay: selectedLunarDay,
+          targetDate: resolvedTarget,
           repeat: selectedRepeat,
           dailyHours: Number($('inpHours').value) || 0,
           accent: selectedAccent,
@@ -1712,18 +1945,20 @@
         if (editingId) events = events.map(function (x) { return x.id === editingId ? ev : x; });
         else events.unshift(ev);
         catFilter = '全部';
-        closeCatMenu(); closeIconPop(); closeDp();
+        closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp();
         $('modalGoal').hidden = true;
         save(); renderWidget(); renderFull(true);
         api.toast(editingId ? '已更新' : '已添加', 'success');
       });
 
       ['btnCloseModal', 'btnCancelModal'].forEach(function (id) {
-        $(id).addEventListener('click', function () { closeCatMenu(); closeIconPop(); closeDp(); $('modalGoal').hidden = true; });
+        $(id).addEventListener('click', function () { closeCatMenu(); closeLunarMenus(); closeIconPop(); closeDp(); $('modalGoal').hidden = true; });
       });
 
       document.addEventListener('click', function (e) {
         if (!$('inpCatMenu').hidden && !$('inpCatWrap').contains(e.target)) closeCatMenu();
+        if (!$('lunarMonthMenu').hidden && !$('lunarMonthWrap').contains(e.target)) { $('lunarMonthMenu').hidden = true; $('lunarMonthBtn').classList.remove('open'); }
+        if (!$('lunarDayMenu').hidden && !$('lunarDayWrap').contains(e.target)) { $('lunarDayMenu').hidden = true; $('lunarDayBtn').classList.remove('open'); }
         if (!$('iconPop').hidden && !$('iconPop').contains(e.target) && !$('btnPickIcon').contains(e.target)) closeIconPop();
         if (!$('dpPop').hidden && !$('dpPop').contains(e.target) && !$('btnInpTarget').contains(e.target)) closeDp();
       });
