@@ -165,6 +165,13 @@ function validateManifest(raw, folderName) {
   const description = typeof raw.description === 'string' ? raw.description.trim().slice(0, 200) : '';
   if (!description) {
     errors.push('建议填写一句话 description 描述');
+  } else {
+    if (description.length > 40) {
+      errors.push(`manifest.description 过长（${description.length} 字，上限 40 字，禁止冗长小字）`);
+    }
+    if (/[（()）]/.test(description)) {
+      errors.push(`manifest.description 禁止包含括号解释性小字: "${description}"`);
+    }
   }
   const author = typeof raw.author === 'string' && raw.author.trim() ? raw.author.trim().slice(0, 48) : undefined;
   const icon = typeof raw.icon === 'string' && raw.icon.trim() ? raw.icon.trim().slice(0, 8) : '🧩';

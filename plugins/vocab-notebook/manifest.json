@@ -2,7 +2,7 @@
   "id": "vocab-notebook",
   "name": "生词本与听写默写",
   "version": "2.1.0",
-  "description": "支持 GitHub 开源词书一键导入（高考/四六级/考研/雅思/托福等）、每日学习配额、听音听写、艾宾浩斯复习与真人英美发音",
+  "description": "乱序艾宾浩斯背词、听音默写与开源词书导入",
   "author": "DeskSill Official",
   "icon": "📖",
   "entry": "index.html",

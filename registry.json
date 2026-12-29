@@ -8,7 +8,7 @@
       "id": "daily-review",
       "name": "每日复盘",
       "version": "2.1.0",
-      "description": "自由问答与自定义模板库、每日独立问答快照、行动项一键转待办、情绪日历与历史全文检索，支持复制 Markdown 与周报归档。",
+      "description": "自由问答复盘模板、情绪日历与历史检索",
       "author": "DeskSill Official",
       "icon": "🌙",
       "widget": {
@@ -29,14 +29,14 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/daily-review/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/daily-review.zip",
-      "sha256": "64cb23b455e85c1915c6dc1e3b925a7448d7e04ca567668adb0194134d331d8c",
-      "sizeBytes": 18899
+      "sha256": "bd6ae6b80a67ca39a32aab4cc67ae29b1f4c3efd07900b6af05aa42d968cd8cc",
+      "sizeBytes": 18769
     },
     {
       "id": "exam-countdown",
       "name": "考试与目标倒数日",
       "version": "2.3.0",
-      "description": "Days Matter 风格纯白 Bento 倒数日，单日期自动区分「还有/已经」蓝黄两类，支持丝滑拖拽排序、置顶交换、图标选择、自定义分类与照片背景。",
+      "description": "简洁倒数与纪念日看板，含里程碑进度与自定义封面",
       "author": "DeskSill Official",
       "icon": "⏳",
       "widget": {
@@ -53,14 +53,14 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "a02231defa312e0b360cf99c9a015ebaea31fc2d1c2a81c5374973d5a7780f39",
-      "sizeBytes": 21028
+      "sha256": "a4454a3f6251ad17248dc84e2d6c746afb1eb2c1b2990309d265d8b7cf7b9881",
+      "sizeBytes": 20894
     },
     {
       "id": "quick-scratchpad",
       "name": "桌面便签",
       "version": "2.1.0",
-      "description": "顶部秒记灵感、可勾选交互清单、丝滑拖拽排序与置顶交换、放大专注编辑、归档恢复，首页小组件可直接勾选清单并一键转待办或知识笔记。",
+      "description": "顶部速记便签、交互清单与桌面小组件同步",
       "author": "DeskSill Official",
       "icon": "📌",
       "widget": {
@@ -79,14 +79,14 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/quick-scratchpad/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/quick-scratchpad.zip",
-      "sha256": "82cf02abb8ef531c13f025e23b8cc42f8c673f03c00d9c96c8e52f6a76e7edfc",
-      "sizeBytes": 16155
+      "sha256": "4c1ccf86e74c9636dd1f074d3e8fcaf29f5fce3d8e4fcd7b9928dc2dd8e68c32",
+      "sizeBytes": 15979
     },
     {
       "id": "vocab-notebook",
       "name": "生词本与听写默写",
       "version": "2.1.0",
-      "description": "支持 GitHub 开源词书一键导入（高考/四六级/考研/雅思/托福等）、每日学习配额、听音听写、艾宾浩斯复习与真人英美发音",
+      "description": "乱序艾宾浩斯背词、听音默写与开源词书导入",
       "author": "DeskSill Official",
       "icon": "📖",
       "widget": {
@@ -103,8 +103,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/vocab-notebook/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/vocab-notebook.zip",
-      "sha256": "bbcaf2315ac6e43982019580acabb4570834e46b4d3e0b0f1029fb7c363e764b",
-      "sizeBytes": 31196
+      "sha256": "32df8e8e82e82d33d6ccc1218d58238e36458171bfb7c1a3c2742d471e3f8e9c",
+      "sizeBytes": 31702
     }
   ]
 }

@@ -2,7 +2,7 @@
   "id": "daily-review",
   "name": "每日复盘",
   "version": "2.1.0",
-  "description": "自由问答与自定义模板库、每日独立问答快照、行动项一键转待办、情绪日历与历史全文检索，支持复制 Markdown 与周报归档。",
+  "description": "自由问答复盘模板、情绪日历与历史检索",
   "author": "DeskSill Official",
   "icon": "🌙",
   "entry": "index.html",

@@ -417,10 +417,7 @@
     <div class="full-only header">
       <div class="title-row">
         <div class="logo">📖</div>
-        <div>
-          <div class="title">生词本与听写默写</div>
-          <div class="muted">艾宾浩斯复习 · 听音默写 · GitHub 词书导入</div>
-        </div>
+        <div class="title">生词本与听写默写</div>
       </div>
       <div class="row-tight">
         <div class="wb-select" id="selBookWrap">
@@ -449,9 +446,9 @@
         <div class="stat-sub" id="stTodaySub">新词目标 20</div>
       </div>
       <div class="card stat-card clickable" id="cardStatWrong">
-        <div class="muted">错词待攻克</div>
+        <div class="muted">错词本</div>
         <div class="stat-num warn" id="stWrong">0</div>
-        <div class="stat-sub">点击进入专项</div>
+        <div class="stat-sub" id="stWrongSub">已清空</div>
       </div>
       <div class="card stat-card">
         <div class="muted">已掌握</div>
@@ -484,7 +481,10 @@
           <button class="seg-btn" data-qmode="spell" type="button">看中拼英</button>
           <button class="seg-btn" data-qmode="choice" type="button">四选一</button>
         </div>
-        <span class="muted" id="quizCounter">剩余 0 词</span>
+        <div class="row-tight">
+          <button type="button" class="btn btn-sm btn-ghost" id="btnOrderToggle" title="切换乱序或正序">乱序</button>
+          <span class="muted" id="quizCounter">剩余 0 词</span>
+        </div>
       </div>
       <div class="quiz-stage" id="quizStage"></div>
       <div class="kbd-row" id="quizKbdHints"></div>
@@ -493,10 +493,7 @@
     <!-- Tab: List / Wrong -->
     <div class="full-only card" id="panelList" hidden>
       <div class="wrong-cta" id="wrongCta" hidden>
-        <div>
-          <div style="font-size:13.5px;font-weight:700;" id="wrongCtaTitle">错词本</div>
-          <div class="muted">连续答对自动移出错词本</div>
-        </div>
+        <div style="font-size:13.5px;font-weight:700;" id="wrongCtaTitle">错词本</div>
         <div class="row-tight">
           <button class="btn btn-sm" id="btnClearWrong" type="button">清空错词标记</button>
           <button class="btn btn-sm btn-primary" id="btnStartWrongDrill" type="button">开始专项刷词</button>
@@ -542,10 +539,7 @@
       <!-- Curated GitHub Catalog -->
       <div style="border-top:1px solid var(--border-subtle,#e6e8ee);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
         <div class="row">
-          <div>
-            <div class="sec-title">GitHub 开源词书库</div>
-            <div class="muted">按需下载完整考级词书，自动多节点加速</div>
-          </div>
+          <div class="sec-title">GitHub 开源词书库</div>
           <div class="cat-pills" id="catPills">
             <button type="button" class="pill active" data-cat="all">全部</button>
             <button type="button" class="pill" data-cat="exam">升学考级</button>
@@ -569,11 +563,11 @@
 
         <div class="import-box" id="importUrlBox">
           <div class="row-tight" style="width:100%;">
-            <input id="inpGhUrl" placeholder="粘贴 GitHub 词书文件链接或 raw JSON/CSV/TXT 链接…" style="flex:1;min-width:240px;" />
+            <input id="inpGhUrl" placeholder="GitHub 词书文件链接" style="flex:1;min-width:240px;" />
             <input id="inpGhBookName" placeholder="词书名称" style="width:160px;flex:none;" />
             <button type="button" class="btn btn-primary" id="btnFetchUrl">拉取导入</button>
           </div>
-          <div class="muted" id="ghUrlStatus">兼容 Qwerty Learner JSON、标准 JSON、CSV 与纯文本词表</div>
+          <div class="muted" id="ghUrlStatus" hidden></div>
         </div>
 
         <div class="import-box" id="importFileBox" hidden>
@@ -584,13 +578,12 @@
               <input id="inpImportFile" type="file" accept=".json,.csv,.tsv,.txt,application/json,text/plain,text/csv" hidden />
             </div>
           </div>
-          <div class="muted">支持 .json、.csv、.tsv、.txt 离线导入</div>
         </div>
 
         <div class="import-box" id="importPasteBox" hidden>
           <div class="row">
             <input id="inpBulkBook" placeholder="词书名称" style="width:200px;flex:none;" />
-            <span class="muted" id="bulkPreview">每行一个词条，支持 | / Tab / 冒号分隔</span>
+            <span class="muted" id="bulkPreview"></span>
           </div>
           <textarea id="bulkText" rows="4" placeholder="resilient | /rɪˈzɪliənt/ | adj. 有韧性的 | Stay resilient under pressure.&#10;ubiquitous | /juːˈbɪkwɪtəs/ | adj. 无处不在的"></textarea>
           <div class="row" style="justify-content:flex-end;">
@@ -632,10 +625,10 @@
         <h3 style="font-size:16px;font-weight:700;" id="modalWordTitle">添加生词</h3>
         <button class="btn btn-sm" data-close="modalWord" type="button">关闭</button>
       </div>
-      <div class="field"><label for="inpWord">单词</label><input id="inpWord" placeholder="如：ubiquitous" /></div>
-      <div class="field"><label for="inpPhon">音标</label><input id="inpPhon" placeholder="如：/juːˈbɪkwɪtəs/" /></div>
-      <div class="field"><label for="inpMean">释义</label><input id="inpMean" placeholder="如：adj. 无处不在的" /></div>
-      <div class="field"><label for="inpExample">例句</label><input id="inpExample" placeholder="如：Smartphones are now ubiquitous." /></div>
+      <div class="field"><label for="inpWord">单词</label><input id="inpWord" placeholder="ubiquitous" /></div>
+      <div class="field"><label for="inpPhon">音标</label><input id="inpPhon" placeholder="/juːˈbɪkwɪtəs/" /></div>
+      <div class="field"><label for="inpMean">释义</label><input id="inpMean" placeholder="中文释义" /></div>
+      <div class="field"><label for="inpExample">例句</label><input id="inpExample" placeholder="英文例句" /></div>
       <div class="field"><label for="inpBook">所属词书</label><input id="inpBook" placeholder="我的生词本" /></div>
       <div class="row" style="justify-content:flex-end;">
         <button class="btn" data-close="modalWord" type="button">取消</button>
@@ -676,22 +669,28 @@
           <input id="inpCustomGoal" type="number" min="5" max="300" style="width:88px;padding:5px 9px;" />
         </div>
       </div>
-      <div class="switch-row">
-        <div>
-          <div style="font-size:13px;font-weight:650;">切题自动朗读</div>
-          <div class="muted">刷词切到下一词时自动播放发音</div>
+      <div class="field">
+        <label>背词顺序</label>
+        <div class="row">
+          <div class="seg" id="orderSeg">
+            <button type="button" class="seg-btn active" data-order="shuffle">乱序</button>
+            <button type="button" class="seg-btn" data-order="original">正序</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnReshuffle">重新洗牌</button>
         </div>
+      </div>
+      <div class="switch-row">
+        <div style="font-size:13px;font-weight:650;">切题自动朗读</div>
         <button type="button" class="switch" id="swAutoSpeak" role="switch" aria-checked="true"></button>
       </div>
       <div style="border-top:1px solid var(--border-subtle,#e6e8ee);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:13px;font-weight:700;">数据备份与导出</div>
         <div class="row-tight">
-          <button class="btn btn-primary" id="btnExportJson" type="button">导出 JSON 备份</button>
+          <button class="btn btn-primary" id="btnExportJson" type="button">导出 JSON</button>
           <button class="btn" id="btnExportCsv" type="button">导出 CSV</button>
-          <button class="btn" id="btnPickJson" type="button">导入 JSON 恢复</button>
+          <button class="btn" id="btnPickJson" type="button">导入 JSON</button>
           <input id="inpJsonFile" type="file" accept="application/json,.json" hidden />
         </div>
-        <div class="muted">JSON 保留全部词书与遗忘曲线进度；CSV 支持直接导入 Excel 或 Anki</div>
       </div>
     </div>
   </div>
@@ -770,12 +769,15 @@
         activeBookId: 'all',
         voiceLang: 'en-US',
         autoSpeak: true,
+        studyOrder: 'shuffle',
+        allSeed: 0,
         dailyGoal: 20,
         todayDate: '',
         reviewedToday: 0,
         newLearnedToday: [],
         bonusToday: 0
       };
+      var shuffleCache = { key: '', items: null };
 
       // UI state
       var activeTab = 'quiz';
@@ -823,6 +825,20 @@
 
       function $(id) { return document.getElementById(id); }
       function uid(p) { return p + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
+      function makeSeed() { return (Math.floor(Math.random() * 2147483646) + 1) | 0; }
+      function seededShuffle(arr, seed) {
+        var out = arr.slice();
+        var s = (Number(seed) || 1337) >>> 0;
+        for (var i = out.length - 1; i > 0; i--) {
+          s = (s + 0x6D2B79F5) >>> 0;
+          var t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          var r = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          var j = Math.floor(r * (i + 1));
+          var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+        }
+        return out;
+      }
       function todayStr() {
         var d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1044,38 +1060,52 @@
         }
 
         rolloverMeta();
+        if (!meta.studyOrder) meta.studyOrder = 'shuffle';
+        if (!meta.allSeed) meta.allSeed = makeSeed();
+        var seedDirty = false;
+        books.forEach(function (b) {
+          if (!b.seed) { b.seed = makeSeed(); seedDirty = true; }
+        });
+        if (seedDirty) saveBooksMeta();
         if (meta.activeBookId !== 'all' && !books.some(function (b) { return b.id === meta.activeBookId; })) {
           meta.activeBookId = books.length ? books[0].id : 'all';
         }
         render();
       }
 
-      // Scoped entries (deduplicated when viewing 'all')
+      // Scoped entries (deduplicated when viewing 'all'; deterministically shuffled by default so never A->Z!)
       function getScopedEntries() {
         var out = [];
+        var seed = meta.allSeed || 1337;
         if (meta.activeBookId !== 'all') {
           var b = books.find(function (x) { return x.id === meta.activeBookId; });
           if (!b) return out;
+          seed = b.seed || 1337;
           var arr = bookWordsMap[b.id] || [];
           for (var i = 0; i < arr.length; i++) {
             var item = arr[i];
             out.push({ w: item.w, us: item.us, uk: item.uk, m: item.m, e: item.e, bookId: b.id, bookName: b.name });
           }
-          return out;
-        }
-        var seen = Object.create(null);
-        for (var bi = 0; bi < books.length; bi++) {
-          var bk = books[bi];
-          var list = bookWordsMap[bk.id] || [];
-          for (var j = 0; j < list.length; j++) {
-            var it = list[j];
-            var k = it.w.toLowerCase();
-            if (seen[k]) continue;
-            seen[k] = true;
-            out.push({ w: it.w, us: it.us, uk: it.uk, m: it.m, e: it.e, bookId: bk.id, bookName: bk.name });
+        } else {
+          var seen = Object.create(null);
+          for (var bi = 0; bi < books.length; bi++) {
+            var bk = books[bi];
+            var list = bookWordsMap[bk.id] || [];
+            for (var j = 0; j < list.length; j++) {
+              var it = list[j];
+              var k = it.w.toLowerCase();
+              if (seen[k]) continue;
+              seen[k] = true;
+              out.push({ w: it.w, us: it.us, uk: it.uk, m: it.m, e: it.e, bookId: bk.id, bookName: bk.name });
+            }
           }
         }
-        return out;
+        if (meta.studyOrder === 'original' || out.length <= 1) return out;
+        var cacheKey = meta.activeBookId + ':' + seed + ':' + out.length + ':' + (out[0] ? out[0].w : '') + ':' + (out[out.length - 1] ? out[out.length - 1].w : '');
+        if (shuffleCache.key === cacheKey && shuffleCache.items) return shuffleCache.items;
+        var shuffled = seededShuffle(out, seed);
+        shuffleCache = { key: cacheKey, items: shuffled };
+        return shuffled;
       }
 
       function computeScopeSummary(scoped) {
@@ -1470,6 +1500,7 @@
             name: name,
             source: source || 'custom',
             sourceId: sourceId || '',
+            seed: makeSeed(),
             count: clean.length,
             createdAt: Date.now()
           });
@@ -1497,11 +1528,13 @@
         $('stToday').textContent = String(meta.reviewedToday || 0);
         $('stTodaySub').textContent = '新词目标 ' + meta.newLearnedToday.length + ' / ' + (meta.dailyGoal + meta.bonusToday);
         $('stWrong').textContent = String(summary.wrong.length);
+        $('stWrongSub').textContent = summary.wrong.length > 0 ? '待攻克' : '已清空';
         $('stMastered').textContent = String(summary.mastered);
         var pct = summary.total ? Math.round((summary.mastered / summary.total) * 100) : 0;
         $('stMasteredSub').textContent = '共 ' + summary.total + ' 词 · ' + pct + '%';
 
         $('btnVoiceToggle').innerHTML = SPK_SVG + '<span>' + (meta.voiceLang === 'en-GB' ? '英音' : '美音') + '</span>';
+        $('btnOrderToggle').textContent = meta.studyOrder === 'original' ? '正序' : '乱序';
 
         // Wrong tab badge
         var wBadge = $('wrongTabBadge');
@@ -2085,8 +2118,8 @@
           var btnCls = loadingMsg ? 'btn btn-sm' : (installed ? 'btn btn-sm btn-ok' : 'btn btn-sm btn-soft');
           return '<div class="pack-card">' +
             '<div style="min-width:0;">' +
-              '<div style="font-size:13.5px;font-weight:700;">' + esc(item.name) + ' <span class="muted">' + item.count + ' 词</span></div>' +
-              '<div class="muted">' + esc(item.desc) + '</div>' +
+              '<div style="font-size:13.5px;font-weight:700;">' + esc(item.name) + '</div>' +
+              '<div class="muted">' + item.count + ' 词</div>' +
             '</div>' +
             '<button type="button" class="' + btnCls + '" data-gh-id="' + esc(item.id) + '" ' + (loadingMsg ? 'disabled' : '') + '>' + esc(btnText) + '</button>' +
           '</div>';
@@ -2219,6 +2252,10 @@
         $('goalPresets').querySelectorAll('[data-goal]').forEach(function (b) {
           b.classList.toggle('active', Number(b.getAttribute('data-goal')) === meta.dailyGoal);
         });
+        $('orderSeg').querySelectorAll('[data-order]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-order') === (meta.studyOrder || 'shuffle'));
+        });
+        $('btnReshuffle').hidden = meta.studyOrder === 'original';
         $('swAutoSpeak').classList.toggle('on', !!meta.autoSpeak);
         $('swAutoSpeak').setAttribute('aria-checked', meta.autoSpeak ? 'true' : 'false');
         $('modalSettings').hidden = false;
@@ -2469,6 +2506,7 @@
         var btn = $('btnFetchUrl');
         btn.disabled = true;
         btn.textContent = '拉取中…';
+        $('ghUrlStatus').hidden = false;
         try {
           var rawText = await fetchWithMirrors(buildCustomMirrorUrls(url), function (st) {
             $('ghUrlStatus').textContent = st;
@@ -2513,7 +2551,7 @@
       // Bulk paste import
       $('bulkText').addEventListener('input', function () {
         var parsed = parseUniversalImport($('bulkText').value);
-        $('bulkPreview').textContent = parsed.length ? ('已识别 ' + parsed.length + ' 词') : '每行一个词条，支持 | / Tab / 冒号分隔';
+        $('bulkPreview').textContent = parsed.length ? ('已识别 ' + parsed.length + ' 词') : '';
       });
       $('btnDoBulk').addEventListener('click', async function () {
         var bookName = $('inpBulkBook').value.trim() || '自建词书';
@@ -2521,8 +2559,45 @@
         if (!parsed.length) { api.toast('没有识别到有效词条', 'error'); return; }
         var res = await createOrMergeBook(bookName, parsed, 'custom', '');
         $('bulkText').value = '';
-        $('bulkPreview').textContent = '每行一个词条，支持 | / Tab / 冒号分隔';
+        $('bulkPreview').textContent = '';
         api.toast('成功导入 ' + res.added + ' 词', 'success');
+      });
+
+      // Study order toggle & reshuffle
+      function setStudyOrder(mode) {
+        meta.studyOrder = mode === 'original' ? 'original' : 'shuffle';
+        shuffleCache = { key: '', items: null };
+        quizActive = null; quizReveal = false; listenShowMean = false;
+        quizChoices = []; quizChoicePicked = null; spellResult = null; lastSpell = '';
+        widgetIdx = 0; widgetReveal = false;
+        saveMeta(); render();
+      }
+      $('btnOrderToggle').addEventListener('click', function () {
+        hasUserInteracted = true;
+        var next = meta.studyOrder === 'original' ? 'shuffle' : 'original';
+        setStudyOrder(next);
+        api.toast(next === 'shuffle' ? '已切换为乱序背词' : '已切换为词书正序', 'info');
+      });
+      $('orderSeg').querySelectorAll('[data-order]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var mode = b.getAttribute('data-order');
+          $('orderSeg').querySelectorAll('[data-order]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          $('btnReshuffle').hidden = mode === 'original';
+          setStudyOrder(mode);
+        });
+      });
+      $('btnReshuffle').addEventListener('click', function () {
+        if (meta.activeBookId === 'all') {
+          meta.allSeed = makeSeed();
+          saveMeta();
+        } else {
+          var bk = books.find(function (b) { return b.id === meta.activeBookId; });
+          if (bk) { bk.seed = makeSeed(); saveBooksMeta(); }
+        }
+        shuffleCache = { key: '', items: null };
+        quizActive = null; quizReveal = false; widgetIdx = 0; widgetReveal = false;
+        render();
+        api.toast('已重新洗牌', 'success');
       });
 
       // Settings & Backup
