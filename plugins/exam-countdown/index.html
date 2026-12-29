@@ -102,12 +102,12 @@
       grid-column: span 6;
       min-height: 168px;
       border-radius: 16px;
-      padding: 18px 18px 16px;
+      padding: 16px 18px 14px;
       background: var(--bg-card, #ffffff);
       color: var(--text-primary, #171a23);
       border: 1px solid var(--border-subtle, #e6e8ee);
       box-shadow: 0 1px 3px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.03);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      display: flex; flex-direction: column; justify-content: flex-start;
       overflow: hidden;
       cursor: grab;
       user-select: none;
@@ -125,7 +125,7 @@
     .cd-card.span-4 { grid-column: span 4; }
     .cd-card.span-6 { grid-column: span 6; }
     .cd-card.span-12 { grid-column: span 12; }
-    .cd-card.rows-2 { min-height: 304px; }
+    .cd-card.rows-2 { grid-row: span 2; min-height: 350px; }
 
     /* Top delicate accent strip (Days Matter touch) */
     .cd-strip {
@@ -162,7 +162,10 @@
     .cd-bg-scrim { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
     .cd-content {
       position: relative; z-index: 1; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 10px; height: 100%;
+      justify-content: flex-start; gap: 12px; flex: 1; min-height: 0;
+    }
+    .cd-foot {
+      display: flex; flex-direction: column; gap: 8px; margin-top: auto;
     }
 
     /* Top bar & unified single pin button */
@@ -231,7 +234,7 @@
     /* Main block (Days Matter typography) */
     .cd-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .cd-info { min-width: 0; flex: 1; }
-    .cd-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cd-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
     .cd-icon { font-size: 21px; line-height: 1; flex: none; }
     .cd-title {
       font-size: 17px; font-weight: 750; line-height: 1.28; letter-spacing: -0.015em;
@@ -319,6 +322,13 @@
       font-size: 13px; line-height: 1; padding: 0 3px; opacity: 0.65;
     }
     .ms-del:hover { opacity: 1; color: #ef4444; }
+    .ms-more-btn {
+      align-self: flex-start; border: 0; background: transparent; padding: 1px 0;
+      font-size: 11px; font-weight: 600; color: var(--dm-accent-deep, var(--accent, #0284c7));
+      cursor: pointer;
+    }
+    .ms-more-btn:hover { text-decoration: underline; }
+    .has-photo .ms-more-btn { color: rgba(255,255,255,0.88); }
     .ms-add {
       width: 100%; padding: 6px 10px; border-radius: 9px; font-size: 12px;
       border: 1px solid var(--border-subtle, #e6e8ee);
@@ -1059,23 +1069,20 @@
 
         var visibleMs = ev.rows === 2 ? ev.milestones : ev.milestones.slice(0, 2);
         var hiddenMsCount = ev.milestones.length - visibleMs.length;
-        var msHtml = '';
-        if (ev.rows === 2 || ev.milestones.length > 0) {
-          msHtml =
-            '<div class="cd-ms">' +
-              visibleMs.map(function (m) {
-                return '<div class="ms-row">' +
-                  '<button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-toggle-ev="' + esc(ev.id) + '" data-toggle-ms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button>' +
-                  '<span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span>' +
-                  '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
-                '</div>';
-              }).join('') +
-              (hiddenMsCount > 0 ? '<div class="muted" style="font-size:11px;' + (hasPhoto ? 'color:rgba(255,255,255,.72);' : '') + '">其余 ' + hiddenMsCount + ' 项</div>' : '') +
-              (ev.rows === 2 ? '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' : '') +
-            '</div>';
-        }
+        var msHtml =
+          '<div class="cd-ms">' +
+            visibleMs.map(function (m) {
+              return '<div class="ms-row">' +
+                '<button type="button" class="ms-chk ' + (m.done ? 'on' : '') + '" data-toggle-ev="' + esc(ev.id) + '" data-toggle-ms="' + esc(m.id) + '">' + (m.done ? '✓' : '') + '</button>' +
+                '<span class="ms-txt ' + (m.done ? 'on' : '') + '">' + esc(m.text) + '</span>' +
+                '<button type="button" class="ms-del" data-del-ev="' + esc(ev.id) + '" data-del-ms="' + esc(m.id) + '" title="删除">×</button>' +
+              '</div>';
+            }).join('') +
+            (hiddenMsCount > 0 ? '<button type="button" class="ms-more-btn" data-expand-id="' + esc(ev.id) + '">展开其余 ' + hiddenMsCount + ' 项</button>' : '') +
+            '<input class="ms-add" data-add-ms="' + esc(ev.id) + '" placeholder="+ 添加里程碑" />' +
+          '</div>';
 
-        var footHtml = (progHtml || msHtml) ? '<div style="display:flex;flex-direction:column;gap:8px;">' + progHtml + msHtml + '</div>' : '';
+        var footHtml = '<div class="cd-foot">' + progHtml + msHtml + '</div>';
 
         return '<div class="cd-card span-' + ev.span + ' rows-' + ev.rows + ' acc-' + ev.accent + (hasPhoto ? ' has-photo' : '') + (ev.pinned ? ' pinned' : '') + (draggingId === ev.id ? ' is-ghost' : '') + '" data-card-id="' + esc(ev.id) + '" data-group="' + groupKey + '">' +
           '<div class="cd-strip"></div>' +
@@ -1238,9 +1245,18 @@
             save(); render();
           });
         });
+        wrap.querySelectorAll('[data-expand-id]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var ev = events.find(function (x) { return x.id === b.getAttribute('data-expand-id'); });
+            if (!ev) return;
+            ev.rows = 2;
+            save(); renderWidget(); renderFull(true);
+          });
+        });
         wrap.querySelectorAll('[data-add-ms]').forEach(function (inp) {
           inp.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter') return;
+            if (e.key !== 'Enter' || e.isComposing) return;
             var txt = inp.value.trim();
             if (!txt) return;
             var ev = events.find(function (x) { return x.id === inp.getAttribute('data-add-ms'); });

@@ -52,8 +52,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "a258167cc3552a2e452be761f434a0dbae956ea99cc58bc931b4a4475ce4bdc9",
-      "sizeBytes": 20934
+      "sha256": "a02231defa312e0b360cf99c9a015ebaea31fc2d1c2a81c5374973d5a7780f39",
+      "sizeBytes": 21028
     },
     {
       "id": "quick-scratchpad",
