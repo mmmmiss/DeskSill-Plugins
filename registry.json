@@ -87,7 +87,7 @@
     {
       "id": "exam-countdown",
       "name": "考试与目标倒数日",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "description": "简洁倒数与纪念日看板，含里程碑进度与自定义封面",
       "author": "DeskSill Official",
       "icon": "⏳",
@@ -105,8 +105,8 @@
       "bundleUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/plugins/exam-countdown/bundle.json",
       "zipUrl": "https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
       "mirrorZipUrl": "https://gh-proxy.com/https://github.com/mmmmiss/DeskSill-Plugins/raw/main/dist/exam-countdown.zip",
-      "sha256": "e44d08560807d39aa7dcab9156121662db728196852ff3e63e3ddd18e173522e",
-      "sizeBytes": 25250
+      "sha256": "e0764a40c5e0343ddc90a0a5f75a13bf4a45339ce074272ad96eaacc6c3929e0",
+      "sizeBytes": 25267
     },
     {
       "id": "quick-scratchpad",
